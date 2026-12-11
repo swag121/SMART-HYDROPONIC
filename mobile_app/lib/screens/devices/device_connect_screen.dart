@@ -21,11 +21,6 @@ class _DeviceConnectScreenState extends State<DeviceConnectScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Retrieve arguments passed during navigation
-    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-    final String? deviceName = args?['name'];
-    final String? deviceId = args?['id'];
-
     return Scaffold(
       appBar: AppBar(title: const Text('Koneksi Perangkat')),
       body: SingleChildScrollView(
@@ -50,15 +45,12 @@ class _DeviceConnectScreenState extends State<DeviceConnectScreen> {
             const SizedBox(height: 32),
             ElevatedButton(
               onPressed: () {
-                // DEMO: Simulasi koneksi berhasil
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('DEMO: Perangkat terhubung (simulasi).'),
-                    backgroundColor: Color(0xFF2E7D32),
+                    content: Text('Belum terhubung: Perangkat ESP32 tidak terdeteksi'),
+                    backgroundColor: AppColors.error,
                   ),
                 );
-                // Navigate to dashboard after simulated success
-                Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
               },
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 16)),
               child: const Text('Koneksi Perangkat'),

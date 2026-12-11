@@ -23,13 +23,12 @@ class DeviceListScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _buildDeviceCard(context, 'Kebun Mary', 'ESP32-HYDRO-001', true),
-          _buildDeviceCard(context, 'Bibit Tomat', 'ESP32-HYDRO-002', false),
+          _buildDeviceCard(context, 'Belum ada perangkat', '--', false),
           const SizedBox(height: 20),
           const Center(
             child: Text(
-              'MODE DEMO: Daftar perangkat simulasi.',
-              style: TextStyle(color: AppColors.warning, fontSize: 12),
+              'Belum ada perangkat terhubung',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
           ),
         ],
@@ -55,7 +54,7 @@ class DeviceListScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            isOnline ? 'Online' : 'Offline',
+            isOnline ? 'Online' : 'Belum terhubung',
             style: TextStyle(color: isOnline ? AppColors.success : AppColors.error, fontSize: 12, fontWeight: FontWeight.bold),
           ),
         ),

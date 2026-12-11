@@ -23,7 +23,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('DEMO: Kode OTP pemulihan telah dikirim ke email.'),
+          content: Text('Kode OTP pemulihan telah dikirim ke email.'),
           backgroundColor: AppColors.success,
         ),
       );

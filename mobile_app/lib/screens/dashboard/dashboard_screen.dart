@@ -25,7 +25,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)),
-            child: const Text('DEMO', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+            child: const Text('Belum terhubung', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
           ),
         ],
       ),
@@ -48,7 +48,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Status Sistem', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                        Text('Terhubung (ESP32 Demo)', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text('Belum terhubung', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ],
@@ -56,7 +56,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text('Monitoring Real-time (Simulasi)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+            const Text('Monitoring Sensor', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             const SizedBox(height: 12),
             // Sensor Grid
             GridView.count(
@@ -67,10 +67,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               mainAxisSpacing: 12,
               childAspectRatio: 1.3,
               children: [
-                _buildSensorCard('pH Air', '6.5', 'Normal (5.5 - 6.5)', Icons.science, AppColors.success),
-                _buildSensorCard('TDS / Nutrisi', '850 PPM', 'Ideal (800-1200)', Icons.water_drop, AppColors.info),
-                _buildSensorCard('Suhu Air', '24.5 °C', 'Normal (22-28°C)', Icons.thermostat, AppColors.success),
-                _buildSensorCard('Suhu Udara', '28.0 °C', 'Normal', Icons.cloud, AppColors.warning),
+                _buildSensorCard('pH Air', '--', 'Sedang disconnected', Icons.science, AppColors.warning),
+                _buildSensorCard('TDS / Nutrisi', '--', 'Menunggu data sensor', Icons.water_drop, AppColors.warning),
+                _buildSensorCard('Suhu Air', '--', 'Menunggu data sensor', Icons.thermostat, AppColors.warning),
+                _buildSensorCard('Suhu Udara', '--', 'Menunggu data sensor', Icons.cloud, AppColors.warning),
               ],
             ),
           ],

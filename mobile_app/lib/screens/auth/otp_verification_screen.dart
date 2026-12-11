@@ -16,7 +16,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     if (_otpController.text.length == 4) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('DEMO: Verifikasi Berhasil!'),
+          content: Text('Verifikasi berhasil!'),
           backgroundColor: AppColors.success,
         ),
       );

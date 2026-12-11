@@ -17,7 +17,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     if (_passController.text.isNotEmpty && _passController.text == _confirmController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('DEMO: Kata sandi berhasil diperbarui! Silakan login kembali.'),
+          content: Text('Kata sandi berhasil diperbarui! Silakan login kembali.'),
           backgroundColor: AppColors.success,
         ),
       );

@@ -9,7 +9,6 @@ class DeviceDetailScreen extends StatelessWidget {
     // Retrieve arguments passed during navigation
     final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
     final String? deviceName = args?['name'];
-    final String? deviceId = args?['id'];
     final bool? isOnline = args?['online'];
 
     return Scaffold(
@@ -27,7 +26,7 @@ class DeviceDetailScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isOnline == true ? AppColors.success.withOpacity(0.1) : Colors.grey.shade200,
+                      color: isOnline == true ? AppColors.success.withValues(alpha: 0.1) : Colors.grey.shade200,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -48,11 +47,11 @@ class DeviceDetailScreen extends StatelessWidget {
             const SizedBox(height: 24),
             const Text('Parameter Sensor', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
-            _buildSensorRow('pH', '6.5', Colors.teal),
-            _buildSensorRow('TDS', '850 PPM', Colors.blue),
-            _buildSensorRow('Suhu', '24.5°C', Colors.orange),
+            _buildSensorRow('pH', '--', AppColors.textSecondary),
+            _buildSensorRow('TDS', '--', AppColors.textSecondary),
+            _buildSensorRow('Suhu', '--', AppColors.textSecondary),
             const Spacer(),
-            const Text('MODE DEMO: Data sensor simulasi', style: TextStyle(color: AppColors.warning, fontSize: 12)),
+            const Text('Belum ada data sensor', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
           ],
         ),
       ),

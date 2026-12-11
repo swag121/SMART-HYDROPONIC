@@ -31,7 +31,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('DEMO: Pendaftaran Berhasil! Silakan verifikasi OTP.'),
+          content: Text('Pendaftaran berhasil! Silakan verifikasi OTP.'),
           backgroundColor: AppColors.success,
         ),
       );

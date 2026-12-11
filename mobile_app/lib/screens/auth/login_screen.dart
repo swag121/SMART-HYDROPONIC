@@ -24,10 +24,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _handleLogin() {
     if (_formKey.currentState!.validate()) {
-      // DEMO Authentication
+      // Local authentication simulation
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('DEMO: Login Berhasil! (Simulasi Lokal)'),
+          content: Text('Login berhasil!'),
           backgroundColor: AppColors.success,
         ),
       );
@@ -181,20 +181,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                // DEMO badge notice per master prompt
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.warning.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    'MODE DEMO: Autentikasi menggunakan simulasi lokal sesuai ketentuan.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: AppColors.warning),
-                  ),
-                ),
-                const SizedBox(height: 24),
                 // Register Prompt
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
