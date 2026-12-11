@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  // Primary Theme Colors (Derived from Hydroponic Green Theme in PNGs)
+  static const Color primary = Color(0xFF2E7D32); // Deep Hydroponic Green
+  static const Color primaryLight = Color(0xFF4CAF50); // Leaf Green
+  static const Color primaryDark = Color(0xFF1B5E20); // Dark Green
+  static const Color accent = Color(0xFF81C784); // Soft Green Accent
+
+  // Background Colors
+  static const Color background = Color(0xFFF5F7F8); // Off-White App Background
+  static const Color surface = Colors.white;
+  static const Color cardBg = Colors.white;
+
+  // Text Colors
+  static const Color textPrimary = Color(0xFF1A1C1E); // Dark Charcoal Text
+  static const Color textSecondary = Color(0xFF73777F); // Muted Subtitle Text
+  static const Color textHint = Color(0xFFA8ADBD); // Placeholder Text
+
+  // State & Status Colors
+  static const Color error = Color(0xFFBA1A1A); // Red Error / Alert
+  static const Color warning = Color(0xFFED6C02); // Orange Warning
+  static const Color success = Color(0xFF2E7D32); // Success Green
+  static const Color info = Color(0xFF0288D1); // Info Blue
+
+  // Component UI Colors
+  static const Color border = Color(0xFFC3C7D0);
+  static const Color divider = Color(0xFFE1E2EC);
+  static const Color inputFill = Color(0xFFF0F4F1);
+}
+
+class AppTextStyles {
+  static const TextStyle headingLarge = TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle headingMedium = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle bodyLarge = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle bodyMedium = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textSecondary,
+  );
+
+  static const TextStyle buttonText = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    color: Colors.white,
+  );
+
+  static const TextStyle caption = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textSecondary,
+  );
+}
