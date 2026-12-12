@@ -1,0 +1,16 @@
+# Firebase credentials
+/backend/storage/app/firebase/service-account.json
+/mobile_app/android/app/google-services.json
+
+# Environment
+/backend/.env
+/backend/.env.local
+/backend/.env.*.local
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
