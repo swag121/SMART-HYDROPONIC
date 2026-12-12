@@ -9,9 +9,10 @@ use App\Http\Controllers\SensorTypeController;
 use App\Http\Controllers\DeviceStatusLogController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\ScheduleController;
 
 /*
-|--------------------------------------------------------------------------
+|-------------------------------------------------------------------------- 
 | API Routes
 |--------------------------------------------------------------------------
 |
@@ -31,31 +32,41 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());
 });
 
-// Sensor Reading Endpoints (ESP32 POST)
-Route::post('/sensor-readings', [SensorReadingController::class, 'store']);
-Route::get('/sensor-readings', [SensorReadingController::class, 'index']);
-Route::get('/sensor-readings/{id}', [SensorReadingController::class, 'show']);
-Route::put('/sensor-readings/{id}', [SensorReadingController::class, 'update']);
-Route::delete('/sensor-readings/{id}', [SensorReadingController::class, 'destroy']);
-
-// Device Endpoints
+// Device Endpoints (original behavior - no auth, ownership checked in controller)
 Route::get('/devices', [DeviceController::class, 'index']);
 Route::post('/devices', [DeviceController::class, 'store']);
 Route::get('/devices/{id}', [DeviceController::class, 'show']);
 Route::put('/devices/{id}', [DeviceController::class, 'update']);
 Route::delete('/devices/{id}', [DeviceController::class, 'destroy']);
 
-// Sensor Type Endpoints
-Route::get('/sensor-types', [SensorTypeController::class, 'index']);
+// Device Control Endpoint (NEW - requires auth)
+Route::post('/devices/{id}/control', [DeviceController::class, 'control'])->middleware('auth:sanctum');
 
-// Device Status Log Endpoints
+// Schedule Endpoints (NEW - requires auth)
+Route::get('/schedules', [ScheduleController::class, 'index'])->middleware('auth:sanctum');
+Route::post('/schedules', [ScheduleController::class, 'store'])->middleware('auth:sanctum');
+Route::get('/schedules/{id}', [ScheduleController::class, 'show'])->middleware('auth:sanctum');
+Route::put('/schedules/{id}', [ScheduleController::class, 'update'])->middleware('auth:sanctum');
+Route::delete('/schedules/{id}', [ScheduleController::class, 'destroy'])->middleware('auth:sanctum');
+
+// Sensor Reading Endpoints (ESP32 POST) - No auth required for ESP32 hardware
+Route::post('/sensor-readings', [SensorReadingController::class, 'store']);
+Route::get('/sensor-readings', [SensorReadingController::class, 'index']);
+Route::get('/sensor-readings/{id}', [SensorReadingController::class, 'show']);
+Route::put('/sensor-readings/{id}', [SensorReadingController::class, 'update']);
+Route::delete('/sensor-readings/{id}', [SensorReadingController::class, 'destroy']);
+
+// Device Status Log Endpoints (ESP32 status logs - no auth)
 Route::get('/device-status-logs', [DeviceStatusLogController::class, 'index']);
 
-// Notification Endpoints
+// Notification Endpoints (original behavior - no auth)
 Route::get('/notifications', [NotificationController::class, 'index']);
 Route::get('/notifications/{id}', [NotificationController::class, 'show']);
 Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
-// Setting Endpoints
+// Sensor Type Endpoints (public lookup)
+Route::get('/sensor-types', [SensorTypeController::class, 'index']);
+
+// Setting Endpoints (public?)
 Route::get('/settings', [SettingController::class, 'index']);
 Route::get('/settings/{key}', [SettingController::class, 'byKey']);

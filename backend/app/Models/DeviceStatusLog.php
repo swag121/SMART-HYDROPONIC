@@ -10,10 +10,14 @@ class DeviceStatusLog extends Model
         'device_id',
         'status',
         'message',
+        'command',
+        'parameters',
+        'initiated_by',
     ];
 
     protected $casts = [
         'logged_at' => 'datetime',
+        'parameters' => 'array',
     ];
 
     public function device()

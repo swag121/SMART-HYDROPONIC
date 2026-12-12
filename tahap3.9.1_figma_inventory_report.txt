@@ -1,0 +1,260 @@
+LAPORAN TAHAP 3.9.1: AUDIT DAN PEMETAAN SELURUH DESAIN FIGMA
+SMART HYDROPONIC SYSTEM
+==================================================
+
+1. KONDISI AWAL
+--------------------------------------------------
+  - Git branch master, commit terakhir f8464b0 (fix: enable Android release
+    networking and document APK build), 0 ahead 0 behind origin/master,
+    working tree bersih sebelum audit.
+  - Remote: https://github.com/swag121/SMART-HYDROPONIC.git
+  - Tidak ada perubahan pengguna yang tertimpa. Audit ini tidak mengubah
+    kode aplikasi, backend, database, maupun desain.
+
+2. VERIFIKASI JUMLAH FILE DESAIN
+--------------------------------------------------
+  Folder: D:\SMARTHYDROPONIK\hydroponik_design\iot\
+  Hasil hitung ulang: 55 file PNG (bukan asumsi dari laporan lama).
+  Integritas: seluruh 55 berkas diawali tanda tangan PNG yang sah
+  (89 50 4E 47 0D 0A 1A 0A), sehingga tidak ada file terpotong atau rusak.
+  Ukuran total folder sekitar 2,7 MB, rentang 3,4 KB sampai 133 KB.
+  Resolusi: mayoritas 412 x 917/921 px, beberapa 390 x 844/898,
+  413 x 921, 430 x 921, satu halaman panjang 412 x 2258, dua komponen kecil
+  (bar navigasi 412 x 84 dan kartu peringatan 328 x 211).
+  Tidak ada file tambahan di luar 55 yang dijanjikan.
+
+3. PENGELOMPOKAN BERDASARKAN ALUR DAN FUNGSI
+--------------------------------------------------
+A. Autentikasi dan pemulihan akun (11 file)
+   login.png, login 1.png, login-1.png, login-2.png, register.png,
+   OTP.png, OTP Lup Pw.png, Lupa Password.png, Buat Pw baru.png,
+   Pw berhasil diganti.png, berhasil di ganti.png
+   (catatan: OTP.png dan OTP Lup Pw.png identik byte per byte, jadi hanya
+   10 visual unik di kategori ini)
+B. Onboarding perangkat (3 file)
+   Pengaturan awal · Sambungkan Wi-Fi.png, Pengaturan awal · Hubungkan
+   perangkat.png, Pengaturan awal · Kebun siap.png
+C. Beranda dan kebun (9 file)
+   Beranda · Kebun Mary.png, -1, -2, beranda.png, beranda 2.png,
+   kebun marry.png, kebun saya 1.png, kebun saya 2.png,
+   Analisis AI · Kebun Mary.png
+D. Manajemen dan kontrol perangkat (9 file)
+   menejemen perangkat.png, menejemen perangkat-1.png, detail perangkat.png,
+   detail perangkat bibit.png, kontrol perangkat.png, ganti nama perangkat.png,
+   hapus perangkat.png, jadwal perangkat.png, tambah jadwal.png
+E. Wi-Fi dan firmware (8 file)
+   ganti wifi.png, Ganti Wi-Fi · Menghubungkan/Berhasil/Gagal.png,
+   update fimware.png, Update Firmware · Memperbarui/Berhasil/Gagal.png
+F. Notifikasi dan peringatan (5 file)
+   notifikasi.png, notifikasi peringatan.png, perangkat notifikasi.png,
+   detail peringatan.png, peringatan mati pompa iar.png (komponen)
+G. Sensor dan pengaturan (2 file)
+   detail sensor.png, pengaturan sensor.png
+H. Profil dan bantuan (4 file)
+   edit foto profile.png, ubah pw keamanan akun.png, panduan & bantuan.png,
+   riwayat aktifitas.png
+I. Tanaman dan panen (3 file)
+   smarthydro_tambah_tanaman 1.png, smarthydro_detail_tanaman 1.png,
+   laporan panen.png
+J. Komponen bersama (1 file)
+   Bottom navigation.png
+Total 55 file. Kategori di atas memakai kelompok fungsi, bukan urutan folder.
+
+4. PENCOCOKAN DENGAN HALAMAN FLUTTER YANG ADA
+--------------------------------------------------
+Halaman Flutter saat ini (12 rute, 11 layar + gerbang sesi):
+  /splash (SessionGate), /login, /register, /forgot-password,
+  /otp-verification, /reset-password, /main (4 tab: Beranda, Perangkat,
+  Notifikasi, Pengaturan), /wifi-setup, /device-connect, /device-detail,
+  plus tab Notifikasi dan Pengaturan yang kini layar nyata.
+
+Hasil pencocokan: 24 desain punya padanan layar (sebagian sudah sesuai,
+sebagian baru kerangka), 31 desain belum punya layar.
+Rincian status "sudah" dan "sebagian":
+  - Sudah sesuai fungsi: register, menejemen perangkat (2 varian), bottom
+    navigation, Lupa Password, Buat Pw baru, OTP (2 file), login (kerangka
+    form sudah, warna belum sama).
+  - Sebagian: Beranda (6 varian disederhanakan menjadi satu dashboard),
+    detail perangkat (2 varian menjadi satu layar dengan data dari API),
+    Pengaturan awal Sambungkan Wi-Fi dan Hubungkan perangkat (baru langkah
+    form, belum ada proses nyata), Notifikasi (2 desain menjadi satu daftar
+    dari API).
+
+5. DESAIN BELUM DIIMPLEMENTASIKAN, DUPLIKAT, DAN TIDAK TERBACA
+--------------------------------------------------
+5.1 Belum diimplementasikan (31 file)
+  Pw berhasil diganti, berhasil di ganti,
+  Pengaturan awal · Kebun siap,
+  Analisis AI · Kebun Mary, kebun saya 1, kebun saya 2,
+  kontrol perangkat, ganti nama perangkat, hapus perangkat,
+  jadwal perangkat, tambah jadwal,
+  ganti wifi, Ganti Wi-Fi · Menghubungkan/Berhasil/Gagal,
+  detail sensor, pengaturan sensor,
+  detail peringatan, perangkat notifikasi, peringatan mati pompa iar,
+  edit foto profile, ubah pw keamanan akun, panduan & bantuan,
+  riwayat aktifitas,
+  smarthydro_detail_tanaman 1, smarthydro_tambah_tanaman 1, laporan panen,
+  update fimware, Update Firmware · Memperbarui/Berhasil/Gagal.
+
+5.2 Duplikat dan varian
+  - Duplikat persis (hash MD5 sama): OTP.png dan OTP Lup Pw.png
+    (38fbdfad35dfcba1ece609986510cc2e). Cukup satu yang dipakai.
+  - Varian layar sama, bukan duplikat byte: login (4 file, termasuk satu versi
+    latar hijau gelap penuh #0C5A2E), beranda (5 varian + kebun marry),
+    menejemen perangkat (2), update firmware (4: form + 3 status),
+    kebun saya (2), ganti Wi-Fi (form + 3 status).
+  - Komponen, bukan halaman: Bottom navigation (bar 412 x 84) dan
+    peringatan mati pompa iar (kartu 328 x 211).
+  Total file yang bukan halaman unik: 15 (1 duplikat + 12 varian + 2 komponen).
+
+5.3 Tidak dapat dibaca
+  - Secara teknis tidak ada file rusak: 55/55 lolos pemeriksaan tanda tangan
+    PNG.
+  - Secara visual belum bisa dinilai per elemen: layanan analisis gambar pada
+    sesi ini tidak dapat dihubungi ("Service is not reachable", lalu timeout
+    berulang). Yang dipakai pada audit ini adalah metadata terukur (nama,
+    resolusi, ukuran, hash, warna dominan yang diukur pada Tahap 3.7).
+    Perbandingan ikon, radius, dan jarak per komponen wajib diulang saat
+    layanan gambar pulih.
+
+6. TABEL PEMETAAN 55 DESAIN
+--------------------------------------------------
+Kolom: No | File PNG | Kategori | Fungsi | Halaman Flutter | Status | Prioritas
+Status: SUDAH = layar ada dan berfungsi; SEBAGIAN = layar ada tetapi belum
+lengkap; BELUM = belum ada layar; KOMPONEN = bagian dari layar lain.
+
+No File                                      Kategori     Fungsi                        Layar Flutter          Status    Prioritas
+1  Analisis AI · Kebun Mary                 Beranda      analisis AI kebun panjang     -                      BELUM     P4
+2  Beranda · Kebun Mary                     Beranda      ringkasan kebun               DashboardScreen        SEBAGIAN  P1
+3  Beranda · Kebun Mary-1                   Beranda      varian ringkasan              DashboardScreen        SEBAGIAN  P3
+4  Beranda · Kebun Mary-2                   Beranda      varian ringkasan              DashboardScreen        SEBAGIAN  P3
+5  beranda 2                                Beranda      varian ringkasan              DashboardScreen        SEBAGIAN  P3
+6  beranda                                  Beranda      varian ringkasan              DashboardScreen        SEBAGIAN  P3
+7  berhasil di ganti                        Auth         konfirmasi sandi berubah      -                      BELUM     P2
+8  Bottom navigation                        Komponen     bar navigasi bawah            BottomNavBar           SUDAH     P1
+9  Buat Pw baru                             Auth         bentuk sandi baru             ResetPasswordScreen    SUDAH     P2
+10 detail perangkat bibit                  Perangkat    detail perangkat bertanaman   DeviceDetailScreen     SEBAGIAN  P2
+11 detail perangkat                        Perangkat    detail perangkat              DeviceDetailScreen     SEBAGIAN  P1
+12 detail peringatan                       Notifikasi   rincian satu peringatan       -                      BELUM     P2
+13 detail sensor                           Sensor       grafik dan nilai sensor       -                      BELUM     P1
+14 edit foto profile                       Profil       ganti foto profil             -                      BELUM     P3
+15 ganti nama perangkat                    Perangkat    ubah nama perangkat           -                      BELUM     P2
+16 Ganti Wi-Fi · Berhasil                  Wi-Fi        status berhasil               -                      BELUM     P2
+17 Ganti Wi-Fi · Gagal                     Wi-Fi        status gagal                  -                      BELUM     P2
+18 Ganti Wi-Fi · Menghubungkan             Wi-Fi        status proses                -                      BELUM     P2
+19 ganti wifi                              Wi-Fi        form ganti jaringan           -                      BELUM     P2
+20 hapus perangkat                         Perangkat    konfirmasi hapus              -                      BELUM     P2
+21 jadwal perangkat                       Perangkat    daftar jadwal                 -                      BELUM     P1
+22 kebun marry                             Beranda      ringkasan kebun (413 px)      DashboardScreen        SEBAGIAN  P3
+23 kebun saya 1                            Kebun        daftar kebun                  -                      BELUM     P4
+24 kebun saya 2                            Kebun        daftar kebun varian           -                      BELUM     P4
+25 kontrol perangkat                       Perangkat    kontrol pompa dan relay       -                      BELUM     P1
+26 laporan panen                           Kebun        riwayat panen                 -                      BELUM     P4
+27 login 1                                 Auth         varian login                  LoginScreen            SEBAGIAN  P2
+28 login                                   Auth         login (latar hijau gelap)     LoginScreen            SEBAGIAN  P1
+29 login-1                                 Auth         varian login                  LoginScreen            SEBAGIAN  P3
+30 login-2                                 Auth         varian login                  LoginScreen            SEBAGIAN  P3
+31 Lupa Password                           Auth         minta pemulihan sandi         ForgotPasswordScreen   SUDAH     P2
+32 menejemen perangkat                     Perangkat    daftar perangkat              DeviceListScreen       SUDAH     P1
+33 menejemen perangkat-1                   Perangkat    varian daftar perangkat       DeviceListScreen       SUDAH     P3
+34 notifikasi peringatan                   Notifikasi   daftar peringatan             NotificationsScreen    SEBAGIAN  P2
+35 notifikasi                              Notifikasi   daftar notifikasi             NotificationsScreen    SEBAGIAN  P1
+36 OTP Lup Pw                              Auth         verifikasi OTP (duplikat)     OtpVerificationScreen  SUDAH     P2
+37 OTP                                     Auth         verifikasi OTP                OtpVerificationScreen  SUDAH     P2
+38 panduan & bantuan                       Bantuan      panduan pemakaian             -                      BELUM     P3
+39 Pengaturan awal · Hubungkan perangkat   Onboarding   langkah hubungkan ESP32       DeviceConnectScreen    SEBAGIAN  P1
+40 Pengaturan awal · Kebun siap            Onboarding   langkah akhir setup           -                      BELUM     P3
+41 Pengaturan awal · Sambungkan Wi-Fi      Onboarding   langkah isi Wi-Fi             WifiSetupScreen        SEBAGIAN  P1
+42 pengaturan sensor                       Pengaturan   ambang batas sensor           -                      BELUM     P1
+43 perangkat notifikasi                    Notifikasi   atur notifikasi perangkat     -                      BELUM     P3
+44 peringatan mati pompa iar               Komponen     kartu peringatan pompa        -                      BELUM     P2
+45 Pw berhasil diganti                     Auth         layar sukses sandi baru       -                      BELUM     P2
+46 register                                Auth         pendaftaran akun              RegisterScreen         SUDAH     P1
+47 riwayat aktifitas                       Aktivitas    riwayat aktivitas perangkat   -                      BELUM     P4
+48 smarthydro_detail_tanaman 1             Tanaman      detail tanaman                -                      BELUM     P4
+49 smarthydro_tambah_tanaman 1             Tanaman      tambah tanaman                -                      BELUM     P4
+50 tambah jadwal                           Perangkat    form jadwal baru              -                      BELUM     P1
+51 ubah pw keamanan akun                   Profil       ubah kata sandi akun          -                      BELUM     P2
+52 update fimware                          Firmware     form update firmware          -                      BELUM     P3
+53 Update Firmware · Berhasil              Firmware     status berhasil               -                      BELUM     P3
+54 Update Firmware · Gagal                 Firmware     status gagal                  -                      BELUM     P3
+55 Update Firmware · Memperbarui           Firmware     status proses                 -                      BELUM     P3
+
+Rekap: 55 file. SUDAH 8, SEBAGIAN 16, BELUM 31. Jumlah 8 + 16 + 31 = 55.
+
+7. STRUKTUR NAVIGASI SAAT INI DAN USULAN
+--------------------------------------------------
+Saat ini:
+  splash -> (token sah) main / (tanpa token) login
+  login -> register, forgot-password, main
+  register -> main
+  main = 4 tab: Beranda, Perangkat, Notifikasi, Pengaturan
+  Perangkat -> wifi-setup -> device-connect
+  Perangkat -> device-detail
+  Pengaturan -> tombol Keluar -> login
+
+Temuan navigasi:
+  - Rute /otp-verification dan /reset-password sudah terdaftar tetapi tidak ada
+    tombol yang menuju ke sana sejak registrasi langsung memberi token.
+    Keduanya menjadi rute yatim sampai alur OTP diputuskan.
+  - device-detail menerima data lewat argumen (nama, id, online) dan belum
+    mengambil detail dari API.
+  - Belum ada jalur ke Kebun Saya, detail sensor, kontrol perangkat, jadwal,
+    maupun profil.
+
+Usulan alur setelah semua layar ada (belum dikerjakan pada tahap ini):
+  - Tab Beranda: ringkasan kebun, kartu sensor, pintasan ke detail sensor.
+  - Tab Perangkat: daftar perangkat, detail perangkat, kontrol perangkat,
+    jadwal perangkat, tambah jadwal, ganti nama, hapus, ganti Wi-Fi.
+  - Tab Notifikasi: daftar notifikasi, detail peringatan, pengaturan
+    notifikasi perangkat.
+  - Tab Pengaturan: profil, ubah kata sandi, ambang batas sensor, firmware,
+    panduan dan bantuan, keluar.
+  - Kebun Saya dan analisis AI: masuk lewat Beranda, bukan tab baru, kecuali
+    desain bar navigasi menunjukkan tab kelima.
+
+8. BATASAN YANG DIJAGA
+--------------------------------------------------
+  - Tidak ada halaman baru, tidak ada perubahan kode, backend, atau database
+    pada tahap audit ini.
+  - Flutter, Laravel, MySQL, REST API, dan autentikasi Sanctum tidak diubah.
+  - Kebijakan tanpa DEMO tetap: tidak ada data sensor atau perangkat contoh.
+  - Tidak ada data pengujian yang masuk database produksi.
+
+9. URUTAN IMPLEMENTASI UNTUK TAHAP 3.9.2 DAN SETERUSNYA
+--------------------------------------------------
+Urutan disusun dari yang paling menambah nilai dengan endpoint yang sudah ada,
+lalu yang memerlukan endpoint baru.
+
+  3.9.2  Detail sensor dan pengaturan sensor (P1)
+         Memakai SensorChartWidget yang sudah ada tetapi belum dipakai, serta
+         endpoint sensor-readings dan settings. Tanpa backend baru.
+  3.9.3  Notifikasi lengkap: kartu peringatan mati pompa dan detail peringatan
+         (P2). Memakai endpoint notifications dan device-status-logs.
+  3.9.4  Detail perangkat dari API, ganti nama, dan hapus perangkat (P1/P2).
+         Memakai GET/PUT/DELETE /api/devices.
+  3.9.5  Kontrol perangkat dan jadwal (P1). Membutuhkan endpoint perintah
+         pompa dan tabel jadwal baru di backend.
+  3.9.6  Ganti Wi-Fi beserta tiga statusnya (P2). Membutuhkan endpoint
+         konfigurasi Wi-Fi perangkat.
+  3.9.7  Profil: ubah kata sandi keamanan dan edit foto profil (P3).
+         Membutuhkan endpoint ubah kata sandi.
+  3.9.8  Onboarding akhir (Kebun siap) dan layar sukses sandi (P2/P3).
+  3.9.9  Firmware update beserta tiga status (P3). Membutuhkan endpoint OTA.
+  3.9.10 Kebun Saya, tambah dan detail tanaman, laporan panen, riwayat
+         aktivitas (P4). Membutuhkan tabel tanaman dan panen.
+  3.9.11 Analisis AI kebun (P4), baru setelah data sensor dan tanaman tersedia.
+
+10. VERIFIKASI ULANG SEBELUM SELESAI
+--------------------------------------------------
+  - Jumlah file dihitung ulang: 55 (cocok dengan klaim).
+  - Tabel memuat 55 baris, masing-masing nama file diperiksa ada di folder.
+  - Rekap status: 8 SUDAH + 16 SEBAGIAN + 31 BELUM = 55.
+  - Duplikat persis: 1 pasang (OTP.png = OTP Lup Pw.png), diversifikasi dengan
+    hash MD5.
+  - Semua berkas lolos pemeriksaan tanda tangan PNG.
+  - Tidak ada perubahan kode, jadi tidak ada commit yang dibuat untuk tahap
+    ini; laporan ini disimpan di disk dan menunggu keputusan Anda apakah
+    perlu di-commit.
+
+TAHAP 3.9.1 SELESAI. TAHAP 3.9.2 TIDAK DIMULAI.

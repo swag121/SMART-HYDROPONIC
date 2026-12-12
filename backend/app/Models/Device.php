@@ -24,4 +24,19 @@ class Device extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function schedules()
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function sensorReadings()
+    {
+        return $this->hasMany(SensorReading::class);
+    }
+
+    public function statusLog()
+    {
+        return $this->hasMany(DeviceStatusLog::class);
+    }
 }
