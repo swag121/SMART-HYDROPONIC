@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\DeviceStatusLog;
 
 class DeviceStatusLogController extends Controller
 {
@@ -11,7 +12,7 @@ class DeviceStatusLogController extends Controller
      */
     public function index()
     {
-        //
+        return response()->json(DeviceStatusLog::orderByDesc('logged_at')->take(100)->get());
     }
 
     /**

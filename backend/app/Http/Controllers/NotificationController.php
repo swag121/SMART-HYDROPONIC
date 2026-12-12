@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Notification;
 
 class NotificationController extends Controller
 {
@@ -11,7 +12,7 @@ class NotificationController extends Controller
      */
     public function index()
     {
-        //
+        return response()->json(Notification::orderByDesc('created_at')->get());
     }
 
     /**

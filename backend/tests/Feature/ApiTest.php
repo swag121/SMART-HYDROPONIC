@@ -48,4 +48,18 @@ class ApiTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('device_id');
     }
+
+    public function test_read_only_endpoints_answer_without_hardware(): void
+    {
+        $this->getJson('/api/sensor-types')->assertOk()->assertExactJson([]);
+        $this->getJson('/api/notifications')->assertOk()->assertExactJson([]);
+        $this->getJson('/api/device-status-logs')->assertOk()->assertExactJson([]);
+        $this->getJson('/api/settings')->assertOk()->assertExactJson([]);
+    }
+
+    public function test_missing_setting_returns_404_and_user_returns_401(): void
+    {
+        $this->getJson('/api/settings/app.timezone')->assertNotFound();
+        $this->getJson('/api/user')->assertUnauthorized();
+    }
 }

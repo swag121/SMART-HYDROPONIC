@@ -19,9 +19,9 @@ use App\Http\Controllers\SettingController;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function () {
-    return auth()->user();
-});
+// Autentikasi belum diimplementasikan (Sanctum belum terpasang pada proyek ini).
+// Endpoint tetap membalas 401 yang jelas agar klien tidak menerima 500.
+Route::get('/user', fn () => response()->json(['message' => 'Unauthenticated.'], 401));
 
 // Sensor Reading Endpoints (ESP32 POST)
 Route::post('/sensor-readings', [SensorReadingController::class, 'store']);

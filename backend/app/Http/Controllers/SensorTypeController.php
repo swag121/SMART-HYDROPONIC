@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\SensorType;
 
 class SensorTypeController extends Controller
 {
@@ -11,7 +12,7 @@ class SensorTypeController extends Controller
      */
     public function index()
     {
-        //
+        return response()->json(SensorType::all());
     }
 
     /**
