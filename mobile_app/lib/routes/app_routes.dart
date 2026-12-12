@@ -10,6 +10,8 @@ import '../services/auth_service.dart';
 import '../screens/devices/wifi_setup_screen.dart';
 import '../screens/devices/device_connect_screen.dart';
 import '../screens/devices/device_detail_screen.dart';
+import '../screens/sensors/sensor_detail_screen.dart';
+import '../screens/sensors/sensor_settings_screen.dart';
 
 class AppRoutes {
   static const String splash = '/splash';
@@ -22,6 +24,8 @@ class AppRoutes {
   static const String wifiSetup = '/wifi-setup';
   static const String deviceConnect = '/device-connect';
   static const String deviceDetail = '/device-detail';
+  static const String sensorDetail = '/sensor-detail';
+  static const String sensorSettings = '/sensor-settings';
 
   static Map<String, WidgetBuilder> getRoutes({AuthService? authService}) {
     return {
@@ -34,7 +38,9 @@ class AppRoutes {
       mainNavigation: (context) => MainScreen(authService: authService),
       wifiSetup: (context) => WifiSetupScreen(),
       deviceConnect: (context) => DeviceConnectScreen(),
-      deviceDetail: (context) => DeviceDetailScreen(),
+      deviceDetail: (context) => const DeviceDetailScreen(),
+      sensorDetail: (context) => const SensorDetailScreen(),
+      sensorSettings: (context) => const SensorSettingsScreen(),
     };
   }
 }

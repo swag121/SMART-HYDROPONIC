@@ -1,0 +1,162 @@
+LAPORAN TAHAP 3.9.2: DETAIL SENSOR DAN PENGATURAN SENSOR
+SMART HYDROPONIC SYSTEM
+==================================================
+
+1. RINGKASAN PEKERJAAN
+--------------------------------------------------
+  - Menambah dua layar baru: Detail Sensor dan Pengaturan Sensor.
+  - Detail Sensor menampilkan identitas perangkat, status koneksi, nilai
+    terbaru pH/TDS/suhu, waktu pembacaan terakhir, dan grafik riwayat pH
+    memakai SensorChartWidget yang sebelumnya tidak terpakai.
+  - Pengaturan Sensor menampilkan ambang batas yang tersimpan di server,
+    memvalidasi input, dan menolak menyimpan dengan pesan jujur karena
+    backend belum punya endpoint penyimpanan.
+  - Detail Perangkat dirapikan dan diberi dua pintu masuk ke layar baru.
+  - Tidak ada data contoh, tidak ada perubahan backend, tidak ada perubahan
+    autentikasi.
+
+2. PNG FIGMA YANG DIGUNAKAN
+--------------------------------------------------
+  - detail sensor.png (412 x 921)
+  - pengaturan sensor.png (412 x 921)
+
+  Catatan kejujuran: layanan analisis gambar pada sesi ini tetap tidak dapat
+  dihubungi (timeout berulang, termasuk percobaan dengan crop wilayah).
+  Karena itu perbandingan per elemen (ikon, radius, jarak) belum bisa
+  dilakukan. Yang dipakai sebagai dasar:
+  - metadata terukur dari tahap 3.9.1 dan 3.7: ukuran 412 x 921, latar
+    #F1EFE8, kartu putih, bilah atas #EEECE5/#F1EFE8;
+  - palet dan komponen yang sudah dipakai layar lain (kartu radius 12 sampai
+    16, teks 11/13/16/18, AppBar topBar dengan teks gelap).
+  Kesesuaian visual detail masih perlu diverifikasi ulang saat layanan gambar
+  pulih, dan itu dicatat sebagai kendala pada bagian 12.
+
+3. FILE YANG DIBUAT
+--------------------------------------------------
+  lib/models/app_setting.dart                      model pengaturan dari API
+  lib/services/setting_service.dart                GET /api/settings dan per key
+  lib/screens/sensors/sensor_detail_screen.dart    layar Detail Sensor
+  lib/screens/sensors/sensor_settings_screen.dart  layar Pengaturan Sensor
+  test/sensor_screens_test.dart                    19 test untuk dua layar
+
+4. FILE YANG DIUBAH
+--------------------------------------------------
+  lib/routes/app_routes.dart            rute /sensor-detail dan /sensor-settings
+  lib/screens/devices/device_detail_screen.dart
+                                        tombol ke dua layar baru, isi dipindah
+                                        ke ListView (tidak ada Spacer yang
+                                        berpotensi memotong layar kecil)
+
+5. FITUR YANG BERHASIL DITERAPKAN
+--------------------------------------------------
+Detail Sensor:
+  - Kartu identitas: nama perangkat (dari argumen navigasi), chip status
+    (Terhubung / Belum terhubung), jenis data, waktu pembacaan terakhir
+    dengan format tanggal dan jam.
+  - Kartu nilai terbaru: pH Air, TDS/Nutrisi (ppm), Suhu Air (°C),
+    Suhu Udara (°C). Nilai kosong tampil "--".
+  - Grafik riwayat pH 24 jam memakai SensorChartWidget, dengan empty state
+    "Belum ada riwayat pembacaan" bila belum ada data.
+  - Tarik untuk memuat ulang, state loading, state error dengan tombol
+    "Coba lagi", dan catatan bahwa data hanya berasal dari ESP32 lewat REST API.
+
+Pengaturan Sensor:
+  - Enam ambang batas: pH minimum/maksimum, TDS minimum/maksimum, suhu
+    minimum/maksimum. Nilai diambil dari GET /api/settings; bila key belum
+    ada, field kosong dengan hint "Belum ada nilai".
+  - Validasi angka dan rentang (pH 0 sampai 14, TDS 0 sampai 5000 ppm,
+    suhu -10 sampai 60 °C) dan pemeriksaan pH minimum harus lebih kecil dari
+    maksimum.
+  - Tombol Simpan tidak mengklaim berhasil. Setelah validasi lolos, aplikasi
+    menampilkan dialog "Belum dapat disimpan" yang menjelaskan bahwa endpoint
+    penyimpanan belum ada, jadi nilai tidak dikirim.
+
+6. ENDPOINT API YANG DIGUNAKAN
+--------------------------------------------------
+  GET /api/sensor-readings?device_id={id}&limit=30   riwayat dan nilai terbaru
+  GET /api/settings                                  daftar pengaturan
+  GET /api/settings/{key}                            nilai satu pengaturan
+Pemeriksaan langsung ke server port 8000:
+  GET /api/settings                      -> 200, isi [] (belum ada data)
+  GET /api/settings/sensor.ph.min        -> 404 (belum ada nilai)
+  GET /api/sensor-readings?device_id=1   -> 200, isi [] (belum ada ESP32)
+Artinya layar menampilkan empty state dengan benar, bukan data buatan.
+
+7. ENDPOINT YANG BELUM TERSEDIA
+--------------------------------------------------
+  - POST atau PUT /api/settings untuk menyimpan ambang batas. Ini yang
+    membuat tombol Simpan hanya memberi penjelasan.
+  - Endpoint khusus jenis sensor (tabel sensor_types masih kosong), sehingga
+    "jenis data" pada Detail Sensor masih diambil dari field pembacaan
+    (pH, TDS, suhu), bukan dari master jenis sensor.
+  - Endpoint detail perangkat dengan status heartbeat, sehingga status
+    "Terhubung" disimpulkan dari ada atau tidaknya pembacaan terakhir.
+
+8. HASIL PENGUJIAN
+--------------------------------------------------
+flutter analyze : 26 issue, semuanya info deprecated_member_use untuk
+                  package:flutter/material.dart. Perhitungan baris error dan
+                  warning: 0.
+flutter test    : 85 test lulus.
+                  Termasuk test/sensor_screens_test.dart 19 test:
+                  detail sensor tanpa data (--, Belum terhubung, empty chart),
+                  detail sensor dengan nilai nyata (6.40 / 780.50 ppm /
+                  27.30 °C), detail sensor saat server mati,
+                  pengaturan tanpa nilai, pengaturan dengan nilai tersimpan,
+                  simpan menampilkan penjelasan bukan klaim berhasil,
+                  input di luar rentang ditolak, galat server,
+                  navigasi Detail Perangkat -> Detail Sensor -> kembali ->
+                  Pengaturan Sensor, dan 10 test responsif.
+php artisan test: 15 passed (52 assertions). Backend tidak diubah.
+Kontrak langsung: Service asli dipakai untuk memanggil server hidup
+  (GET /api/settings dan /api/sensor-readings). Keduanya mengembalikan list
+  kosong dan test lulus. File test sementara sudah dihapus.
+
+9. HASIL PEMERIKSAAN RESPONSIVITAS
+--------------------------------------------------
+Dua layar diuji pada 320x568, 360x800, 375x812, 390x844, 412x915.
+Hasil: 10 dari 10 kombinasi lulus tanpa exception overflow.
+Layar lain diuji ulang lewat suite lama (ui_foundation_test) dan tetap lulus.
+
+10. HASIL AUDIT KEBIJAKAN TANPA DEMO
+--------------------------------------------------
+  - Pemindaian kata demo, dummy, simulasi, fake pada lib/ tidak menemukan
+    hasil.
+  - Tanpa ESP32: Detail Sensor menampilkan "--", "Belum terhubung",
+    "Belum ada data sensor", dan grafik "Belum ada riwayat pembacaan".
+  - Pengaturan kosong menampilkan field kosong, bukan angka contoh.
+  - Database produksi: devices 0, sensor_readings 0, settings 0.
+  - Tidak ada data uji yang masuk database produksi.
+
+11. COMMIT DAN STATUS PUSH GIT
+--------------------------------------------------
+  Commit dibuat dengan pesan "feat: implement sensor detail and sensor settings",
+  di-push ke master tanpa force, lalu HEAD lokal dan origin/master
+  diverifikasi sama dan working tree bersih. Hash commit dicatat pada
+  ringkasan akhir.
+
+12. KENDALA DAN PEKERJAAN YANG BELUM SELESAI
+--------------------------------------------------
+1. Layanan analisis gambar tidak tersedia, jadi kecocokan visual per elemen
+   dengan PNG detail sensor dan pengaturan sensor belum dapat dibuktikan.
+   Perlu diulang saat layanan pulih.
+2. Endpoint penyimpanan pengaturan belum ada, sehingga ambang batas belum
+   bisa diubah dari aplikasi.
+3. Detail Sensor memakai id perangkat dari argumen navigasi. Bila dibuka
+   tanpa argumen, layar menampilkan "Perangkat belum dipilih" dan memuat
+   pembacaan lintas perangkat (tanpa filter).
+4. Master jenis sensor (tabel sensor_types) masih kosong, jadi nama jenis
+   sensor belum bisa ditampilkan per sensor.
+5. Pengujian runtime Android belum bisa dilakukan (tidak ada emulator atau
+   perangkat), sama seperti Tahap 3.8.3.
+
+13. REKOMENDASI TAHAP BERIKUTNYA
+--------------------------------------------------
+  - 3.9.3: notifikasi lengkap (kartu peringatan mati pompa dan detail
+    peringatan), memakai endpoint notifications dan device-status-logs.
+  - Sebelum pengaturan dapat disimpan, perlu endpoint tulis pengaturan di
+    backend (POST/PUT /api/settings) beserta validasi server dan test.
+  - Menambah filter perangkat pada Detail Sensor dari daftar perangkat agar
+    argumen selalu terisi.
+
+TAHAP 3.9.2 SELESAI. TAHAP 3.9.3 TIDAK DIMULAI.

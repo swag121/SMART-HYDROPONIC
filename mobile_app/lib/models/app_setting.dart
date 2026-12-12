@@ -1,0 +1,15 @@
+class AppSetting {
+  const AppSetting({required this.key, this.value, this.description});
+
+  final String key;
+  final String? value;
+  final String? description;
+
+  factory AppSetting.fromJson(Map<String, dynamic> json) {
+    return AppSetting(
+      key: json['key'] as String? ?? '',
+      value: json['value']?.toString(),
+      description: json['description']?.toString(),
+    );
+  }
+}
