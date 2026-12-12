@@ -8,11 +8,20 @@ use App\Models\DeviceStatusLog;
 class DeviceStatusLogController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Riwayat status perangkat milik pengguna yang login.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(DeviceStatusLog::orderByDesc('logged_at')->take(100)->get());
+        $logs = DeviceStatusLog::whereHas(
+            'device',
+            fn ($q) => $q->where('user_id', $request->user()->id)
+        )
+            ->when($request->query('device_id'), fn ($q, $id) => $q->where('device_id', $id))
+            ->orderByDesc('logged_at')
+            ->take(100)
+            ->get();
+
+        return response()->json($logs);
     }
 
     /**

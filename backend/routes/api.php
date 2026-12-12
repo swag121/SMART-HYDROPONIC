@@ -45,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/devices', [DeviceController::class, 'index']);
     Route::get('/devices/{id}', [DeviceController::class, 'show']);
+    Route::get('/device-status-logs', [DeviceStatusLogController::class, 'index']);
 });
 
 // Device Endpoints (original behavior - no auth, ownership checked in controller)
@@ -72,9 +73,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/sensor-readings/{id}', [SensorReadingController::class, 'update']);
     Route::delete('/sensor-readings/{id}', [SensorReadingController::class, 'destroy']);
 });
-
-// Device Status Log Endpoints (ESP32 status logs - no auth)
-Route::get('/device-status-logs', [DeviceStatusLogController::class, 'index']);
 
 // Notification Endpoints (personal - hanya pemilik notifikasi)
 Route::middleware('auth:sanctum')->group(function () {

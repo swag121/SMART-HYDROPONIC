@@ -65,7 +65,7 @@ class ApiTest extends TestCase
     {
         $this->getJson('/api/sensor-types')->assertOk()->assertExactJson([]);
         $this->getJson('/api/notifications')->assertUnauthorized();
-        $this->getJson('/api/device-status-logs')->assertOk()->assertExactJson([]);
+        $this->getJson('/api/device-status-logs')->assertUnauthorized();
         $this->getJson('/api/settings')->assertOk()->assertExactJson([]);
     }
 
