@@ -1,66 +1,34 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 
-class DeviceConnectScreen extends StatefulWidget {
+class DeviceConnectScreen extends StatelessWidget {
   const DeviceConnectScreen({super.key});
-
-  @override
-  State<DeviceConnectScreen> createState() => _DeviceConnectScreenState();
-}
-
-class _DeviceConnectScreenState extends State<DeviceConnectScreen> {
-  final _ssidController = TextEditingController();
-  final _passController = TextEditingController();
-
-  @override
-  void dispose() {
-    _ssidController.dispose();
-    _passController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Koneksi Perangkat')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text('Langkah 2: Konfigurasi Perangkat', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            const Text('Masukkan detail perangkat ESP32 yang baru dihubungkan.', style: AppTextStyles.bodyMedium),
-            const SizedBox(height: 32),
-            TextField(
-              controller: _ssidController,
-              decoration: const InputDecoration(labelText: 'Nama Perangkat', prefixIcon: Icon(Icons.devices)),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _passController,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Kata Sandi Perangkat', prefixIcon: Icon(Icons.lock_outline)),
-            ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Belum terhubung: Perangkat ESP32 tidak terdeteksi'),
-                    backgroundColor: AppColors.error,
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 16)),
-              child: const Text('Koneksi Perangkat'),
-            ),
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Lewati'),
-            ),
-          ],
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.link_off, size: 64, color: AppColors.error),
+              const SizedBox(height: 16),
+              const Text(
+                'Koneksi Perangkat Belum Tersedia',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Integrasi jaringan dengan firmware ESP32 belum diaktifkan.',
+                style: AppTextStyles.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );
