@@ -1,0 +1,91 @@
+# LAPORAN AUDIT DAN REVISI KEBIJAKAN DATA (TANPA DEMO)
+## SMART HYDROPONIC SYSTEM — TAHAP 3.3 REVISI
+
+### 1. DATA DEMO YANG DITEMUKAN
+
+**A. Dashboard (lib/screens/dashboard/dashboard_screen.dart)**
+- Label 'DEMO' di AppBar actions
+- Teks 'Terhubung (ESP32 Demo)' di card status sistem
+- Header 'Monitoring Real-time (Simulasi)'
+- Nilai sensor hardcoded: '6.5' (pH), '850 PPM' (TDS), '24.5 °C' (Suhu Air), '28.0 °C' (Suhu Udara)
+- Subtitle normalitas palsu: 'Normal (5.5 - 6.5)', 'Ideal (800-1200)', 'Normal (22-28°C)'
+
+**B. Device List Screen (lib/screens/devices/device_list_screen.dart)**
+- Daftar perangkat simulasi: 'Kebun Mary' (ESP32-HYDRO-001, Online), 'Bibit Tomat' (ESP32-HYDRO-002, Offline)
+- Teks 'MODE DEMO: Daftar perangkat simulasi.'
+- Status label 'Online'/'Offline' dari simulasi
+
+**C. Device Connect Screen (lib/screens/devices/device_connect_screen.dart)**
+- Komentar '// DEMO: Simulasi koneksi berhasil'
+- Toast 'DEMO: Perangkat terhubung (simulasi).'
+
+**D. Device Detail Screen (lib/screens/devices/device_detail_screen.dart)**
+- Nilai sensor hardcoded: '6.5' (pH), '850 PPM' (TDS), '24.5°C' (Suhu)
+- Teks 'MODE DEMO: Data sensor simulasi'
+- Status 'Online'/'Offline' dari simulasi
+
+**E. Auth Screens (Semua)**
+- Toast dengan prefix 'DEMO:' di: login, register, forgot_password, otp_verification, reset_password
+- Badge 'MODE DEMO: Autentikasi menggunakan simulasi lokal sesuai ketentuan.' di login
+
+### 2. FILE YANG DISBERIKAN DAN DIPERBAIKI
+
+| File | Perubahan |
+|------|-----------|
+| `lib/screens/dashboard/dashboard_screen.dart` | Label 'DEMO' → 'Belum terhubung'. Status 'Terhubung (ESP32 Demo)' → 'Belum terhubung'. Judul 'Monitoring Real-time (Simulasi)' → 'Monitoring Sensor'. Nilai sensor → '--'. Subtitle → 'Menunggu data sensor' / 'Sedang disconnected'. Warna indikator → AppColors.warning |
+| `lib/screens/devices/device_list_screen.dart` | Device list simulasi dihapus → placeholder 'Belum ada perangkat'. Teks MODE DEMO → 'Belum ada perangkat terhubung'. Status 'Offline' → 'Belum terhubung' |
+| `lib/screens/devices/device_connect_screen.dart` | Toast simulasi → 'Belum terhubung: Perangkat ESP32 tidak terdeteksi' (error style). Hapus navigasi otomatis simulasi. Hapus args parsing yang unused. |
+| `lib/screens/devices/device_detail_screen.dart` | Nilai sensor → '--'. Teks MODE DEMO → 'Belum ada data sensor'. Hapus variable unused deviceId. `withOpacity` → `withValues(alpha:)` |
+| `lib/screens/auth/login_screen.dart` | Toast 'DEMO: Login Berhasil!' → 'Login berhasil!'. Hapus badge MODE DEMO |
+| `lib/screens/auth/register_screen.dart` | Toast 'DEMO:' dihapus |
+| `lib/screens/auth/forgot_password_screen.dart` | Toast 'DEMO:' dihapus |
+| `lib/screens/auth/otp_verification_screen.dart` | Toast 'DEMO:' dihapus |
+| `lib/screens/auth/reset_password_screen.dart` | Toast 'DEMO:' dihapus |
+
+### 3. PERUBAHAN YANG DILAKUKAN
+
+- **Hapus semua data sensor palsu** dari UI: nilai hardcoded pH 6.5, TDS 850 PPM, suhu 24.5°C diganti '--'
+- **Hapus semua status simulasi**: "Terhubung (ESP32 Demo)", "MODE DEMO", snackbar "DEMO: ..."
+- **Empty state untuk perangkat belum terhubung** sesuai spesifikasi: "--", "Belum terhubung", "Belum ada perangkat terhubung", "Belum ada data sensor"
+- **Tidak ada angka acak**, tidak ada grafik data buatan
+- **Desain UI asli dipertahankan** — komponen Figma tetap, hanya sumber datanya diubah
+
+### 4. HASIL FLUTTER ANALYZE
+
+Setelah revisi:
+```
+flutter analyze: 0 error, 0 warning
+Info messages saja: 'package:flutter/material.dart' deprecated (Flutter 3.50.2, bukan pelanggaran kode)
+Use package:material_ui/material_ui.dart instead
+```
+
+Catatan: Ini info deprecation karena versi Flutter 3.50.2 yang dipakai. Bukan error fungsional. Seluruh file memakai `package:flutter.material.dart` standar.
+
+### 5. HASIL FLUTTER TEST
+
+```
+00:00 +0: loading widget_test.dart
+00:00 +0: Login screen validation test
+00:00 +1: All tests passed!
+```
+
+PASS (1/1 test).
+
+### 6. STATUS GIT DAN COMMIT
+
+- **Commit awal Tahap 3.3**: `10fc7d1`
+- **Commit revisi ini**: `2b65002` — "fix(revisi): hapus semua data DEMO/simulasi per tahap 3.3 revisi - sensor values -> '--', status -> 'Belum terhubung', hapus label MODE DEMO"
+- **Files changed**: 9 files, 24 insertions(+), 48 deletions(-)
+
+### 7. BAGIAN YANG MASIH MENUNGGU ESP32 DAN SENSOR FISIK
+
+- ESP32 hardware belum tersedia — tidak ada data sensor nyata
+- Laravel REST API belum diintegrasikan (Tahap 3.4 tidak akan dimulai tanpa persetujuan)
+- MySQL belum terhubung ke aplikasi Flutter
+- Sensor GPIO pinout belum dikonfirmasi, belum ada spesifikasi yang dikarang
+- Semua tampilan saat ini menampilkan status "Belum terhubung" dan nilai "--" sesuai empty state
+- Grafik monitoring belum dibuat (menunggu data nyata dari ESP32)
+
+STATUS AKHIR: Revisi kebijakan data DEMO/simulasi selesai. Aplikasi tidak lagi menampilkan data palsu seolah-olah dari perangkat nyata. Seluruh referensi "DEMO", "simulasi", nilai sensor hardcoded (6.5, 850 PPM, 24.5°C, 28.0°C), daftar perangkat simulasi, dan status koneksi palsu telah dihapus/diganti dengan empty state ("--", "Belum terhubung", "Belum ada data sensor").
+
+Menunggu persetujuan sebelum melanjutkan ke Tahap 3.4 (Integrasi ESP32 → Laravel → Flutter).

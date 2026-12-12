@@ -1,0 +1,204 @@
+LAPORAN PERKEMBANGAN TAHAP 3.6
+SMART HYDROPONIC SYSTEM
+==================================================
+
+Tanggal    : 12 Desember 2026
+Lokasi     : D:\SMART-HYDROPONIC\
+Scope 3.6  : Integrasi data nyata Flutter <-> Laravel REST API (disetujui user)
+Status     : SELESAI untuk scope ini. Berhenti, tidak lanjut ke Tahap 3.7.
+
+
+1. HASIL PEMERIKSAAN AWAL
+--------------------------------------------------
+
+1.1 Folder proyek
+    D:\SMART-HYDROPONIC\ berisi backend\ (Laravel), mobile_app\ (Flutter),
+    dan 13 file laporan Tahap 3.2 sampai 3.5. Tidak ada folder proyek ganda
+    yang dipakai.
+
+1.2 Laporan Tahap 3.5
+    final_gate_check_tahap3.5.txt dan tahap3.5_final_completion_report_v2.txt
+    dibaca. Klaim utamanya: Flutter SDK OK, APP_KEY sudah diperbaiki, dan
+    kegagalan test GET / dianggap "route/view mapping issue".
+
+1.3 Git
+    Branch master, 2 commit di atas origin/master (2b65002, 10fc7d1).
+    Tidak ada push. Seluruh folder backend\ BELUM pernah di-commit
+    (masih untracked), begitu juga lib/models, lib/services, dan
+    lib/widgets/sensor_chart_widget.dart.
+
+1.4 Flutter
+    Flutter 3.50.2, Dart 3.14.2 di C:\development\flutter.
+    flutter analyze: 18 info (semua deprecated_member_use, bukan error).
+    flutter test: lulus sebelum dan sesudah perubahan.
+
+1.5 PHP, MySQL, Laravel
+    PHP 8.2.12. Laravel berjalan di http://127.0.0.1:8000 (php artisan serve).
+    MySQL 8.4.3 TIDAK BERJALAN saat sesi dimulai (port 3306 kosong), padahal
+    data directory D:\Laragon\data\mysql-8\smart_hydroponic ada.
+    MySQL dijalankan ulang memakai binary Laragon yang sudah ada. Tidak ada
+    instalasi MySQL baru dan tidak ada database yang dihapus.
+
+1.6 Masalah GET / = 500
+    TERBUKTI BUKAN masalah route atau view. Penyebab sebenarnya:
+    a. MySQL mati, dan SESSION_DRIVER=database, sehingga setiap request
+       mencoba query tabel `sessions`.
+    b. Tabel `sessions` memang tidak pernah dibuat karena migration Laravel
+       tidak pernah berhasil dijalankan. Tabel yang ada dibuat manual lewat
+       SQL, dan tabel `migrations` kosong.
+    Setelah MySQL hidup dan migration dirapikan: GET / = 200,
+    php artisan test = 6 passed.
+
+
+2. CACAT TAMBAHAN YANG DITEMUKAN DAN DIPERBAIKI
+--------------------------------------------------
+
+2.1 Route API tidak pernah terdaftar
+    bootstrap\app.php hanya mendaftarkan web + console. Akibatnya SEMUA
+    endpoint /api/* (devices, sensor-readings, sensor-types, notifications,
+    settings) membalas 404 sejak awal, sehingga backend dianggap "selesai"
+    tetapi tidak pernah bisa dites. Ditambahkan `api: routes/api.php`.
+
+2.2 Migration yang tidak bisa jalan
+    - `$table->unsignedForeignId(...)` bukan method Laravel (harus foreignId).
+    - Migration devices bertanggal SETELAH sensor_readings, sehingga FK
+      sensor_readings -> devices gagal.
+    - sensor_readings punya FK ke `sensor_types`, tetapi tabel itu tidak
+      punya file migration sama sekali.
+    - Tabel sensor_types, notifications, settings, device_status_logs dibuat
+      manual, tidak ada migration-nya (schema drift).
+    Perbaikan: file migration devices dipindah ke urutan sebelum
+    sensor_readings, FK diubah ke foreignId()->nullable()->constrained(),
+    4 migration baru dibuat untuk tabel yang sebelumnya hanya ada di DB.
+    Karena seluruh tabel berisi 0 baris, `php artisan migrate:fresh`
+    dijalankan setelah backup SQL dibuat di
+    backend\storage\app\backup\smart_hydroponic_pre36.sql. Tidak ada data
+    yang hilang karena memang belum ada data.
+
+2.3 API menolak payload ESP32
+    Aturan `decimal:5,2` mensyaratkan TEPAT 2 angka desimal, sehingga
+    {"temperature": 27.3} ditolak 422. Diganti validasi numerik dengan batas
+    fisik (pH 0-14, TDS 0-5000, suhu -10..60, kelembapan 0-100).
+    `sensor_type_id` dijadikan nullable karena ESP32 mengirim satu payload
+    berisi semua nilai, bukan satu baris per tipe sensor.
+
+2.4 Urutan data terbaru tidak deterministik
+    Kolom recorded_at memakai useCurrent, dua kiriman dalam detik yang sama
+    bisa terurut acak. Ditambahkan tiebreaker orderByDesc('id') pada index.
+
+2.5 Test tidak terisolasi
+    phpunit.xml tidak punya environment DB, jadi test berjalan di database
+    produksi. Ditambahkan DB_DATABASE=smart_hydroponic_test dan database
+    kosong smart_hydroponic_test dibuat. Data produksi tidak tersentuh.
+
+
+3. PERUBAHAN FILE
+--------------------------------------------------
+
+Backend (D:\SMART-HYDROPONIC\backend\)
+  bootstrap/app.php                                     route api didaftarkan
+  app/Http/Controllers/SensorReadingController.php      filter device_id + limit, validasi numerik, tiebreaker id
+  database/migrations/2026_12_12_021000_create_sensor_types_table.php     baru
+  database/migrations/2026_12_12_021030_create_devices_table.php          FK diperbaiki (dipindah dari 021152)
+  database/migrations/2026_12_12_021045_create_sensor_readings_table.php  FK diperbaiki
+  database/migrations/2026_12_12_021200_create_notifications_table.php    baru
+  database/migrations/2026_12_12_021300_create_settings_table.php         baru
+  database/migrations/2026_12_12_021400_create_device_status_logs_table.php baru
+  phpunit.xml                                           DB test terpisah
+  tests/Feature/ApiTest.php                             baru, 4 test API
+  storage/app/backup/smart_hydroponic_pre36.sql         backup sebelum migrate:fresh
+
+Flutter (D:\SMART-HYDROPONIC\mobile_app\)
+  lib/config/api_config.dart                 baru, base URL via --dart-define
+  lib/services/api_client.dart               baru, HTTP GET + ApiException
+  lib/services/sensor_service.dart           stub return null diganti HTTP nyata
+  lib/services/device_service.dart           baru
+  lib/models/device.dart                     baru
+  lib/models/sensor_data.dart                parsing kolom Laravel + string desimal
+  lib/screens/dashboard/dashboard_screen.dart      data nyata, 3 state, pull to refresh
+  lib/screens/devices/device_list_screen.dart      data nyata, loading/error/empty, tombol Coba lagi
+  test/sensor_service_test.dart              baru, 3 test
+  test/screen_states_test.dart               baru, 5 widget test
+
+
+4. BUKTI PENGUJIAN (output nyata)
+--------------------------------------------------
+
+4.1 Backend
+    php artisan migrate:fresh  -> 9 migration DONE
+    php artisan test           -> Tests: 6 passed (14 assertions)
+       PASS ApiTest: device list kosong, sensor-reading kosong,
+            ESP32 bisa POST lalu data terbaru muncul pertama,
+            device tidak valid ditolak 422
+       PASS ExampleTest (GET / = 200)
+
+4.2 Endpoint produksi (curl)
+    GET  /                     -> 200
+    GET  /api/devices          -> 200 []
+    GET  /api/sensor-readings  -> 200 []
+    POST /api/devices          -> 201
+    POST /api/sensor-readings  -> 201 {"ph_value":"6.42","tds_value":"780.50","temperature":"27.30"}
+    GET  /api/sensor-readings?device_id=1&limit=1 -> 200, data terbaru
+    DELETE /api/devices/1      -> 200, cascade hapus reading
+    Setelah uji: devices=0, sensor_readings=0 (tidak ada sisa data uji)
+
+4.3 Flutter
+    flutter test  -> 9 test lulus
+       parsing string desimal Laravel ("6.42" -> 6.42)
+       array kosong -> null -> UI menampilkan "--"
+       server error -> ApiException -> status "Gagal terhubung ke server"
+       dashboard: "--" x4, "Belum terhubung" saat tanpa sensor
+       dashboard: nilai nyata (6.40, 780.50 ppm, 27.30 °C) saat ada data
+       device list: error + tombol "Coba lagi", dan render perangkat online
+    Smoke test sementara terhadap server hidup 127.0.0.1:8000 memakai
+    ApiClient/SensorService/DeviceService asli: lulus, hasil kosong,
+    file test sementara sudah dihapus setelah verifikasi.
+
+4.4 flutter analyze
+    18 issue, semuanya info deprecated_member_use untuk
+    package:flutter/material.dart. Tidak ada error/warning baru.
+
+
+5. KEPATUHAN KEBIJAKAN DATA
+--------------------------------------------------
+
+- Tidak ada data DEMO atau simulasi sensor di database, kode Flutter,
+  maupun test. Tabel produksi: devices=0, sensor_readings=0,
+  sensor_types=0, notifications=0, settings=0, device_status_logs=0.
+- Belum ada sensor terhubung: dashboard menampilkan "--" untuk pH, TDS,
+  Suhu Air, dan Suhu Udara, dengan status "Belum terhubung".
+- Server mati atau tidak terjangkau: status "Gagal terhubung ke server",
+  bukan angka palsu.
+- Suhu Udara tidak diisi dari kolom humidity. Nilainya tetap "--" sampai
+  ESP32 benar-benar mengirim field air_temp. Model sudah siap menerimanya.
+- URL backend tidak di-hardcode: default 10.0.2.2 (emulator Android), bisa
+  diubah lewat --dart-define=API_BASE_URL=http://IP-LAN:8000/api untuk HP fisik.
+- Tidak memakai MQTT, tidak memakai Firebase.
+
+
+6. CATATAN OPERASIONAL
+--------------------------------------------------
+
+- MySQL tidak otomatis hidup setelah restart Windows. Setiap sesi kerja
+  jalankan dulu mysqld Laragon, kalau tidak GET / akan 500 lagi karena
+  session driver = database.
+- Laravel dijalankan dengan php artisan serve di port 8000.
+- Test memakai database terpisah smart_hydroponic_test; data asli aman.
+
+
+7. REKOMENDASI TINDAK LANJUT (belum dikerjakan, menunggu persetujuan)
+--------------------------------------------------
+
+1. Commit seluruh backend\ dan file Flutter baru ke Git lokal (belum
+   dilakukan karena menunggu izin; tidak ada push ke GitHub).
+2. Jalankan MySQL otomatis lewat autorun Laragon supaya 500 tidak terulang.
+3. Endpoint autentikasi (login/register/OTP) belum ada, sehingga aplikasi
+   masih memakai navigasi lokal meski data sensor sudah nyata.
+4. Endpoint khusus ESP32 (heartbeat last_seen, registrasi perangkat dengan
+   token) belum ada.
+5. Sisa layar Figma yang belum dibangun (jadwal, kontrol perangkat,
+   notifikasi, profil, firmware, laporan panen, dan lain-lain).
+
+
+TAHAP 3.6 BERHENTI DI SINI.
+Tidak ada pekerjaan Tahap 3.7 yang dimulai. Menunggu persetujuan.

@@ -1,0 +1,146 @@
+# TAHAP 3.4 IMPLEMENTASI RENCANA
+## SMART HYDROPONIC SYSTEM — Monitoring Sensor dan Grafik
+
+### Tujuan Tahap 3.4
+Implementasikan monitoring sensor nyata dan grafik berdasarkan desain Figma yang telah dikonfirmasi, dengan menghubungkan ESP32 → Laravel REST API → MySQL → Flutter Android. Tidak ada data DEMO, simulasi, atau angka sensor buatan.
+
+### 1. Kesiapan Saat Ini (Status Quo)
+
+**Sensor Service (lib/services/sensor_service.dart):**
+- `getLatestReading(String deviceId)`: Kembali `null` (sekarang) — akan diimplementasikan di Tahap 3.4/3.5
+- `getHistory(String deviceId, {String range = '24h'})`: Kembali `[]` (sekarang) — akan diimplementasikan di Tahap 3.4/3.5
+- Komentar: "shortcut: real API call will be implemented in Tahap 3.4/3.5"
+
+**Dashboard Screen (lib/screens/dashboard/dashboard_screen.dart):**
+- Semua nilai sensor menampilkan "--" (sudah benar)
+- Status: "Belum terhubung"
+- Subtitle: "Menunggu data sensor"
+- 4 sensor card: pH Air, TDS / Nutrisi, Suhu Air, Suhu Udara — semua dengan empty state
+
+**Device Detail Screen (lib/screens/devices/device_detail_screen.dart):**
+- Semua nilai sensor menampilkan "--"
+- Teks: "Belum ada data sensor"
+- 3 parameter: pH, TDS, Suhu
+
+**Sensor Chart Widget (lib/widgets/sensor_chart_widget.dart):**
+- Empty state menampilkan "Belum ada riwayat pembacaan"
+- LineChartData akan dirender ketika history memiliki data
+- Tidak ada angka acak atau data simulasi
+
+**Sensor Data Model (lib/models/sensor_data.dart):**
+- Class SensorData dengan field: ph, tds, waterTemp, airTemp
+- Getter `isEmpty`: true ketika semua field null
+
+**Flutter Analyze:** 0 error, 0 warning (hanya info deprecated API Flutter 3.50.2)
+**Flutter Test:** PASS (1/1 test)
+
+### 2. Yang Harus Dilakukan di Tahap 3.4
+
+**A. Integrasi Data ESP32 → Laravel → MySQL → Flutter**
+
+1. **Endpoint Laravel REST API:**
+   - GET `/api/sensor/latest?deviceId={id}` — kembalikan payload JSON sensor
+   - GET `/api/sensor/history?deviceId={id}&range={24h|7d|30d}` — kembalikan daftar riwayat
+   - Header: `Authorization: Bearer <token>` (jika ada)
+   - Response format JSON sesuai model SensorData: `{ph, tds, water_temp, air_temp, timestamp}`
+
+2. **Sensor Service Update (lib/services/sensor_service.dart):**
+   - `getLatestReading(String deviceId)`: Panggil API Laravel, parse JSON → SensorData?, fallback ke null jika gagal
+   - `getHistory(String deviceId, {String range = '24h'})`: Panggil API Laravel, parse daftar → List<SensorData>, fallback ke [] jika gagal
+   - Error handling: koneksi terputus → return null/[], timeout → return null/[], invalid JSON → return null/[]
+   - Jangan mengarang pin GPIO, model sensor, atau format payload yang belum dikonfirmasi dari ESP32
+
+3. **Flutter HTTP Client:**
+   - gunakan package `http: ^1.2.1` (sudah ada di pubspec.yaml)
+   - implementasi `getLatestReading` dan `getHistory` di sensor_service.dart
+   - handling koneksi offline: return null/[] tanpa crash
+
+**B. Grafik Monitoring Enhancement (lib/widgets/sensor_chart_widget.dart)**
+
+1. **Perbaiki LineChart rendering:**
+   - Pastikan chart menampilkan empty state "Belum ada riwayat pembacaan" ketika history kosong
+   - Pastikan chart menampilkan titik data ketika history memiliki data
+   - Pastikan tidak ada grafik dengan data kosong (tidak render LineChart bila history.isEmpty)
+
+2. **Periode pemilihan (jika ada di desain Figma):**
+   - Tambahkan parameter `range` atau `period` ke `SensorChartWidget`
+   - Contoh: `SensorChartWidget(history, range: '24h')` atau `SensorChartWidget(history, period: ChartPeriod.last24Hours)`
+
+**C. Status Koneksi (Connection Status)**
+
+1. **Indikator koneksi di setiap screen:**
+   - Saat ada data dari API: tampilkan nilai sensor dengan warna success
+   - Saat API gagal/tidak tersedia: tampilkan "--" dengan warna warning/error
+   - Saat device belum terhubung ESP32: tampilkan "Belum terhubung"
+
+2. **Timestamp pembaruan data:**
+   - Tambahkan timestamp terformat di setiap card sensor
+   - Contoh: "2 menit lalu" atau "15:30"
+
+**D. Pengujian (Testing)**
+
+1. `flutter analyze`: pastikan 0 error, 0 warning (hanya info deprecated)
+2. `flutter test`: pastikan semua test lolos
+3. **Pengujian empty state:** verifikasi "--" dan "Belum ada riwayat pembacaan" muncul ketika tidak ada data
+4. **Pengujian data kosong:** verifikasi UI tidak crash saat sensor_service return null/[]
+5. **Pengujian respons API gagal:** verifikasi aplikasi menampilkan empty state, bukan error crash
+6. **Pengujian data sensor valid:** (butuh ESP32 fisik) — verifikasi nilai sensor nyata muncul
+
+**E. Git Workflow**
+
+1. Commit baru setelah semua perubahan selesai dan pengujian berhasil
+2. Jangan push tanpa persetujuan
+3. Simpan laporan di `D:\SMART-HYDROPONIC\tahap3.4_implementation_plan.txt`
+
+### 3. Yang Harus DITIDUR (TIDAK Ada di Tahap 3.4)
+
+- ✘ Tidak menambah angka sensor hardcoded (6.5, 850 PPM, 24.5°C, 28.0°C)
+- ✘ Tidak menampilkan status "Terhubung (ESP32 Demo)"
+- ✘ Tidak membuat grafik dengan data acak/simulasi
+- ✘ Tidak membuat riwayat pembacaan palsu
+- ✘ Tidak mengaktifkan DEMO mode
+- ✘ Tidak mengarang pin GPIO atau spesifikasi sensor yang belum dikonfirmasi
+- ✘ Tidak menyimpan data ke database produksi dari pengujian mock
+
+### 4. Risiko & Mitigasi
+
+| Risiko | Mitigasi |
+|--------|----------|
+| ESP32 belum tersedia | sensor_service tetap return null/empty, UI menampilkan empty state |
+| Laravel API belum siap | sensor_service memiliki fallback ke null/[] tanpa crash |
+| Format payload ESP32 berubah | gunakan `json['field']?.toDouble()` yang tolerant, bukan access langsung |
+| Jaringan mati | handling error di service level, UI menampilkan "--" bukan crash |
+| Deprecation Flutter 3.50.2 | info message saja, bukan error fungsional |
+
+### 5. Daftar File yang Akan Diubah (saat Tahap 3.4 dijalankan)
+
+1. **lib/services/sensor_service.dart** — implementasi `getLatestReading()` dan `getHistory()` dengan panggil API Laravel
+2. **lib/widgets/sensor_chart_widget.dart** — perbaikan rendering LineChart dan pemilihan periode (opsional)
+3. **lib/screens/dashboard/dashboard_screen.dart** — tampilkan timestamp dan indikator koneksi saat ada data
+4. **lib/screens/devices/device_detail_screen.dart** — tampilkan timestamp dan status koneksi
+
+File-file lain (dashboard, device_detail, auth screens) sudah siap dari Tahap 3.3 revisi — hanya perlu dihubungkan ke sensor_service yang baru.
+
+### 6. Verifikasi Sebelum Melanjutkan
+
+Sebelum menandai Tahap 3.4 selesai, pastikan:
+
+- [ ] `flutter analyze`: 0 error, 0 warning (code-level)
+- [ ] `flutter test`: PASS (1/1 test)
+- [ ] Empty state bekerja: "--", "Belum terhubung", "Belum ada data sensor", "Belum ada riwayat pembacaan"
+- [ ] Tidak ada data DEMO/simulasi yang terlihat di mana pun
+- [ ] Git commit terakhir mencakup semua perubahan Tahap 3.3
+- [ ] Dokumentasi lapan tersimpan di `D:\SMART-HYDROPONIC\tahap3.4_implementation_plan.txt`
+
+---
+
+**STATUS: TAYANGAN SIAP, TUNGGU INTEGRASI ESP32**
+
+Setelah persetujuan pengguna, langkah selanjutnya adalah:
+1. Implementasi Laravel REST API endpoint untuk sensor data
+2. Update `sensor_service.dart` dengan kode HTTP client
+3. Test koneksi ke ESP32 (jika tersedia) atau testing mock
+4. Verifikasi semua empty state dan data nyata muncul dengan benar
+5. Commit dan simpan laporan
+
+**Menunggu persetujuan pengguna untuk melanjutkan ke tahap eksekusi Tahap 3.4.**

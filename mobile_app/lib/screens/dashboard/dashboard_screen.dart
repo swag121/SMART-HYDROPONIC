@@ -1,16 +1,73 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../models/sensor_data.dart';
+import '../../services/sensor_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.sensorService});
+
+  final SensorService? sensorService;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  late final SensorService _sensorService = widget.sensorService ?? SensorService();
   int _currentIndex = 0;
+  SensorData? _latest;
+  bool _loading = true;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+
+    try {
+      final reading = await _sensorService.getLatestReading();
+      if (!mounted) return;
+      setState(() {
+        _latest = reading;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _failed = true;
+        _loading = false;
+      });
+    }
+  }
+
+  String get _statusLabel {
+    if (_loading) return 'Memuat data';
+    if (_failed) return 'Gagal terhubung ke server';
+    return _latest == null ? 'Belum terhubung' : 'Terhubung';
+  }
+
+  String get _sensorSubtitle {
+    if (_loading) return 'Memuat data sensor';
+    if (_failed) return 'Tarik ke bawah untuk ulang';
+    final recordedAt = _latest?.recordedAt;
+    if (recordedAt == null) return 'Belum ada data sensor';
+    return 'Data ${DateFormat('HH:mm').format(recordedAt.toLocal())}';
+  }
+
+  String _value(double? value, String unit) =>
+      value == null ? '--' : '${value.toStringAsFixed(value % 1 == 0 ? 0 : 2)}$unit';
+
+  Color _colorFor(double? value) => value == null ? AppColors.warning : AppColors.success;
 
   @override
   Widget build(BuildContext context) {
@@ -25,31 +82,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)),
-            child: const Text('Belum terhubung', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+            child: Text(_statusLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.all(16.0),
           children: [
-            // Status Card
+            // Status card
             Card(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               color: AppColors.primary,
-              child: const Padding(
-                padding: EdgeInsets.all(20.0),
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
                 child: Row(
                   children: [
-                    Icon(Icons.wifi, color: Colors.white, size: 36),
-                    SizedBox(width: 16),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Status Sistem', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                        Text('Belum terhubung', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                      ],
+                    Icon(_latest == null ? Icons.wifi_off : Icons.wifi, color: Colors.white, size: 36),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Status Sistem', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                          Text(_statusLabel, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                          Text(_sensorSubtitle, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -58,7 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 20),
             const Text('Monitoring Sensor', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             const SizedBox(height: 12),
-            // Sensor Grid
+            // Sensor grid
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -67,10 +127,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               mainAxisSpacing: 12,
               childAspectRatio: 1.3,
               children: [
-                _buildSensorCard('pH Air', '--', 'Sedang disconnected', Icons.science, AppColors.warning),
-                _buildSensorCard('TDS / Nutrisi', '--', 'Menunggu data sensor', Icons.water_drop, AppColors.warning),
-                _buildSensorCard('Suhu Air', '--', 'Menunggu data sensor', Icons.thermostat, AppColors.warning),
-                _buildSensorCard('Suhu Udara', '--', 'Menunggu data sensor', Icons.cloud, AppColors.warning),
+                _buildSensorCard('pH Air', _value(_latest?.ph, ''), _sensorSubtitle, Icons.science, _colorFor(_latest?.ph)),
+                _buildSensorCard('TDS / Nutrisi', _value(_latest?.tds, ' ppm'), _sensorSubtitle, Icons.water_drop, _colorFor(_latest?.tds)),
+                _buildSensorCard('Suhu Air', _value(_latest?.waterTemp, ' °C'), _sensorSubtitle, Icons.thermostat, _colorFor(_latest?.waterTemp)),
+                _buildSensorCard('Suhu Udara', _value(_latest?.airTemp, ' °C'), _sensorSubtitle, Icons.cloud, _colorFor(_latest?.airTemp)),
               ],
             ),
           ],
