@@ -53,6 +53,8 @@ Route::get('/device-status-logs', [DeviceStatusLogController::class, 'index']);
 
 // Notification Endpoints
 Route::get('/notifications', [NotificationController::class, 'index']);
+Route::get('/notifications/{id}', [NotificationController::class, 'show']);
+Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
 // Setting Endpoints
 Route::get('/settings', [SettingController::class, 'index']);

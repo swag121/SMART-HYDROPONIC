@@ -15,6 +15,19 @@ class AppNotification {
   final bool isRead;
   final DateTime? createdAt;
 
+  String get typeLabel {
+    switch (type) {
+      case 'error':
+        return 'Peringatan';
+      case 'warning':
+        return 'Perhatian';
+      default:
+        return 'Informasi';
+    }
+  }
+
+  bool get isAlert => type == 'error' || type == 'warning';
+
   factory AppNotification.fromJson(Map<String, dynamic> json) {
     return AppNotification(
       id: json['id'] as int,

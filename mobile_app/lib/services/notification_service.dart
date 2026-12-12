@@ -13,4 +13,15 @@ class NotificationService {
         .map((row) => AppNotification.fromJson(row as Map<String, dynamic>))
         .toList();
   }
+
+  Future<AppNotification> show(int id) async {
+    final body = await _api.get('/notifications/$id');
+    return AppNotification.fromJson(body as Map<String, dynamic>);
+  }
+
+  /// Menandai satu notifikasi sudah dibaca di server.
+  Future<AppNotification> markRead(int id) async {
+    final body = await _api.post('/notifications/$id/read');
+    return AppNotification.fromJson(body as Map<String, dynamic>);
+  }
 }

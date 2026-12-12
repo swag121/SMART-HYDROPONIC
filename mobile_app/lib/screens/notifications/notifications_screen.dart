@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../models/app_notification.dart';
+import '../../routes/app_routes.dart';
 import '../../services/notification_service.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/relative_time.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, this.notificationService});
@@ -56,7 +58,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         backgroundColor: AppColors.topBar,
         elevation: 0,
       ),
-      body: RefreshIndicator(onRefresh: _load, child: _buildBody()),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: _buildBody(),
+          ),
+        ),
+      ),
     );
   }
 
@@ -110,27 +120,132 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       itemCount: _items.length,
       itemBuilder: (context, index) {
         final item = _items[index];
-        return Card(
-          margin: const EdgeInsets.only(bottom: 10),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          child: ListTile(
-            leading: Icon(
-              item.type == 'error'
-                  ? Icons.error_outline
-                  : item.type == 'warning'
-                      ? Icons.warning_amber
-                      : Icons.info_outline,
-              color: item.type == 'error'
-                  ? AppColors.error
-                  : item.type == 'warning'
-                      ? AppColors.warning
-                      : AppColors.info,
-            ),
-            title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(item.message),
-          ),
+        return _NotificationCard(
+          notification: item,
+          onTap: () async {
+            await Navigator.pushNamed(
+              context,
+              AppRoutes.notificationDetail,
+              arguments: {'id': item.id},
+            );
+            if (mounted) _load();
+          },
         );
       },
+    );
+  }
+}
+
+class _NotificationCard extends StatelessWidget {
+  const _NotificationCard({required this.notification, required this.onTap});
+
+  final AppNotification notification;
+  final VoidCallback onTap;
+
+  Color get _accent {
+    switch (notification.type) {
+      case 'error':
+        return AppColors.error;
+      case 'warning':
+        return AppColors.warning;
+      default:
+        return AppColors.info;
+    }
+  }
+
+  IconData get _icon {
+    switch (notification.type) {
+      case 'error':
+        return Icons.error_outline;
+      case 'warning':
+        return Icons.warning_amber;
+      default:
+        return Icons.info_outline;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = !notification.isRead;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      color: unread ? const Color(0xFFEAF1EA) : AppColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(color: _accent.withValues(alpha: 0.12), shape: BoxShape.circle),
+                child: Icon(_icon, size: 20, color: _accent),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            notification.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: unread ? FontWeight.bold : FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (unread)
+                          Container(
+                            width: 8,
+                            height: 8,
+                            margin: const EdgeInsets.only(left: 8, top: 4),
+                            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      notification.message,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Text(
+                          notification.typeLabel,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: _accent),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            relativeTime(notification.createdAt),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

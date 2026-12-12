@@ -1,0 +1,189 @@
+LAPORAN TAHAP 3.9.3: IMPLEMENTASI NOTIFIKASI LENGKAP
+SMART HYDROPONIC SYSTEM
+==================================================
+
+1. RINGKASAN PEKERJAAN
+--------------------------------------------------
+  - Daftar Notifikasi dirapikan: kartu dengan ikon kategori, judul, potongan
+    pesan, label kategori, waktu relatif, penanda belum dibaca, dan navigasi
+    ke detail. Ada pull-to-refresh, loading, error dengan tombol coba lagi,
+    dan empty state.
+  - Halaman Detail Notifikasi baru: kategori, judul, pesan penuh, waktu
+    kejadian, status dibaca, dan penandaan "sudah dibaca" ke server.
+  - Komponen peringatan perangkat (pump alert) dibuat sesuai konteks desain
+    peringatan mati pompa, tetapi hanya menampilkan data dari server dan
+    menyatakan bahwa aplikasi belum bisa menyalakan pompa.
+  - Backend ditambah dua endpoint: detail notifikasi dan tandai dibaca,
+    lengkap dengan 5 test baru. Tidak ada migrasi, tidak ada perubahan skema.
+
+2. PNG FIGMA YANG DIGUNAKAN
+--------------------------------------------------
+  - notifikasi.png (412 x 921) sebagai acuan daftar notifikasi
+  - notifikasi peringatan.png (412 x 921) acuan daftar peringatan
+  - detail peringatan.png (412 x 921) acuan halaman detail peringatan
+  - peringatan mati pompa iar.png (328 x 211) acuan kartu peringatan pompa
+
+  Catatan kejujuran: layanan analisis gambar pada sesi ini tetap tidak dapat
+  dihubungi (timeout berulang). Pemeriksaan per elemen (ikon, jarak, radius)
+  TIDAK dilakukan dan tidak diklaim. Dasar implementasi adalah metadata
+  terukur dari audit Tahap 3.9.1: ukuran 412 x 921, latar #F1EFE8, kartu
+  putih, bilah atas #EEECE5, dan warna hijau muda #EAF1EA yang terukur pada
+  notifikasi.png (dipakai sebagai latar kartu belum dibaca), serta komponen
+  yang sudah dipakai layar lain.
+
+3. HALAMAN DAN KOMPONEN YANG DIBUAT ATAU DIUBAH
+--------------------------------------------------
+Dibuat:
+  lib/screens/notifications/notification_detail_screen.dart
+      halaman Detail Notifikasi dan komponen _PumpAlertCard
+  lib/utils/relative_time.dart
+      format waktu relatif ("2 jam lalu") untuk notifikasi
+  test/notification_screens_test.dart
+      22 test daftar, detail, navigasi, dan responsivitas
+  backend/tests/Feature/NotificationTest.php
+      5 test backend notifikasi
+
+Diubah:
+  lib/models/app_notification.dart        label kategori dan penanda alert
+  lib/services/notification_service.dart  metode show(id) dan markRead(id)
+  lib/screens/notifications/notifications_screen.dart
+      kartu baru, waktu, penanda belum dibaca, navigasi ke detail
+  lib/routes/app_routes.dart              rute /notification-detail
+  backend/app/Http/Controllers/NotificationController.php
+      show() dan markRead(), urutan data terbaru memakai id sebagai penentu
+  backend/routes/api.php                  GET /notifications/{id},
+                                          POST /notifications/{id}/read
+
+4. ENDPOINT API YANG DIGUNAKAN
+--------------------------------------------------
+  GET  /api/notifications            daftar notifikasi
+  GET  /api/notifications/{id}       detail notifikasi
+  POST /api/notifications/{id}/read  tandai sudah dibaca
+Pemeriksaan langsung ke server port 8000:
+  GET  /api/notifications          -> 200, isi [] (belum ada data)
+  GET  /api/notifications/1        -> 404 (belum ada notifikasi)
+  POST /api/notifications/1/read   -> 404 (belum ada notifikasi)
+Service Flutter asli juga diuji terhadap server tersebut: list kosong dan
+detail 404 terbaca benar. Tidak ada data contoh yang dibuat.
+
+5. ENDPOINT YANG BELUM TERSEDIA
+--------------------------------------------------
+  - Status pompa dari perangkat (tidak ada field maupun endpoint). Kartu
+    peringatan pompa memakai isi notifikasi dan menyebut keterbatasan ini.
+  - Perintah menyalakan pompa. Tidak dibuat, karena butuh mekanisme keamanan
+    perangkat yang belum ada.
+  - Relasi notifikasi ke perangkat atau sensor (tabel notifications hanya
+    punya user_id). Karena itu detail notifikasi menyatakan informasi
+    perangkat belum tersedia.
+  - Hapus notifikasi. Belum diperlukan oleh desain yang dipakai dan belum
+    dibuat, agar tidak ada aksi tanpa dukungan server.
+
+6. FITUR YANG BERHASIL DAN BELUM SELESAI
+--------------------------------------------------
+Berhasil:
+  - Daftar dari API dengan kategori, judul, pesan, waktu relatif, dan
+    penanda belum dibaca (warna kartu #EAF1EA dan titik hijau).
+  - Membuka detail dari daftar, kembali ke daftar, daftar dimuat ulang
+    setelah kembali sehingga status baca ikut berubah.
+  - Detail menampilkan kategori, judul, pesan, waktu kejadian, dan status
+    dibaca; menandai dibaca ke server saat dibuka.
+  - Kartu peringatan perangkat hanya muncul untuk tipe error atau warning,
+    berisi data dari server, dan menyatakan pompa tidak dapat dinyalakan
+    dari aplikasi.
+  - Loading, error dengan coba lagi, dan empty state untuk kedua halaman.
+  - Batas lebar konten 640 px pada layar lebar, jadi tampilan tidak
+    membentang di tablet.
+
+Belum selesai:
+  - Status pompa nyata dan aksi perangkat.
+  - Informasi perangkat atau sensor pada notifikasi.
+  - Filter belum dibaca dan hapus notifikasi.
+
+7. HASIL FLUTTER ANALYZE
+--------------------------------------------------
+flutter analyze: 28 issue, semuanya info deprecated_member_use untuk
+package:flutter/material.dart. Jumlah baris error dan warning: 0.
+
+8. HASIL FLUTTER TEST
+--------------------------------------------------
+flutter test: 107 test lulus.
+  notification_screens_test: 22 test
+    daftar: empty state, error + coba lagi, judul/kategori/waktu relatif,
+    buka detail lalu kembali ke daftar
+    detail: memuat data dan menandai dibaca, kartu peringatan untuk error,
+    tidak muncul untuk info, error memuat dengan tombol coba lagi
+    responsivitas: 2 layar x 7 ukuran = 14 test
+  sisanya: ui_foundation, sensor_screens, auth_service, session_gate,
+  screen_states, sensor_service, widget_test (tidak ada regresi).
+
+9. HASIL LARAVEL TEST
+--------------------------------------------------
+php artisan test: 20 passed (64 assertions), termasuk NotificationTest baru:
+  daftar kosong, urutan terbaru lebih dulu, detail satu notifikasi,
+  detail 404 untuk id tidak ada, tandai dibaca mengubah status menjadi true.
+Backend berubah pada tahap ini (2 endpoint baru), jadi pengujian dijalankan.
+
+10. HASIL PENGUJIAN TUJUH UKURAN LAYAR
+--------------------------------------------------
+    Ukuran      Notifikasi (daftar)   Detail notifikasi
+    320 x 568   OK                    OK
+    360 x 800   OK                    OK
+    375 x 812   OK                    OK
+    390 x 844   OK                    OK
+    412 x 915   OK                    OK
+    480 x 960   OK                    OK
+    600 x 960   OK                    OK
+Semua 14 kombinasi lulus tanpa exception overflow. Pada 600 x 960 konten
+dibatasi 640 px dan tetap di tengah.
+
+11. HASIL PEMERIKSAAN NAVIGASI
+--------------------------------------------------
+  - Tab Notifikasi menampilkan daftar dari API.
+  - Menekan kartu membuka /notification-detail dengan argumen id.
+  - Tombol kembali (AppBar) mengembalikan ke daftar, lalu daftar memuat ulang
+    data sehingga status baca terbarui.
+  - Bottom navigation tidak diubah dan tetap berfungsi (diuji di
+    ui_foundation_test, 4 tab).
+  - Tidak ada pengelola navigasi ganda; rute baru hanya satu.
+
+12. HASIL AUDIT TANPA DEMO
+--------------------------------------------------
+  - Tidak ada kata demo, simulasi, dummy, atau fake di lib/.
+  - Tidak ada notifikasi contoh di aplikasi; daftar kosong menampilkan
+    "Belum ada notifikasi".
+  - Tidak ada status pompa palsu: kartu peringatan hanya memakai judul dan
+    pesan dari server.
+  - Tidak ada klaim berhasil palsu: menandai dibaca hanya terjadi jika server
+    membalas, dan kegagalan penandaan tidak menampilkan pesan sukses.
+  - Database produksi: notifications 0, devices 0, sensor_readings 0.
+  - Data uji hanya dibuat di database testing lewat RefreshDatabase.
+
+13. KENDALA DAN KETERBATASAN
+--------------------------------------------------
+1. Layanan analisis gambar tidak tersedia, sehingga kecocokan visual per
+   elemen dengan empat PNG di atas belum dibuktikan. Perlu diulang saat
+   layanan pulih.
+2. Status pompa dan perintah perangkat belum tersedia di backend maupun
+   perangkat, jadi aplikasi hanya menampilkan peringatan.
+3. Notifikasi belum memiliki relasi perangkat/sensor.
+4. Pengujian runtime Android belum bisa dilakukan (tidak ada emulator atau
+   perangkat fisik), sama seperti Tahap 3.8.3. Semua bukti di atas berasal
+   dari unit test, widget test, dan HTTP nyata ke server lokal.
+
+14. COMMIT DAN STATUS PUSH GIT
+--------------------------------------------------
+  Commit dibuat dengan pesan "feat: implement complete notification screens",
+  di-push ke master tanpa force, lalu HEAD lokal dan origin/master
+  diverifikasi sama dan working tree bersih. Hash commit dicatat pada
+  ringkasan akhir.
+
+15. REKOMENDASI TAHAP BERIKUTNYA
+--------------------------------------------------
+  - 3.9.4: detail perangkat dari API, ganti nama, dan hapus perangkat
+    (memakai GET/PUT/DELETE /api/devices yang sudah ada).
+  - Menambah relasi notifikasi ke perangkat bila firmware ESP32 sudah
+    mengirim device_id pada laporan peringatan.
+  - Menambah endpoint status pompa dan perintah dengan autentikasi perangkat
+    sebelum tombol tindakan dibuat.
+
+TAHAP 3.9.3 SELESAI. TAHAP 3.9.4 TIDAK DIMULAI.

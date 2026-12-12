@@ -12,6 +12,7 @@ import '../screens/devices/device_connect_screen.dart';
 import '../screens/devices/device_detail_screen.dart';
 import '../screens/sensors/sensor_detail_screen.dart';
 import '../screens/sensors/sensor_settings_screen.dart';
+import '../screens/notifications/notification_detail_screen.dart';
 
 class AppRoutes {
   static const String splash = '/splash';
@@ -26,6 +27,7 @@ class AppRoutes {
   static const String deviceDetail = '/device-detail';
   static const String sensorDetail = '/sensor-detail';
   static const String sensorSettings = '/sensor-settings';
+  static const String notificationDetail = '/notification-detail';
 
   static Map<String, WidgetBuilder> getRoutes({AuthService? authService}) {
     return {
@@ -41,6 +43,7 @@ class AppRoutes {
       deviceDetail: (context) => const DeviceDetailScreen(),
       sensorDetail: (context) => const SensorDetailScreen(),
       sensorSettings: (context) => const SensorSettingsScreen(),
+      notificationDetail: (context) => const NotificationDetailScreen(),
     };
   }
 }
