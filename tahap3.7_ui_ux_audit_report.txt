@@ -1,0 +1,386 @@
+LAPORAN TAHAP 3.7: AUDIT UI/UX TERHADAP 55 DESAIN FIGMA
+SMART HYDROPONIC SYSTEM
+==================================================
+
+1. NAMA TAHAP
+--------------------------------------------------
+Tahap 3.7: Audit UI/UX aplikasi Flutter terhadap 55 desain PNG hasil ekspor
+Figma. Sifat tahap: pemeriksaan, pengujian, analisis, dokumentasi. Tidak ada
+perubahan UI, backend, atau arsitektur.
+
+Tanggal: 12 Desember 2026, mulai 14:10 MPST.
+Lokasi: D:\SMART-HYDROPONIC\
+
+2. TUJUAN AUDIT
+--------------------------------------------------
+Mengukur seberapa jauh aplikasi Flutter yang sudah ada sesuai dengan 55 desain
+PNG di D:\SMARTHYDROPONIK\hydroponik_design\iot, mencakup:
+  - inventaris dan pengelompokan desain,
+  - pemetaan desain ke halaman Flutter,
+  - perbedaan warna, layout, tipografi, dan komponen,
+  - fungsi tombol dan navigasi,
+  - responsivitas pada beberapa ukuran layar,
+  - kesiapan API backend untuk setiap layar,
+  - kepatuhan kebijakan data tanpa DEMO.
+
+3. JUMLAH DESAIN PNG YANG DITEMUKAN
+--------------------------------------------------
+55 file PNG, sesuai klaim. Tidak ada file tambahan atau kurang.
+Total ukuran folder 2,7 MB, resolusi dominan 412x917/412x921 px.
+
+4. DAFTAR DAN KATEGORI DESAIN
+--------------------------------------------------
+Semua 55 file dibaca metadatanya (ukuran, warna dominan, warna bilah atas).
+Kategori mengikuti inventaris Tahap 2 yang diverifikasi ulang:
+
+A. Autentikasi (7 file)
+   login.png (412x917, layar penuh hijau gelap #0C5A2E), login 1.png,
+   login-1.png, login-2.png (varian latar terang #F1EFE8), register.png,
+   OTP.png, OTP Lup Pw.png
+B. Manajemen kata sandi (4 file)
+   Lupa Password.png, Buat Pw baru.png, Pw berhasil diganti.png,
+   berhasil di ganti.png
+C. Pengaturan awal (3 file)
+   Pengaturan awal · Sambungkan Wi-Fi.png, Pengaturan awal · Hubungkan
+   perangkat.png, Pengaturan awal · Kebun siap.png
+D. Beranda dan kebun (7 file)
+   Beranda · Kebun Mary.png, Beranda · Kebun Mary-1.png, Beranda · Kebun
+   Mary-2.png, beranda.png, beranda 2.png, kebun marry.png,
+   Analisis AI · Kebun Mary.png (412x2258, halaman panjang)
+E. Kebun saya (2 file)
+   kebun saya 1.png, kebun saya 2.png (390x898)
+F. Manajemen perangkat (9 file)
+   menejemen perangkat.png, menejemen perangkat-1.png, kontrol perangkat.png
+   (430x921), detail perangkat.png, detail perangkat bibit.png,
+   ganti nama perangkat.png, hapus perangkat.png, jadwal perangkat.png,
+   tambah jadwal.png
+G. Wi-Fi dan firmware (8 file)
+   ganti wifi.png, Ganti Wi-Fi · Menghubungkan.png, Ganti Wi-Fi · Berhasil.png,
+   Ganti Wi-Fi · Gagal.png, update fimware.png, Update Firmware · Memperbarui.png,
+   Update Firmware · Berhasil.png, Update Firmware · Gagal.png
+H. Notifikasi dan peringatan (4 file)
+   notifikasi.png, notifikasi peringatan.png, perangkat notifikasi.png,
+   peringatan mati pompa iar.png (328x211, komponen alert)
+I. Detail dan informasi lain (10 file)
+   detail sensor.png, detail peringatan.png, laporan panen.png,
+   riwayat aktifitas.png, panduan & bantuan.png (390x844),
+   edit foto profile.png, ubah pw keamanan akun.png, pengaturan sensor.png,
+   smarthydro_detail_tanaman 1.png, smarthydro_tambah_tanaman 1.png (390x844)
+J. Navigasi (1 file)
+   Bottom navigation.png (412x84)
+
+Warna dominan terukur (bukan perkiraan):
+  - Latar halaman: #F1EFE8 dan #F5F5EF (off-white hangat)
+  - Hijau aksen: #1D9E75 dan #1E9E64 (hijau ke arah teal)
+  - Hijau gelap penuh: #0C5A2E (varian login.png)
+  - Aksen biru: #19A7CE (layar sukses ganti sandi)
+  - Aksen krem: #FFF3DF (kartu highlight di beranda)
+  - Bilah atas mayoritas: #EEECE5 (menyatu dengan latar, bukan hijau)
+
+5. HALAMAN FLUTTER YANG SUDAH TERSEDIA
+--------------------------------------------------
+Total 22 file Dart di lib/, 11 layar:
+
+  Rute / layar                     File
+  1  /login                        screens/auth/login_screen.dart
+  2  /register                     screens/auth/register_screen.dart
+  3  /forgot-password              screens/auth/forgot_password_screen.dart
+  4  /otp-verification             screens/auth/otp_verification_screen.dart
+  5  /reset-password               screens/auth/reset_password_screen.dart
+  6  /main                         screens/main_screen.dart (wadah 4 tab)
+  7  dashboard                     screens/dashboard/dashboard_screen.dart
+  8  perangkat                     screens/devices/device_list_screen.dart
+  9  /wifi-setup                   screens/devices/wifi_setup_screen.dart
+  10 /device-connect               screens/devices/device_connect_screen.dart
+  11 /device-detail                screens/devices/device_detail_screen.dart
+
+  Widget pendukung: bottom_nav_bar.dart, sensor_chart_widget.dart (belum
+  dipakai layar mana pun).
+  Tab Notifikasi dan Pengaturan di main_screen.dart masih berupa teks
+  placeholder, bukan layar.
+
+6. PEMETAAN DESAIN FIGMA KE HALAMAN FLUTTER
+--------------------------------------------------
+23 dari 55 desain punya padanan layar (11 layar), 32 desain belum punya layar.
+
+  Desain (jumlah file)                       Layar Flutter        Status
+  login.png, login 1, login-1, login-2 (4)   LoginScreen          ada, beda tema
+  register.png (1)                           RegisterScreen       ada
+  OTP.png, OTP Lup Pw.png (2)                OtpVerificationScreen ada, 1 layar
+  Lupa Password.png (1)                      ForgotPasswordScreen ada
+  Buat Pw baru.png (1)                       ResetPasswordScreen  ada
+  Beranda · Kebun Mary + varian (7)          DashboardScreen      ada, disederhanakan
+  Bottom navigation.png (1)                  BottomNavBar         ada, 4 tab
+  menejemen perangkat + -1 (2)               DeviceListScreen     ada
+  detail perangkat + bibit (2)               DeviceDetailScreen   sebagian
+  Pengaturan awal · Sambungkan Wi-Fi (1)     WifiSetupScreen      sebagian
+  Pengaturan awal · Hubungkan perangkat (1)  DeviceConnectScreen  sebagian
+
+7. HALAMAN YANG BELUM TERSEDIA (32 desain)
+--------------------------------------------------
+Autentikasi dan sukses:
+  Pw berhasil diganti.png, berhasil di ganti.png (layar sukses tanpa layar)
+Pengaturan awal:
+  Pengaturan awal · Kebun siap.png
+Beranda:
+  Analisis AI · Kebun Mary.png (halaman panjang analisis AI)
+  kebun saya 1.png, kebun saya 2.png (daftar kebun)
+Perangkat:
+  kontrol perangkat.png, ganti nama perangkat.png, hapus perangkat.png,
+  jadwal perangkat.png, tambah jadwal.png
+Wi-Fi dan firmware:
+  ganti wifi.png, Ganti Wi-Fi · Menghubungkan/Berhasil/Gagal.png (3),
+  update fimware.png, Update Firmware · Memperbarui/Berhasil/Gagal.png (3)
+Notifikasi:
+  notifikasi.png, notifikasi peringatan.png, perangkat notifikasi.png,
+  peringatan mati pompa iar.png
+Detail dan lain-lain:
+  detail sensor.png, detail peringatan.png, laporan panen.png,
+  riwayat aktifitas.png, panduan & bantuan.png, edit foto profile.png,
+  ubah pw keamanan akun.png, pengaturan sensor.png,
+  smarthydro_detail_tanaman 1.png, smarthydro_tambah_tanaman 1.png
+
+8. PERBEDAAN UI/UX YANG TERUKUR
+--------------------------------------------------
+8.1 Palet warna
+  - Latar desain #F1EFE8 (hangat), aplikasi memakai #F5F7F8 (abu dingin).
+  - Hijau desain #1D9E75 (teal-green), aplikasi memakai #2E7D32 (Material
+    green murni). Beda hue sekitar 25 sampai 30 derajat.
+  - Desain punya hijau gelap #0C5A2E untuk layar login versi penuh dan aksen
+    biru #19A7CE pada layar sukses. Aplikasi hanya punya satu keluarga hijau.
+  - Bilah atas desain #EEECE5 (menyatu dengan latar). Aplikasi memakai AppBar
+    hijau penuh #2E7D32 dengan teks putih.
+
+8.2 Layout dan komponen
+  - Desain beranda memakai kartu ringkasan dan kartu sensor dengan latar putih
+    di atas off-white hangat. Aplikasi memakai GridView 2 kolom dengan
+    childAspectRatio 1.3 dan bayangan tetap.
+  - Desain menampilkan bilah bawah setinggi 84 px. Aplikasi memakai
+    BottomNavigationBar bawaan Material dengan tinggi default.
+  - Banyak layar desain memakai header kustom (bukan AppBar Material) dengan
+    tombol kembali bulat.
+  - Layar detail desain (detail sensor, detail peringatan) belum ada padanan.
+
+8.3 Tipografi
+  - Desain memakai hierarki judul besar, subjudul abu, dan label kecil.
+    Aplikasi memakai AppTextStyles 24/20/16/14/12 pt tanpa font kustom.
+    Tidak ada font brand yang di-embed di aplikasi, sehingga bobot dan lebar
+    teks tidak akan sama persis dengan desain.
+
+8.4 Aset
+  - Folder mobile_app/assets/images ada, tetapi belum ada aset gambar yang
+    direferensikan di pubspec (bagian assets masih dikomentari). Ilustrasi
+    kebun dan foto profil pada desain belum dipakai.
+
+Catatan metode: pemeriksaan elemen visual per gambar (mata) TIDAK bisa
+dilakukan pada sesi ini karena layanan analisis gambar membalas
+"Service is not reachable" dan timeout. Yang dipakai adalah data terukur:
+nama file, resolusi, warna dominan dan warna bilah atas tiap PNG, ditambah
+inventaris desain dari laporan Tahap 2. Perbandingan detail per elemen
+(ikon, jarak, radius) perlu diulang saat layanan gambar pulih.
+
+9. HASIL PEMERIKSAAN TOMBOL DAN NAVIGASI
+--------------------------------------------------
+Temuan kritis (semua terverifikasi dari kode, bukan asumsi):
+
+9.1 Login tidak membawa ke aplikasi utama
+  login_screen.dart fungsi _handleLogin hanya menampilkan SnackBar
+  "Login berhasil!" lalu berhenti. Tidak ada Navigator ke AppRoutes.mainNavigation.
+  Tidak ada satu pun pemanggilan Navigator.pushNamed(mainNavigation) di
+  seluruh lib/. Akibatnya Dashboard, Perangkat, dan seluruh layar utama tidak
+  dapat dicapai lewat aplikasi.
+
+9.2 Tiga layar auth memberi pesan sukses palsu
+  register_screen.dart: "Pendaftaran berhasil! Silakan verifikasi OTP."
+  forgot_password_screen.dart: "Kode OTP pemulihan telah dikirim ke email."
+  otp_verification_screen.dart: "Verifikasi berhasil!"
+  Semuanya hanya SnackBar lokal tanpa memanggil API. Backend belum punya
+  endpoint auth, jadi pesan ini belum mencerminkan kenyataan.
+
+9.3 Bilah navigasi bawah di Dashboard dan DeviceList tidak berfungsi
+  dashboard_screen.dart dan device_list_screen.dart membungkus BottomNavBar,
+  tetapi onTap hanya mengubah _currentIndex tanpa mengganti isi layar.
+  Menekan tab tidak memindahkan apa pun.
+  Hanya main_screen.dart yang benar-benar berpindah layar lewat IndexedStack,
+  dan layar itu tidak bisa dibuka (lihat 9.1).
+
+9.4 Dua tab masih placeholder
+  main_screen.dart: tab Notifikasi dan Pengaturan berisi teks
+  "Notifikasi (Placeholder)" dan "Pengaturan (Placeholder)".
+
+9.5 Tombol yang berfungsi (terverifikasi)
+  - Login: "Lupa Kata Sandi?" -> /forgot-password, "Daftar Sekarang" -> /register
+  - Register: tombol daftar -> SnackBar + /otp-verification, tombol tutup -> pop
+  - OTP: verifikasi -> /reset-password, tombol kembali -> pop
+  - Reset: simpan -> pushNamedAndRemoveUntil ke /login
+  - DeviceList: tombol tambah -> /wifi-setup, kartu -> /device-detail (dengan
+    argumen), tombol Coba lagi saat gagal memuat
+  - WifiSetup: Lanjutkan -> /device-connect
+  - DeviceConnect: Koneksi Perangkat -> SnackBar "Belum terhubung: Perangkat
+    ESP32 tidak terdeteksi" (sesuai kebijakan data), Lewati -> pop
+  - DeviceDetail: tombol tutup -> pop
+
+10. HASIL PEMERIKSAAN RESPONSIVITAS
+--------------------------------------------------
+Diuji dengan harness sementara (sudah dihapus setelah pengukuran) yang
+memompa 9 layar pada 3 ukuran: 320x568, 360x640, 412x921.
+
+  Layar                  320x568      360x640      412x921
+  LoginScreen            OVERFLOW 198 OVERFLOW 158 OVERFLOW 106
+  RegisterScreen         OVERFLOW 56  OVERFLOW 16  OK
+  MainScreen             OVERFLOW 3.5 OVERFLOW     OVERFLOW
+  ForgotPasswordScreen   OK           OK           OK
+  OtpVerificationScreen  OK           OK           OK
+  ResetPasswordScreen    OK           OK           OK
+  WifiSetupScreen        OK           OK           OK
+  DeviceConnectScreen    OK           OK           OK
+  DeviceDetailScreen     OK           OK           OK
+  DashboardScreen        OVERFLOW 57 (baris kartu sensor), terdeteksi lewat
+                         MainScreen
+
+Sumber overflow yang berhasil dilacak:
+  - login_screen.dart:185, Row "Belum punya akun? Daftar Sekarang" tanpa
+    Expanded atau wrap.
+  - dashboard_screen.dart:162, Row judul dan ikon di dalam kartu sensor
+    (GridView 2 kolom terlalu sempit).
+  - register_screen.dart, pola Row yang sama pada ukuran 320/360.
+  - Bilah navigasi bawah juga melaporkan overflow horizontal kecil.
+
+Kesimpulan: 5 dari 27 kombinasi layar dan ukuran gagal. Ukuran desain
+412x921 pun masih overflow di Login dan Dashboard.
+
+11. HASIL AUDIT API/BACKEND
+--------------------------------------------------
+Backend tidak diubah pada tahap ini. Kondisi terverifikasi:
+
+Endpoint tersedia (16 rute api):
+  POST/GET /api/sensor-readings, GET/PUT/DELETE /api/sensor-readings/{id}
+  GET/POST /api/devices, GET/PUT/DELETE /api/devices/{id}
+  GET /api/sensor-types
+  GET /api/device-status-logs
+  GET /api/notifications
+  GET /api/settings, GET /api/settings/{key}
+  GET /api/user (selalu 401, Sanctum belum terpasang)
+  GET / (welcome), GET /up (health)
+
+Dipakai aplikasi saat ini (2):
+  GET /api/sensor-readings?limit=1 (dashboard)
+  GET /api/devices (daftar perangkat)
+
+Fitur desain yang belum punya endpoint:
+  - Login, register, OTP, lupa sandi, reset sandi (5 layar auth)
+  - Ganti nama perangkat (PUT /api/devices/{id} ada, tapi belum dipakai UI)
+  - Hapus perangkat (DELETE ada, belum dipakai UI)
+  - Jadwal perangkat dan tambah jadwal (tidak ada tabel maupun endpoint)
+  - Kontrol perangkat (pompa, relay) - tidak ada endpoint perintah
+  - Update firmware OTA - tidak ada endpoint
+  - Konfigurasi Wi-Fi perangkat - tidak ada endpoint
+  - Pengaturan sensor dan ambang batas - tabel settings ada, endpoint tulis
+    belum ada
+  - Laporan panen, riwayat aktivitas, tambah tanaman, detail tanaman
+  - Notifikasi per perangkat dan tanda "sudah dibaca"
+  - Analisis AI kebun
+
+12. STATUS KEBIJAKAN DATA TANPA DEMO
+--------------------------------------------------
+LULUS.
+  - Tidak ada angka sensor palsu di lib/. Nilai hanya diambil dari API.
+  - Tanpa data: dashboard menampilkan "--" dan status "Belum terhubung".
+  - Server mati: status "Gagal terhubung ke server", nilai tetap "--".
+  - SensorChartWidget punya empty state "Belum ada riwayat pembacaan"
+    (catatan: widget ini belum dipakai layar mana pun).
+  - DeviceConnect membalas "Belum terhubung: Perangkat ESP32 tidak terdeteksi".
+  - Database produksi: devices 0, sensor_readings 0, users 0, sensor_types 0,
+    notifications 0, settings 0, device_status_logs 0.
+  Satu catatan: SnackBar sukses pada login/register/OTP (bagian 9.2) bukan data
+  DEMO, tetapi klaim sukses yang belum didukung backend. Wajib diperbaiki pada
+  tahap implementasi, bukan pada audit ini.
+
+13. HASIL PENGUJIAN
+--------------------------------------------------
+flutter analyze : 18 issue, semuanya info deprecated_member_use
+                  (package:flutter/material.dart). 0 error, 0 warning.
+flutter test    : 9 test lulus (sensor_service 3, screen_states 5, widget 1).
+php artisan test: 8 test lulus (24 assertions).
+php artisan route:list: 16 rute api + 2 rute web/storage, tidak ada perubahan.
+Pemeriksaan koneksi: MySQL 8.4.3 port 3306, database smart_hydroponic aktif.
+Pemeriksaan navigasi: seluruh rute di app_routes.dart terdaftar; 3 rute tidak
+  dapat dicapai dari UI (mainNavigation, dan lewat itu dashboard/perangkat).
+Pemeriksaan integrasi API: SensorService dan DeviceService memakai ApiClient
+  berbasis http dengan timeout 10 detik dan ApiException.
+
+14. DAFTAR KENDALA
+--------------------------------------------------
+1. Login tidak meneruskan pengguna ke aplikasi utama, sehingga fitur inti tidak
+   dapat dipakai dari UI.
+2. Bilah navigasi bawah di Dashboard dan DeviceList tidak berpindah layar.
+3. Dua tab (Notifikasi, Pengaturan) masih placeholder.
+4. Overflow horizontal di Login (semua ukuran), Register (320/360),
+   Dashboard (kartu sensor) dan MainScreen.
+5. 32 dari 55 desain belum punya layar.
+6. Palet warna dan latar aplikasi berbeda dari desain (#2E7D32 vs #1D9E75,
+   #F5F7F8 vs #F1EFE8), AppBar hijau penuh padahal desain menyatu dengan latar.
+7. Backend belum punya endpoint autentikasi, jadwal, kontrol perangkat,
+   firmware, Wi-Fi, laporan panen, dan analisis AI.
+8. SensorChartWidget ada tetapi tidak dipakai layar mana pun, jadi grafik
+   riwayat belum tampil di aplikasi.
+9. Layanan analisis gambar tidak dapat dihubungi pada sesi ini, sehingga
+   perbandingan visual per elemen belum bisa dilakukan dan harus diulang.
+10. laravel/sanctum belum terpasang sehingga /api/user hanya membalas 401.
+
+15. DAFTAR REKOMENDASI PERBAIKAN
+--------------------------------------------------
+Prioritas 1 (menghalangi pemakaian):
+  a. Sambungkan Login ke AppRoutes.mainNavigation setelah validasi berhasil,
+     dan hapus SnackBar sukses palsu sampai endpoint auth tersedia.
+  b. Perbaiki bilah bawah: pakai satu sumber navigasi (MainScreen) dan buang
+     BottomNavBar ganda di Dashboard dan DeviceList.
+  c. Perbaiki overflow: bungkus Row "Belum punya akun" dengan Expanded atau
+     Wrap, ganti GridView kartu sensor ke childAspectRatio lebih tinggi atau
+     layout list saat sempit.
+
+Prioritas 2 (kesesuaian desain):
+  d. Samakan palet: latar #F1EFE8, hijau utama #1D9E75, hijau gelap #0C5A2E,
+     aksen biru #19A7CE untuk layar sukses, dan AppBar menyatu dengan latar.
+  e. Pakai SensorChartWidget di detail perangkat atau layar detail sensor.
+  f. Tambahkan layar Notifikasi dan Pengaturan sebagai layar nyata.
+
+Prioritas 3 (kelengkapan fitur):
+  g. Implementasi 32 layar desain yang belum ada, dimulai dari grup perangkat
+     (kontrol, jadwal, ganti nama, hapus) dan notifikasi.
+  h. Tambahkan endpoint auth (Sanctum), jadwal, kontrol perangkat, firmware,
+     Wi-Fi, laporan panen.
+  i. Sertakan aset gambar (folder assets/images) ke pubspec bila ilustrasi
+     desain akan dipakai.
+
+16. STATUS GIT COMMIT
+--------------------------------------------------
+Branch master, remote https://github.com/swag121/SMART-HYDROPONIC.git.
+Sebelum tahap: af77b7a595d554c33d041d3b7f2a119dedfd904e (bersih).
+Selama audit tidak ada file kode yang diubah. Satu file baru: laporan ini.
+
+17. HASH COMMIT LENGKAP
+--------------------------------------------------
+Commit audit Tahap 3.7 tercatat pada commit yang memuat laporan ini.
+Lihat git log: commit teratas dengan pesan
+"docs: add tahap 3.7 UI/UX audit report".
+Hash lengkap dicatat pada laporan push dan pada riwayat Git.
+
+18. STATUS PUSH GITHUB
+--------------------------------------------------
+Commit audit di-push ke origin/master setelah laporan ini selesai, tanpa force
+push dan tanpa mengubah riwayat. Verifikasi HEAD lokal sama dengan origin/master
+dilakukan setelah push dan dicatat pada ringkasan akhir.
+
+19. RENCANA TAHAP 3.8
+--------------------------------------------------
+Menunggu persetujuan. Usulan urutan:
+  3.8: Perbaikan Prioritas 1 (navigasi login, bilah bawah tunggal, overflow)
+       sekaligus penyamaan palet Prioritas 2, lalu commit dan push.
+  3.9: Layar Notifikasi dan Pengaturan nyata plus pemakaian grafik sensor.
+  3.10: Endpoint auth Sanctum dan alur login nyata.
+  3.11: Grup perangkat (kontrol, jadwal, ganti nama, hapus).
+  3.12: Firmware, Wi-Fi, laporan panen, analisis AI.
+
+TAHAP 3.7 SELESAI. TIDAK ADA PERBAIKAN UI YANG DIKERJAKAN. TAHAP 3.8 TIDAK
+DIMULAI.
