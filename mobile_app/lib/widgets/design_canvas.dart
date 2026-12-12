@@ -1,0 +1,66 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+
+/// Kanvas desain resmi: koordinat tetap 412 px (lebar PNG), diskalakan utuh
+/// ke lebar perangkat. Tinggi>layar digulir sehingga tidak ada overflow.
+/// Semua angka x/y/width/height memakai satuan piksel desain apa adanya.
+class DesignCanvas extends StatelessWidget {
+  const DesignCanvas({super.key, required this.height, required this.children});
+
+  static const double width = 412;
+
+  /// Tinggi kanvas desain (917/921 px sesuai PNG sumber).
+  final double height;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    // Batas 1.25 supaya teks tidak membesar berlebihan di tablet.
+    final scale = math.min(MediaQuery.sizeOf(context).width / width, 1.25);
+    return SingleChildScrollView(
+      physics: const ClampingScrollPhysics(),
+      child: Center(
+        child: SizedBox(
+          width: width * scale,
+          height: height * scale,
+          child: Transform.scale(
+            scale: scale,
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: Stack(children: children),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu elemen pada kanvas desain (satuan px desain).
+class DesignAt extends StatelessWidget {
+  const DesignAt({
+    super.key,
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+    required this.child,
+  });
+
+  final double x;
+  final double y;
+  final double width;
+  final double height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: x,
+        top: y,
+        width: width,
+        height: height,
+        child: child,
+      );
+}

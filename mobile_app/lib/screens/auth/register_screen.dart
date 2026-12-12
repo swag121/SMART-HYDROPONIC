@@ -3,7 +3,10 @@ import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../routes/app_routes.dart';
 import '../../utils/password_validation.dart';
+import '../../widgets/auth_design.dart';
+import '../../widgets/design_canvas.dart';
 
+/// Registrasi — tata letak mengikuti `register.png` (412x917).
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, this.authService});
 
@@ -56,151 +59,173 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  InputDecoration _passwordDecoration({
+    required String hint,
+    required bool obscure,
+    required VoidCallback toggle,
+  }) {
+    return designInputDecoration(hint: hint, fill: AppColors.surface, height: 50).copyWith(
+      suffixIcon: IconButton(
+        iconSize: 18,
+        icon: Icon(obscure ? Icons.visibility_off : Icons.visibility, color: AppColors.textHint),
+        onPressed: toggle,
+      ),
+    );
+  }
+
+  Widget _label(String text, double y) => DesignAt(
+        x: 48,
+        y: y,
+        width: 300,
+        height: 14,
+        child: Text(text, style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary)),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
+      body: Form(
+        key: _formKey,
+        child: DesignCanvas(
+          height: 917,
+          children: [
+            const DesignAt(x: 12, y: 38, width: 44, height: 44, child: DesignBackButton()),
+            DesignAt(
+              x: 56,
+              y: 28,
+              width: 202,
+              height: 196,
+              child: Image.asset(
+                'assets/images/auth/register_illustration.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
+              ),
+            ),
+            const DesignAt(
+              x: 40,
+              y: 222,
+              width: 332,
+              height: 26,
+              child: Center(
+                child: Text(
                   'Buat Akun Baru',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Daftar untuk mulai mengelola sistem hidroponik Anda',
-                  style: AppTextStyles.bodyMedium,
-                ),
-                const SizedBox(height: 32),
-                // Full Name
-                TextFormField(
-                  controller: _nameController,
-                  decoration: InputDecoration(
-                    labelText: 'Nama Lengkap',
-                    hintText: 'Masukkan nama Anda',
-                    prefixIcon: const Icon(Icons.person_outline, color: AppColors.primary),
-                    filled: true,
-                    fillColor: AppColors.inputFill,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  validator: (value) => value == null || value.isEmpty ? 'Nama tidak boleh kosong' : null,
-                ),
-                const SizedBox(height: 16),
-                // Email
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: 'Email',
-                    hintText: 'Masukkan email Anda',
-                    prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary),
-                    filled: true,
-                    fillColor: AppColors.inputFill,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  validator: (value) => value == null || value.isEmpty ? 'Email tidak boleh kosong' : null,
-                ),
-                const SizedBox(height: 16),
-                // Password
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  decoration: InputDecoration(
-                    labelText: 'Kata Sandi',
-                    hintText: 'Minimal 8 karakter',
-                    prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
-                    suffixIcon: IconButton(
-                      icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
-                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                    ),
-                    filled: true,
-                    fillColor: AppColors.inputFill,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  validator: validateNewPassword,
-                ),
-                const SizedBox(height: 16),
-                // Confirm Password
-                TextFormField(
-                  controller: _confirmPasswordController,
-                  obscureText: _obscureConfirm,
-                  decoration: InputDecoration(
-                    labelText: 'Konfirmasi Kata Sandi',
-                    hintText: 'Ulangi kata sandi',
-                    prefixIcon: const Icon(Icons.lock_reset, color: AppColors.primary),
-                    suffixIcon: IconButton(
-                      icon: Icon(_obscureConfirm ? Icons.visibility_off : Icons.visibility),
-                      onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                    ),
-                    filled: true,
-                    fillColor: AppColors.inputFill,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  validator: (value) => validatePasswordConfirmation(_passwordController.text, value ?? ''),
-                ),
-                const SizedBox(height: 32),
-                // Register Button
-                ElevatedButton(
-                  onPressed: _submitting ? null : _handleRegister,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: _submitting
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Text('Daftar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const Text('Sudah punya akun? ', style: AppTextStyles.bodyMedium),
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: const Text('Masuk', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
+            _label('Nama Lengkap', 352),
+            DesignAt(
+              x: 28,
+              y: 368,
+              width: 336,
+              height: 50,
+              child: TextFormField(
+                controller: _nameController,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppTextStyles.bodyLarge,
+                decoration: designInputDecoration(hint: 'Nama Lengkap', fill: AppColors.surface, height: 50),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Nama tidak boleh kosong' : null,
+              ),
+            ),
+            _label('Email', 436),
+            DesignAt(
+              x: 28,
+              y: 452,
+              width: 336,
+              height: 50,
+              child: TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppTextStyles.bodyLarge,
+                decoration: designInputDecoration(hint: 'Email', fill: AppColors.surface, height: 50),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Email tidak boleh kosong' : null,
+              ),
+            ),
+            _label('Kata Sandi', 522),
+            DesignAt(
+              x: 28,
+              y: 538,
+              width: 336,
+              height: 50,
+              child: TextFormField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppTextStyles.bodyLarge,
+                decoration: _passwordDecoration(
+                  hint: 'Kata Sandi',
+                  obscure: _obscurePassword,
+                  toggle: () => setState(() => _obscurePassword = !_obscurePassword),
+                ),
+                validator: validateNewPassword,
+              ),
+            ),
+            _label('Konfirmasi Kata Sandi', 600),
+            DesignAt(
+              x: 28,
+              y: 618,
+              width: 336,
+              height: 50,
+              child: TextFormField(
+                controller: _confirmPasswordController,
+                obscureText: _obscureConfirm,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppTextStyles.bodyLarge,
+                decoration: _passwordDecoration(
+                  hint: 'Konfirmasi Kata Sandi',
+                  obscure: _obscureConfirm,
+                  toggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                ),
+                validator: (value) =>
+                    validatePasswordConfirmation(_passwordController.text, value ?? ''),
+              ),
+            ),
+            DesignAt(
+              x: 28,
+              y: 716,
+              width: 336,
+              height: 60,
+              child: DesignButton(
+                label: 'Daftar',
+                busy: _submitting,
+                onPressed: _handleRegister,
+              ),
+            ),
+            DesignAt(
+              x: 28,
+              y: 802,
+              width: 336,
+              height: 26,
+              child: Center(
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: 'Sudah punya akun? ', style: AppTextStyles.caption),
+                        TextSpan(
+                          text: 'Masuk',
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

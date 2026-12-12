@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/auth_design.dart';
+import '../../widgets/design_canvas.dart';
 
+/// Verifikasi OTP — tata letak mengikuti `OTP.png` (412x921), 6 kotak.
+/// Backend belum punya endpoint OTP (K1 Fase 1): verifikasi tidak dipalsukan.
 class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({super.key});
 
@@ -11,61 +15,109 @@ class OtpVerificationScreen extends StatefulWidget {
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   final _otpController = TextEditingController();
 
+  @override
+  void dispose() {
+    _otpController.dispose();
+    super.dispose();
+  }
+
+  void _notice(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: AppColors.error),
+    );
+  }
+
   void _handleVerify() {
-    if (_otpController.text.length == 4) {
-      // Verifikasi OTP belum punya endpoint di backend.
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Verifikasi OTP belum tersedia. Server belum punya endpoint verifikasi.'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Masukkan 4 digit kode OTP'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+    if (_otpController.text.length < 6) {
+      _notice('Masukkan 6 digit kode OTP');
+      return;
     }
+    _notice('Verifikasi OTP belum tersedia. Server belum punya endpoint verifikasi.');
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, leading: IconButton(icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary), onPressed: () => Navigator.pop(context))),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text('Verifikasi OTP', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-              const SizedBox(height: 8),
-              const Text('Masukkan 4 digit kode yang dikirim ke email Anda', style: AppTextStyles.bodyMedium),
-              const SizedBox(height: 40),
-              TextField(
-                controller: _otpController,
-                keyboardType: TextInputType.number,
+      body: DesignCanvas(
+        height: 921,
+        children: [
+          const DesignAt(x: 18, y: 42, width: 44, height: 44, child: DesignBackButton()),
+          DesignAt(
+            x: 94,
+            y: 104,
+            width: 232,
+            height: 216,
+            child: Image.asset(
+              'assets/images/auth/otp_illustration.png',
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
+          const DesignAt(
+            x: 40,
+            y: 350,
+            width: 332,
+            height: 32,
+            child: Center(
+              child: Text(
+                'Verifikasi OTP',
                 textAlign: TextAlign.center,
-                maxLength: 4,
-                style: const TextStyle(fontSize: 32, letterSpacing: 8, fontWeight: FontWeight.bold),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: AppColors.inputFill,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: _handleVerify,
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                child: const Text('Verifikasi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
-            ],
+            ),
           ),
-        ),
+          DesignAt(
+            x: 14,
+            y: 474,
+            width: 382,
+            height: 56,
+            child: OtpBoxes(controller: _otpController),
+          ),
+          DesignAt(
+            x: 200,
+            y: 560,
+            width: 160,
+            height: 20,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
+                onTap: () => _notice('Pengiriman ulang kode belum tersedia di server.'),
+                child: Text(
+                  'Kirim ulang',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          DesignAt(
+            x: 32,
+            y: 606,
+            width: 348,
+            height: 46,
+            child: DesignButton(
+              label: 'Verifikasi',
+              fontSize: 15,
+              onPressed: _handleVerify,
+            ),
+          ),
+          const DesignAt(
+            x: 20,
+            y: 668,
+            width: 372,
+            height: 44,
+            child: BackendNotice(
+              text: 'Belum tersedia di server: belum ada endpoint pengiriman maupun verifikasi OTP.',
+            ),
+          ),
+        ],
       ),
     );
   }

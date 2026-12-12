@@ -57,6 +57,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(2), '1234567');
     await tester.enterText(find.byType(TextFormField).at(3), '1234567');
 
+    await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Daftar'));
     await tester.tap(find.widgetWithText(ElevatedButton, 'Daftar'));
     await tester.pumpAndSettle();
 

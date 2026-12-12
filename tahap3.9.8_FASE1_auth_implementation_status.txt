@@ -1,0 +1,173 @@
+LAPORAN FASE 1 — STATUS IMPLEMENTASI DESIGN AUTHENTICATION
+SMART HYDROPONIC SYSTEM
+====================================================================
+Tanggal      : 13 Desember 2026
+Commit awal  : c66de3c
+Kesimpulan   : IMPLEMENTASI UI DITAHAN. Alasan: desain tidak dapat dilihat
+               dengan cara apa pun di lingkungan ini, dan aturan Anda
+               melarang menebak. Yang sudah dikerjakan: spesifikasi
+               terukur 6 layar auth + daftar hal yang harus Anda putuskan.
+
+1. APA YANG SUDAH DIKERJAKAN
+--------------------------------------------------------------------
+a. Backend diperiksa (php artisan route:list --path=auth):
+     POST /api/auth/register
+     POST /api/auth/login
+     POST /api/auth/me  (GET)
+     POST /api/auth/logout
+   TIDAK ADA endpoint lupa password, OTP, reset password, atau verifikasi
+   kode. Artinya 4 dari 6 layar yang diminta (Lupa Password, OTP, Password
+   baru, Password berhasil) TIDAK punya backend.
+
+b. Ke-6 PNG auth diukur secara programatik (kuantisasi palet + komponen
+   terhubung + deteksi baris gelap). Hasilnya spesifikasi lengkap:
+     D:\SMART-HYDROPONIC\docs\design_specs\auth_measured_spec.md
+     D:\SMART-HYDROPONIC\docs\design_specs\auth_measured_spec.json
+   Contoh hasil ukur (login 1.png, kanvas 412x917):
+     logo/ilustrasi : x=174 y=68 w=50 h=70  (#1D9E75)
+     field 1        : x=40  y=382 w=332 h=60
+     field 2        : x=40  y=464 w=332 h=62
+     checkbox       : x=42  y=548 w=30 h=28
+     tombol utama   : x=42  y=600 w=326 h=58  (#1D9E75)
+     dua tombol     : x=42 dan x=212, y=720, 158x54
+     tautan bawah   : teks y=814
+   Untuk register/Lupa/OTP/reset/sukses: posisi back button (44x44 di
+   x=18,y=42), field, kotak OTP 6x (52x56 di y=474), tombol utama
+   (348x46 di y=606) juga sudah terukur dan tercatat.
+
+c. Membandingkan kode sekarang dengan ukuran desain: tampilan Login saat
+   ini BUKAN mengikuti ukuran desain. Sekarang: padding 24, kolom tengah,
+   ikon eco 80x80, field full-width dengan label mengambang. Desain:
+   margin 40, field 332x60, jarak antar field 22 px, tombol 326x58, plus
+   2 tombol 158x54 dan baris checkbox. Jarak/ukuran ini yang harus dipakai.
+
+2. KENAPA UI BELUM SAYA TULIS ULANG
+--------------------------------------------------------------------
+Alat yang bisa "melihat" gambar tidak berfungsi di sesi ini:
+  - vision_analyze: 5 percobaan gagal.
+      * file PNG lokal        -> "Error analyzing image: Connection error."
+      * contact sheet         -> "Connection error."
+      * data URL PNG valid    -> "source is not a recognized image"
+      * data URL terpotong    -> "invalid base64 ... Incorrect padding"
+  - OCR (tesseract) tidak terpasang -> teks di dalam PNG tidak terbaca.
+  - uiautomator pada emulator tidak mengekspos teks Flutter.
+  - Figma: 403 CloudFront -> tidak bisa lihat, tidak bisa ekspor.
+
+Konsekuensinya, yang bisa saya ukur hanyalah GEOMETRI (posisi, ukuran,
+warna bidang). Yang TIDAK bisa saya ketahui:
+  - teks/label di dalam desain,
+  - ikon apa yang ada di dalam kotak 44x44 (back), 30x28 (checkbox),
+  - isi ilustrasi di area logo,
+  - nama dua tombol 158x54 di login,
+  - jenis huruf, ukuran font, ketebalan,
+  - radius sudut, bayangan, border tipis.
+
+Aturan Anda: "Jika ada bagian desain yang tidak jelas, dokumentasikan dan
+tanyakan. Jangan menebak." Menulis 6 layar dengan tebakan pada semua poin
+di atas adalah tepat hal yang dilarang, jadi saya berhenti di sini.
+
+3. PERTANYAAN YANG MEMBLOKIR (jawab singkat, saya langsung kerjakan)
+--------------------------------------------------------------------
+Q1. Empat layar (Lupa Password, OTP, Password baru, Password berhasil)
+    tidak punya endpoint backend. Pilih:
+      (a) tetap dibangun sebagai UI dengan banner jujur "fitur belum
+          tersedia di server" dan TIDAK mengklaim email/kode terkirim;
+      (b) tunda keempat layar sampai backend siap;
+      (c) saya buatkan endpoint Laravel-nya dulu (butuh keputusan produk:
+          kirim email nyata? kode disimpan di DB? masa berlaku?).
+Q2. Login: dua tombol putih 158x54 di y=720 itu apa? (dugaan saya:
+    login sosial Google/Facebook — tapi saya tidak akan menebaknya).
+Q3. Login: baris y=548 berisi kotak 30x28 (checkbox) + teks selebar 328 px.
+    Apakah "Ingat saya" dan "Lupa kata sandi?" ada di baris itu?
+Q4. Ilustrasi/logo di bagian atas tiap layar (login area 174..252 x
+    68..216; layar lain punya area serupa) — apakah saya boleh memotong
+    area itu DARI PNG resmi menjadi aset logo/ilustrasi terpisah?
+    (Fase 0 mencatat pemotongan butuh persetujuan Anda.)
+Q5. Apakah saya boleh memakai teks yang sekarang sudah ada di aplikasi
+    ("Selamat Datang di Smart Hydroponic", "Masuk", "Email atau Username",
+    "Kata Sandi", "Belum punya akun? Daftar") sebagai isi desain, atau
+    Anda kirimkan teks yang benar per layar?
+Q6. Tipografi: boleh saya pakai AppTextStyles yang ada (24/20/16/14/12,
+    Roboto bawaan) sebagai pendekatan, dengan catatan belum terverifikasi?
+
+Yang paling mempercepat: buka 5 contact sheet / 6 PNG itu, lalu jawab Q2,
+Q3, Q5 (tiga hal yang paling menentukan). Selebihnya bisa saya kerjakan
+dengan spek terukur yang sudah ada.
+
+4. RENCANA KERJA BEGITU ANDA MENJAWAB (estimasi satu sesi)
+--------------------------------------------------------------------
+A. Widget dasar `DesignCanvas` (skala koordinat desain 412 px -> lebar
+   perangkat apa pun + scroll untuk keyboard). Tanpa ini, ukuran desain
+   tidak mungkin dipatuhi di 7 ukuran layar.
+B. Login -> register -> lupa password -> OTP -> password baru -> sukses,
+   memakai angka dari auth_measured_spec (margin 40, field 332x60,
+   tombol 326x58, kotak OTP 52x56, dst).
+C. AuthService/Sanctum tetap apa adanya (login & register sudah nyata).
+D. Test widget 7 ukuran (320x568 ... 600x960) untuk 6 layar + test alur
+   login gagal/berhasil, tanpa akun palsu.
+E. Screenshot emulator per layar -> tools/visual_compare.py -> Anda
+   periksa hasil gabungan (saya tidak bisa melihatnya).
+
+5. PERUBAHAN FILE PADA TAHAP INI
+--------------------------------------------------------------------
+Ditambah (dokumentasi, bukan kode aplikasi):
+  docs/design_specs/auth_measured_spec.md
+  docs/design_specs/auth_measured_spec.json
+Tidak ada file lib/ yang diubah. Tidak ada akun, OTP, atau data DEMO yang
+dibuat. Tidak ada perubahan backend/database.
+
+6. PENGUJIAN
+--------------------------------------------------------------------
+Tidak ada perubahan kode aplikasi, jadi test tidak dijalankan ulang pada
+tahap ini. Kondisi terakhir (Fase 0, commit c66de3c): flutter analyze 32
+info / 0 error / 0 warning; 121 test lulus; APK debug terbangun.
+
+7. GIT
+--------------------------------------------------------------------
+Commit lokal: b20d33f "docs: add measured layout spec for auth screens"
+  (docs/design_specs/auth_measured_spec.md + .json, 2 file baru)
+PUSH BELUM DILAKUKAN — MENUNGGU AUTENTIKASI DARI TERMINAL PENGGUNA:
+  fatal: could not read Username for 'https://github.com':
+  terminal prompts disabled
+  Penyebab: kredensial Git Credential Manager (helper "helper-selector")
+  tidak tersedia untuk proses non-interaktif. Push sebelumnya pada sesi ini
+  (b2d3b82 -> c66de3c) masih berhasil, jadi ini masalah cache kredensial,
+  bukan masalah repo. Tidak ada force push, tidak ada reset --hard, dan
+  tidak ada commit tambahan setelah b20d33f.
+Status: HEAD b20d33f, origin/master c66de3c (belum sinkron).
+Tindakan: satu kali `git push origin master` dari terminal pengguna (dialog
+kredensial akan muncul), atau `gh auth login` sekali, setelah itu push
+otomatis bisa dilanjutkan.
+
+8. KEPUTUSAN PENGGUNA UNTUK FASE 1 (13 Desember 2026)
+--------------------------------------------------------------------
+Diterima dan dicatat sebagai acuan kerja berikutnya:
+
+K1. Empat layar tanpa backend (Lupa Password, OTP, Password baru, Password
+    berhasil diubah) BOLEH dipersiapkan secara UI, dengan syarat menampilkan
+    status jujur bahwa fitur belum tersedia di server.
+    DILARANG: OTP palsu, klaim email terkirim, reset password palsu,
+    autentikasi palsu.
+K2. Dua tombol putih di bagian bawah halaman Login: fungsi TIDAK boleh
+    ditebak. Menunggu konfirmasi setelah PNG diperiksa pemilik desain.
+K3. Checkbox dan teks di sebelahnya: fungsi TIDAK boleh ditetapkan sebelum
+    desain diperiksa.
+K4. Logo dan ilustrasi BOLEH dipotong dari PNG resmi menjadi aset baru.
+    PNG sumber WAJIB dipertahankan (tidak diubah, tidak dipindah, tidak
+    dihapus).
+K5. Teks yang sudah ada di aplikasi BOLEH dipakai sementara. DILARANG
+    menambahkan teks yang tidak memiliki dasar desain.
+
+STATUS IMPLEMENTASI UI: DITAHAN (hold). Tidak ada penulisan/perubahan UI
+sampai K2 dan K3 dikonfirmasi. Aturan no-DEMO dan PNG resmi sebagai sumber
+kebenaran tetap berlaku penuh.
+
+9. YANG SUDAH BISA DINYATAKAN SIAP (tanpa menunggu konfirmasi)
+--------------------------------------------------------------------
+- Spesifikasi geometri terukur 6 layar: docs/design_specs/auth_measured_spec
+  (.md dan .json) — dasar penulisan UI nanti tanpa menebak ukuran.
+- Batas backend: hanya register/login/me/logout; tidak ada endpoint OTP,
+  lupa password, atau reset password (bukti: php artisan route:list).
+- Rencana pemotongan aset menurut K4: area ilustrasi per layar diambil dari
+  PNG resmi (contoh login: x=174..252, y=68..216), disimpan sebagai berkas
+  baru di assets, PNG asli tetap utuh.

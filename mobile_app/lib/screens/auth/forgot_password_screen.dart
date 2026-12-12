@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/auth_design.dart';
+import '../../widgets/design_canvas.dart';
 
+/// Lupa Password — tata letak mengikuti `Lupa Password.png` (412x921).
+/// Backend belum punya endpoint pemulihan (K1 Fase 1): tidak ada email/kode
+/// yang dikirim, dan UI menyatakan itu.
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -19,86 +24,94 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   void _handleSubmit() {
-    if (_formKey.currentState!.validate()) {
-      // Endpoint pemulihan kata sandi belum ada di backend, jadi tidak ada
-      // email yang benar-benar dikirim dan tidak ada navigasi ke OTP.
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Fitur lupa kata sandi belum tersedia. Server belum punya endpoint pemulihan.'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-    }
+    if (!_formKey.currentState!.validate()) return;
+    // Tidak ada email yang dikirim: endpoint pemulihan belum ada di server.
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Fitur lupa kata sandi belum tersedia. Server belum punya endpoint pemulihan.'),
+        backgroundColor: AppColors.error,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Icon(Icons.lock_reset, size: 64, color: AppColors.primary),
-                const SizedBox(height: 24),
-                const Text(
+      body: Form(
+        key: _formKey,
+        child: DesignCanvas(
+          height: 921,
+          children: [
+            const DesignAt(x: 18, y: 42, width: 44, height: 44, child: DesignBackButton()),
+            DesignAt(
+              x: 86,
+              y: 94,
+              width: 208,
+              height: 196,
+              child: Image.asset(
+                'assets/images/auth/forgot_illustration.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
+              ),
+            ),
+            const DesignAt(
+              x: 40,
+              y: 376,
+              width: 332,
+              height: 32,
+              child: Center(
+                child: Text(
                   'Lupa Kata Sandi?',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Masukkan email akun Anda untuk menerima kode verifikasi pemulihan sandi.',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodyMedium,
-                ),
-                const SizedBox(height: 40),
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: 'Email',
-                    hintText: 'Masukkan email terdaftar',
-                    prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary),
-                    filled: true,
-                    fillColor: AppColors.inputFill,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  validator: (value) => value == null || value.isEmpty ? 'Email tidak boleh kosong' : null,
-                ),
-                const SizedBox(height: 32),
-                ElevatedButton(
-                  onPressed: _handleSubmit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const Text('Kirim Kode OTP', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                ),
-              ],
+              ),
             ),
-          ),
+            DesignAt(
+              x: 20,
+              y: 498,
+              width: 372,
+              height: 52,
+              child: TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppTextStyles.bodyLarge,
+                decoration: designInputDecoration(
+                  hint: 'Email',
+                  fill: AppColors.fieldFillAlt,
+                  height: 52,
+                ),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Email tidak boleh kosong' : null,
+              ),
+            ),
+            DesignAt(
+              x: 30,
+              y: 582,
+              width: 350,
+              height: 46,
+              child: DesignButton(
+                label: 'Kirim Kode OTP',
+                fontSize: 15,
+                onPressed: _handleSubmit,
+              ),
+            ),
+            const DesignAt(
+              x: 20,
+              y: 648,
+              width: 372,
+              height: 44,
+              child: BackendNotice(
+                text: 'Belum tersedia di server: tidak ada email atau kode OTP yang dikirim.',
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -42,6 +42,7 @@ void main() {
       ));
 
       await _fillLoginForm(tester);
+      await tester.ensureVisible(find.text('Masuk'));
       await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
 
@@ -60,6 +61,7 @@ void main() {
       ));
 
       await _fillLoginForm(tester);
+      await tester.ensureVisible(find.text('Masuk'));
       await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
 
@@ -76,6 +78,7 @@ void main() {
         routes: {'/main': (_) => const Scaffold(body: Text('MAIN_STUB'))},
       ));
 
+      await tester.ensureVisible(find.text('Masuk'));
       await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
 
@@ -130,6 +133,8 @@ void main() {
       '375x812': const Size(375, 812),
       '390x844': const Size(390, 844),
       '412x915': const Size(412, 915),
+      '480x960': const Size(480, 960),
+      '600x960': const Size(600, 960),
     };
 
     for (final screen in screens.entries) {

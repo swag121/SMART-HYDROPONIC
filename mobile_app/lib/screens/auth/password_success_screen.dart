@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../../routes/app_routes.dart';
+import '../../widgets/auth_design.dart';
+import '../../widgets/design_canvas.dart';
 
+/// Konfirmasi Password Berhasil Diubah — mengikuti `Pw berhasil diganti.png`
+/// (412x921). Hanya tampil setelah backend benar-benar menyimpan kata sandi;
+/// endpoint itu belum ada, jadi layar ini belum dicapai dari alur mana pun.
 class PasswordSuccessScreen extends StatelessWidget {
   const PasswordSuccessScreen({super.key});
 
@@ -8,42 +14,53 @@ class PasswordSuccessScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.check_circle, size: 96, color: AppColors.primary),
-              const SizedBox(height: 24),
-              const Text(
+      body: DesignCanvas(
+        height: 921,
+        children: [
+          DesignAt(
+            x: 122,
+            y: 258,
+            width: 168,
+            height: 174,
+            child: Image.asset(
+              'assets/images/auth/password_success_illustration.png',
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
+          const DesignAt(
+            x: 32,
+            y: 450,
+            width: 348,
+            height: 28,
+            child: Center(
+              child: Text(
                 'Kata Sandi Berhasil Diubah',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                 textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Kata sandi akun Anda telah berhasil diperbarui.',
-                style: AppTextStyles.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const Text('Masuk Kembali', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+          DesignAt(
+            x: 32,
+            y: 558,
+            width: 348,
+            height: 46,
+            child: DesignButton(
+              label: 'Masuk Kembali',
+              fontSize: 15,
+              onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                context,
+                AppRoutes.login,
+                (route) => false,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

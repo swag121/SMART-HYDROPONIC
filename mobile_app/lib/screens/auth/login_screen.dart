@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../routes/app_routes.dart';
+import '../../widgets/auth_design.dart';
+import '../../widgets/design_canvas.dart';
 
+/// Login — tata letak mengikuti `login 1.png` (412x917).
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.authService});
 
@@ -19,6 +22,7 @@ class _LoginScreenState extends State<LoginScreen> {
   late final AuthService _authService = widget.authService ?? AuthService();
   bool _obscurePassword = true;
   bool _submitting = false;
+  bool _remember = false;
 
   @override
   void dispose() {
@@ -49,184 +53,231 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _unavailable(String provider) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Login dengan $provider belum tersedia di server.'),
+        backgroundColor: AppColors.error,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 36.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 40),
-                // App Logo / Icon Header matching hydroponic green theme
-                Center(
-                  child: Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.eco,
-                      size: 48,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const Text(
+      body: Form(
+        key: _formKey,
+        child: DesignCanvas(
+          height: 917,
+          children: [
+            DesignAt(
+              x: 166,
+              y: 60,
+              width: 96,
+              height: 172,
+              child: Image.asset(
+                'assets/images/auth/login_illustration.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
+              ),
+            ),
+            const DesignAt(
+              x: 40,
+              y: 302,
+              width: 332,
+              height: 62,
+              child: Center(
+                child: Text(
                   'Selamat Datang di\nSmart Hydroponic',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
                     height: 1.3,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Masuk untuk memantau kebun hidroponik Anda',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodyMedium,
-                ),
-                const SizedBox(height: 40),
-                // Email / Username Field
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: 'Email atau Username',
-                    hintText: 'Masukkan email Anda',
-                    prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary),
-                    filled: true,
-                    fillColor: AppColors.inputFill,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 2),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Email atau username tidak boleh kosong';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                // Password Field
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  decoration: InputDecoration(
-                    labelText: 'Kata Sandi',
-                    hintText: 'Masukkan kata sandi',
-                    prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                        color: AppColors.textSecondary,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _obscurePassword = !_obscurePassword;
-                        });
-                      },
-                    ),
-                    filled: true,
-                    fillColor: AppColors.inputFill,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 2),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Kata sandi tidak boleh kosong';
-                    }
-                    if (value.length < 6) {
-                      return 'Kata sandi minimal 6 karakter';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 8),
-                // Forgot Password
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.pushNamed(context, AppRoutes.forgotPassword);
-                    },
-                    child: const Text(
-                      'Lupa Kata Sandi?',
-                      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                // Login Button
-                ElevatedButton(
-                  onPressed: _submitting ? null : _handleLogin,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 2,
-                  ),
-                  child: _submitting
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Text(
-                          'Masuk',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                ),
-                const SizedBox(height: 16),
-                // Register Prompt
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const Text('Belum punya akun? ', style: AppTextStyles.bodyMedium),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(context, AppRoutes.register);
-                      },
-                      child: const Text(
-                        'Daftar Sekarang',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
+            DesignAt(
+              x: 40,
+              y: 382,
+              width: 332,
+              height: 60,
+              child: TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppTextStyles.bodyLarge,
+                decoration: designInputDecoration(hint: 'Email atau Username', height: 60),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Email atau username tidak boleh kosong';
+                  }
+                  return null;
+                },
+              ),
+            ),
+            DesignAt(
+              x: 40,
+              y: 464,
+              width: 332,
+              height: 62,
+              child: TextFormField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppTextStyles.bodyLarge,
+                decoration: designInputDecoration(hint: 'Kata Sandi', height: 62).copyWith(
+                  suffixIcon: IconButton(
+                    iconSize: 18,
+                    icon: Icon(
+                      _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                      color: AppColors.textHint,
+                    ),
+                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Kata sandi tidak boleh kosong';
+                  }
+                  if (value.length < 6) {
+                    return 'Kata sandi minimal 6 karakter';
+                  }
+                  return null;
+                },
+              ),
+            ),
+            // K3: checkbox "Ingat saya" (30x28 @ 42,548) + tautan "Lupa password?".
+            DesignAt(
+              x: 42,
+              y: 544,
+              width: 30,
+              height: 28,
+              child: Transform.scale(
+                scale: 0.8,
+                child: Checkbox(
+                  value: _remember,
+                  activeColor: AppColors.primary,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  side: const BorderSide(color: AppColors.textHint, width: 1.5),
+                  onChanged: (value) {
+                    setState(() => _remember = value ?? false);
+                    // Sesi memang sudah disimpan otomatis oleh penyimpanan token aman.
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Sesi sudah disimpan otomatis oleh aplikasi.')),
+                    );
+                  },
+                ),
+              ),
+            ),
+            const DesignAt(
+              x: 76,
+              y: 550,
+              width: 110,
+              height: 20,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Ingat saya', style: AppTextStyles.caption),
+              ),
+            ),
+            DesignAt(
+              x: 200,
+              y: 550,
+              width: 172,
+              height: 20,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: GestureDetector(
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.forgotPassword),
+                  child: Text(
+                    'Lupa password?',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            DesignAt(
+              x: 42,
+              y: 600,
+              width: 326,
+              height: 58,
+              child: DesignButton(
+                label: 'Masuk',
+                busy: _submitting,
+                onPressed: _handleLogin,
+              ),
+            ),
+            // K2: dua tombol putih 158x54 = Google & Apple, belum terhubung OAuth.
+            DesignAt(
+              x: 42,
+              y: 720,
+              width: 158,
+              height: 54,
+              child: _SocialButton(label: 'Google', onPressed: () => _unavailable('Google')),
+            ),
+            DesignAt(
+              x: 212,
+              y: 720,
+              width: 158,
+              height: 54,
+              child: _SocialButton(label: 'Apple', onPressed: () => _unavailable('Apple')),
+            ),
+            DesignAt(
+              x: 40,
+              y: 802,
+              width: 332,
+              height: 26,
+              child: Center(
+                child: GestureDetector(
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.register),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: 'Belum punya akun? ', style: AppTextStyles.caption),
+                        TextSpan(
+                          text: 'Daftar',
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _SocialButton extends StatelessWidget {
+  const _SocialButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.textPrimary,
+        elevation: 0,
+        padding: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      child: Text(label, style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600)),
     );
   }
 }

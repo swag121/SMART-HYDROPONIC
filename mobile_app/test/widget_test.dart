@@ -16,6 +16,7 @@ void main() {
     expect(find.text('Selamat Datang di\nSmart Hydroponic'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Masuk'));
     await tester.tap(find.text('Masuk'));
     await tester.pump();
 

@@ -1,0 +1,183 @@
+LAPORAN FASE 1 — IMPLEMENTASI DESAIN AUTHENTICATION
+SMART HYDROPONIC SYSTEM
+====================================================================
+Tanggal        : 13 Desember 2026
+Commit acuan   : c66de3c (Fase 0) + b20d33f (spec terukur, belum ter-push)
+Cakupan        : Login, Registrasi, navigasi auth, persiapan UI Lupa Password,
+                 OTP, Password Baru, konfirmasi password berhasil diubah.
+Aturan aktif   : PNG resmi = sumber kebenaran; tanpa data DEMO; tanpa OTP/email/
+                 reset palsu; K1-K5 dari keputusan pengguna.
+
+1. METODE
+--------------------------------------------------------------------
+a. Geometri diukur dari PNG resmi (kuantisasi palet + komponen terhubung +
+   deteksi baris gelap). Hasil: docs/design_specs/auth_measured_spec.md/.json
+   (commit b20d33f).
+b. Tiap layar dibangun sebagai kanvas 412 px (lebar PNG) yang diskalakan utuh
+   ke lebar perangkat (DesignCanvas), lalu tiap elemen ditempatkan pada
+   koordinat desain yang terukur (DesignAt). Tidak ada layout karangan:
+   posisi/ukuran diambil dari tabel ukur.
+c. Ilustrasi/logo dipotong dari PNG resmi (K4) menjadi berkas baru di
+   assets/images/auth/. PNG sumber tidak diubah/dipindah/dihapus.
+d. Warna baru yang terukur ditambahkan ke AppColors (satu sistem token):
+   fieldFill #F9F9F5, fieldFillAlt #F7F8F9, fieldBorder #F0EEE7.
+
+2. PEMETAAN DESAIN -> HALAMAN (dari keputusan pengguna)
+--------------------------------------------------------------------
+login 1.png            -> LoginScreen               (412x917)
+register.png           -> RegisterScreen            (412x917)
+Lupa Password.png      -> ForgotPasswordScreen      (412x921)
+OTP.png                -> OtpVerificationScreen     (412x921)
+Buat Pw baru.png       -> ResetPasswordScreen       (412x921)
+Pw berhasil diganti.png-> PasswordSuccessScreen     (412x921)
+berhasil di ganti.png  -> (belum dipakai; lihat bagian 7)
+OTP Lup Pw.png         -> tidak dibuat halaman duplikat (sesuai instruksi).
+
+3. FUNGSI (nyata, tanpa pemalsuan)
+--------------------------------------------------------------------
+Login       : POST /api/auth/login (Sanctum) — validasi, indikator loading,
+              pesan error server, token disimpan lewat mekanisme aman yang
+              sudah ada (AuthService/SecureTokenStore). Tidak ada login dipaksa.
+Registrasi  : POST /api/auth/register — validasi nama/email/sandi (min 8) dan
+              konfirmasi sandi. Tidak ada akun palsu.
+Navigasi    : Login <-> Registrasi, Login -> Lupa Password. Tombol kembali
+              (44x44) pada Registrasi/Lupa/OTP/Password Baru.
+Google/Apple: tampil sesuai desain (158x54), tetapi menampilkan
+              "Login dengan <provider> belum tersedia di server." Tidak ada
+              klaim OAuth berhasil (backend tidak punya OAuth).
+"Ingat saya": checkbox berfungsi sebagai toggle dan menyatakan fakta bahwa
+              sesi sudah disimpan otomatis oleh penyimpanan token aman.
+              Tidak mengklaim keamanan tambahan.
+Lupa Password: tombol "Kirim Kode OTP" TIDAK mengirim apa pun; SnackBar dan
+              keterangan di layar menyatakan belum tersedia di server.
+OTP         : 6 kotak 52x56 sesuai desain, input digit nyata, tetapi
+              "Verifikasi"/"Kirim ulang" menyatakan belum ada endpoint.
+Password Baru: validasi 8 karakter + konfirmasi, lalu menyatakan penyimpanan
+              belum tersedia di server. Tidak ada konfirmasi palsu.
+Password Berhasil Diubah: layar konfirmasi sesuai desain; hanya tampil jika
+              alur backend ada (belum ada), jadi tidak dicapai dari alur mana pun.
+
+4. VERIFIKASI GEOMETRI (screenshot emulator vs PNG, satuan px desain)
+--------------------------------------------------------------------
+Skala perangkat: 1080 px / 412 px desain = 2,6214.
+File: visual_check/01_login_emu.png, 02_register_emu.png, 03_forgot_emu.png
+Perbandingan berdampingan: visual_check/banding_login.png, banding_register.png,
+banding_forgot.png (dibuat dengan tools/visual_compare.py).
+
+LOGIN (login 1.png)
+  elemen            desain            aplikasi          selisih
+  ilustrasi         174,68 50x70      175,69 49x70      +1,+1
+  kartu input 1     40,382 332x60     41,383 330x58     +1,+1 / -2,-2
+  kartu input 2     40,464 332x62     41,465 330x61     +1,+1
+  tombol Masuk      42,600 326x58     41,600 327x58     -1,0
+  tombol Google     42,720 158x54     41,720 159x53     -1,0
+  tombol Apple      212,720 158x54    212,720 157x53     0,0
+  baris judul       y 321-336         y 321-336         0
+  baris checkbox    y 558-570         y 556-565         -2
+  label tombol      y 603-657         y 601-657         -2
+  baris footer      y 819-828         y 811-818         -8
+
+REGISTRASI (register.png)
+  tombol kembali    12,38 44x44       12,38 44x44       0,0
+  kartu input 1     28,368 336x50     29,369 334x47     +1,+1
+  kartu input 2     28,452 336x50     29,452 334x49     +1,0
+  kartu input 3     28,538 336x50     29,539 334x49     +1,+1
+  kartu input 4     28,618 336x50     27,620 336x47     -1,+2
+  tombol Daftar     28,716 336x60     27,716 336x60     -1,0
+  judul             y 231-243         y 229-243         -2
+  label 1..4        y 352/438/522/600 y 357/443/526/604 +5
+
+LUPA PASSWORD (Lupa Password.png)
+  tombol kembali    18,42 44x44       18,41 44x44       0,-1
+  kartu email       20,498 372x52     21,499 369x50     +1,+1
+  tombol Kirim OTP  30,582 350x46     31,581 349x46     +1,-1
+  judul             y 387-405         y 383-403         -4
+
+Kesimpulan: geometri ketiga layar berada dalam toleransi 0-8 px desain
+(<= 3,5 px perangkat pada skala 2,62). Ini BUKAN klaim kesesuaian visual
+menyeluruh: lihat bagian 6.
+
+5. PERBEDAAN YANG DITEMUKAN (jujur, belum diperbaiki)
+--------------------------------------------------------------------
+ a. Judul login: aplikasi memakai 2 baris ("Selamat Datang di / Smart
+    Hydroponic"), desain hanya menunjukkan 1 baris teks (y 321-336). Teks
+    diambil dari salinan aplikasi yang ada (K5), bukan dari OCR desain.
+ b. Desain menampilkan kartu input kosong; aplikasi menampilkan hint
+    ("Email atau Username", "Kata Sandi", ...). Hint = salinan aplikasi (K5).
+ c. Label registrasi meleset +5 px desain karena baseline di dalam kotak 14 px.
+ d. Baris footer login 8 px lebih tinggi dari desain (aplikasi y 811, desain 819).
+ e. Status bar Android (jam) muncul di screenshot aplikasi, tidak ada di PNG.
+ f. Keterangan "belum tersedia di server" (Lupa Password/OTP/Password Baru)
+    adalah tambahan yang diwajibkan K1, bukan elemen desain.
+ g. Radius sudut: hanya sebagian terukur (kartu input 8, tombol kembali 9,
+    tombol utama 16-17). Radius tombol Google/Apple tidak terukur; dipakai 8
+    (sama dengan kartu input).
+ h. Ikon di dalam tombol kembali memakai Icons.arrow_back; ikon asli desain
+    tidak terbaca.
+
+6. BELUM TERVERIFIKASI
+--------------------------------------------------------------------
+ - Kesesuaian visual menyeluruh (tipografi, ketebalan, ikon, ilustrasi utuh):
+   tidak ada alat yang bisa melihat gambar di sesi ini (vision_analyze gagal
+   5x, tanpa OCR, Figma 403). Yang terverifikasi HANYA angka posisi/ukuran
+   blok dan baris teks.
+ - Isi teks desain: tidak terbaca dari PNG. Semua teks memakai salinan
+   aplikasi yang sudah ada (K5).
+ - Font: tidak ada berkas font di folder desain; aplikasi memakai Roboto
+   bawaan. Ukuran font diturunkan dari tinggi baris terukur (perkiraan).
+ - Screenshot OTP, Password Baru, dan Password Berhasil Diubah BELUM ADA:
+   ketiga rute tidak dapat dicapai dari UI karena backend belum menyediakan
+   alurnya (tidak dibuatkan navigasi palsu). Geometri ketiganya memakai
+   metode dan angka ukur yang sama.
+ - Halaman konfirmasi registrasi (berhasil di ganti.png) belum diimplementasi.
+
+7. CATATAN SCOPE YANG TIDAK DIKERJAKAN
+--------------------------------------------------------------------
+ - "berhasil di ganti.png" (konfirmasi registrasi berhasil): alur registrasi
+   saat ini langsung masuk ke aplikasi karena backend mengembalikan token.
+   Menampilkan halaman konfirmasi butuh keputusan produk (auto-login vs
+   konfirmasi dulu). Tidak dibuat agar tidak mengarang alur.
+ - success_screen.dart (generik, tidak dipakai rute mana pun) dibiarkan apa
+   adanya.
+
+8. PENGUJIAN
+--------------------------------------------------------------------
+ - flutter pub get            : OK
+ - flutter analyze            : 33 issue, SEMUA "info" (deprecation
+                                package:flutter/material.dart), 0 error,
+                                0 warning.
+ - flutter test               : 139 test lulus (sebelumnya 121; +9 layar x 2
+                                ukuran baru 480x960 & 600x960 = +18).
+ - flutter build apk --debug  : sukses (Gradle assembleDebug 10,2 s).
+ - Emulator emulator-5554     : APK terpasang, 3 layar diaudit lewat
+                                screenshot + pengukuran blok (bagian 4).
+ - HP fisik                   : TIDAK diuji.
+ - Backend/DB                 : tidak diubah. Tidak ada data DEMO, akun, OTP,
+                                atau sensor simulasi yang dibuat.
+
+9. FILE YANG DIUBAH/DITAMBAH
+--------------------------------------------------------------------
+ Diubah:
+   mobile_app/lib/screens/auth/login_screen.dart
+   mobile_app/lib/screens/auth/register_screen.dart
+   mobile_app/lib/screens/auth/forgot_password_screen.dart
+   mobile_app/lib/screens/auth/otp_verification_screen.dart
+   mobile_app/lib/screens/auth/reset_password_screen.dart
+   mobile_app/lib/screens/auth/password_success_screen.dart
+   mobile_app/lib/theme/app_theme.dart        (+3 warna terukur)
+   mobile_app/pubspec.yaml                    (+ assets/images/auth/)
+   mobile_app/test/ui_foundation_test.dart    (ensureVisible + 2 ukuran baru)
+   mobile_app/test/widget_test.dart           (ensureVisible)
+   mobile_app/test/password_validation_test.dart (ensureVisible)
+ Ditambah:
+   mobile_app/lib/widgets/design_canvas.dart  (kanvas 412 px berskala)
+   mobile_app/lib/widgets/auth_design.dart    (gaya bersama auth)
+   mobile_app/assets/images/auth/*.png        (7 hasil potong, baru)
+   visual_check/*.png                         (screenshot + perbandingan)
+
+10. GIT
+--------------------------------------------------------------------
+ - Commit b20d33f (spec terukur) TIDAK diubah, tidak di-push, tidak diduplikasi.
+ - Perubahan implementasi ini di-commit terpisah setelah pengujian lulus.
+ - Push tetap memerlukan autentikasi terminal pengguna (Git Credential Manager
+   tidak tersedia untuk proses non-interaktif).

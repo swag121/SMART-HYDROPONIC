@@ -67,6 +67,7 @@ flutter:
   # tahap3.9.8_FASE0_design_foundation_report.txt.
   assets:
     - assets/images/
+    - assets/images/auth/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
