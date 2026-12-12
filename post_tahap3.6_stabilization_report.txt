@@ -1,0 +1,257 @@
+LAPORAN STABILISASI PASCA TAHAP 3.6
+SMART HYDROPONIC SYSTEM
+==================================================
+
+Tanggal        : 12 Desember 2026
+Lokasi proyek  : D:\SMART-HYDROPONIC\
+Commit terakhir: ca73b34d75bb66b6d54a8dbef79ad070804db66a
+Status         : Stabilisasi selesai. PUSH BELUM DILAKUKAN, menunggu persetujuan.
+
+
+1. AUDIT DATABASE SEEDER
+--------------------------------------------------
+
+File diperiksa : backend/database/seeders/DatabaseSeeder.php
+
+Isi bawaan Laravel sebelum perbaikan:
+  User::factory()->create([
+      'name'  => 'Test User',
+      'email' => 'test@example.com',
+  ]);
+  Baris komentar User::factory(10)->create();
+
+Temuan:
+  - Seeder membuat satu akun contoh (Test User / test@example.com) dengan
+    password default dari UserFactory. Ini termasuk data contoh/demo.
+  - Seeder tidak pernah dijalankan, sehingga database produksi tetap 0 baris.
+  - UserFactory.php (database/factories) tetap dipertahankan karena struktur
+    bawaan Laravel dan hanya aktif bila dipanggil.
+
+Tindakan:
+  - Panggilan User::factory()->create() beserta komentar factory(10) dihapus.
+  - Struktur class, trait WithoutModelEvents, dan method run() dipertahankan
+    supaya php artisan db:seed tetap valid.
+  - Tidak ada data sensor DEMO yang dibuat.
+  - Seeder tidak dijalankan pada database utama.
+
+File berubah:
+  backend/database/seeders/DatabaseSeeder.php
+
+
+2. STATUS MYSQL DAN LARAGON
+--------------------------------------------------
+
+MySQL:
+  Versi        : 8.4.3 (MySQL Community Server)
+  Binary       : D:\Laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysqld.exe
+  Data dir     : D:\Laragon\data\mysql-8\
+  Port         : 3306 (X Plugin 33060)
+  Status       : BERJALAN saat pemeriksaan (PID 18908, port 3306 listening)
+
+Catatan proses:
+  - Ada dua proses mysqld.exe terdaftar: PID 18908 (melayani port 3306) dan
+    PID 24944 (memori 9,8 MB, tidak memegang port apa pun). PID 24944 adalah
+    sisa proses gagal start dan tidak mengganggu. Proses ini TIDAK saya matikan
+    karena bukan bagian dari tugas dan menyentuh proses sistem butuh izin.
+  - MySQL tidak otomatis hidup setelah Windows restart. Saat sesi Tahap 3.6
+    dimulai, port 3306 kosong, dan itulah penyebab GET / = 500 waktu itu.
+
+Laragon:
+  Lokasi       : D:\Laragon\
+  laragon.exe  : TIDAK berjalan saat pemeriksaan
+  usr\laragon.ini: RunAtStartup=-1 (Laragon sudah disetel jalan saat startup),
+                   AutoVirtualHosts=-1, tidak ada entri autostart per layanan
+  usr\Procfile : hanya berisi contoh, tidak ada baris autorun MySQL
+
+Konfigurasi koneksi Laravel (backend\.env):
+  DB_CONNECTION=mysql, DB_HOST=127.0.0.1, DB_PORT=3306,
+  DB_DATABASE=smart_hydroponic, DB_USERNAME=root, password tidak ditampilkan
+  SESSION_DRIVER=database, CACHE_STORE=database, QUEUE_CONNECTION=database
+  Artinya MySQL wajib hidup, kalau tidak semua request (termasuk GET /) gagal.
+
+Rekomendasi autorun (AMAN, belum saya terapkan):
+  1. Buka Laragon, klik kanan ikon tray, pilih MySQL, aktifkan Auto start.
+     Ini cara resmi Laragon dan tidak menyentuh konfigurasi Windows global.
+  2. Pastikan Preferences, General, Run Laragon at startup sudah aktif
+     (laragon.ini menunjukkan RunAtStartup=-1, sudah aktif).
+  3. Untuk sesi kerja tanpa Laragon GUI, perintah manual yang terbukti jalan:
+     D:\Laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysqld.exe
+       --basedir=D:/Laragon/bin/mysql/mysql-8.4.3-winx64
+       --datadir=D:/Laragon/data/mysql-8
+       --port=3306 --console
+
+Yang TIDAK dilakukan:
+  - Tidak menginstal MySQL baru.
+  - Tidak menghapus database apa pun (smart_hydroponic dan
+    smart_hydroponic_test tetap ada).
+  - Tidak mengubah kredensial.
+  - Tidak mengubah konfigurasi Windows global (scheduled task, service, PATH).
+  - Tidak menyunting Procfile karena berisiko menyalakan mysqld ganda saat
+    Laragon juga menyalakan MySQL (bentrok port 3306).
+
+
+3. HASIL PENGUJIAN LARAVEL
+--------------------------------------------------
+
+Koneksi database:
+  php artisan db:show -> Connection: mysql, Database: smart_hydroponic,
+  Host 127.0.0.1, Port 3306, server 8.4.3
+
+Test suite:
+  php artisan test -> Tests: 8 passed (24 assertions)
+    PASS ApiTest
+      device list kosong tanpa hardware
+      sensor reading list kosong tanpa hardware
+      ESP32 bisa POST lalu data terbaru muncul pertama
+      device tidak valid ditolak 422
+      endpoint read-only (sensor-types, notifications, device-status-logs,
+        settings) membalas 200 dengan []
+      settings/{key} tidak ada membalas 404, /api/user membalas 401
+    PASS ExampleTest (GET / = 200)
+
+Pemeriksaan endpoint langsung (curl ke http://127.0.0.1:8000):
+  GET /                        200
+  GET /api/devices             200  []
+  GET /api/sensor-readings     200  []
+  GET /api/sensor-types        200  []
+  GET /api/notifications       200  []
+  GET /api/device-status-logs  200  []
+  GET /api/settings            200  []
+  GET /api/settings/app.timezone  404  (setting belum ada, respons jelas)
+  GET /api/user                401  {"message":"Unauthenticated."}
+
+Cacat yang ditemukan saat pengujian dan sudah diperbaiki:
+  a. SettingController hanya stub kosong dan tidak punya method byKey,
+     sehingga /api/settings/{key} membalas 500. Sekarang index mengembalikan
+     daftar setting, byKey mengembalikan 404 bila tidak ada.
+  b. SensorTypeController, NotificationController, DeviceStatusLogController
+     juga stub kosong dan tanpa import model, /api/sensor-types membalas 500.
+     Sekarang ketiganya membalas data nyata dari tabel (kosong = []).
+  c. Route /api/user memakai middleware auth:sanctum padahal laravel/sanctum
+     belum terpasang, jadi membalas 500. Sekarang membalas 401 dengan pesan
+     jelas, dengan komentar bahwa autentikasi menyusul.
+
+Catatan: perbaikan ini menambah 7 file yang BELUM di-commit (lihat bagian 7).
+
+
+4. HASIL PENGUJIAN FLUTTER
+--------------------------------------------------
+
+flutter analyze -> 18 issue, semuanya info deprecated_member_use untuk
+  package:flutter/material.dart. Tidak ada error, tidak ada warning.
+
+flutter test -> 9 test lulus
+  sensor_service_test: array kosong jadi null, parsing string desimal Laravel,
+    server error jadi ApiException
+  screen_states_test: dashboard "--" x4 + Belum terhubung, nilai nyata
+    (6.40 / 780.50 ppm / 27.30 °C), status Gagal terhubung ke server,
+    device list error + tombol Coba lagi, device list merender perangkat online
+  widget_test: validasi layar login
+
+Verifikasi arsitektur data:
+  lib/services/sensor_service.dart -> _api.get('/sensor-readings', ...)
+  lib/services/device_service.dart -> _api.get('/devices')
+  lib/services/api_client.dart     -> package:http, timeout 10 detik, ApiException
+  Tidak ada angka sensor hardcoded di lib/. Satu-satunya "Fake" ada di
+  test/screen_states_test.dart sebagai mock untuk menguji state UI.
+
+
+5. PEMERIKSAAN KEBIJAKAN DATA
+--------------------------------------------------
+
+Isi database smart_hydroponic saat ini:
+  users 0, devices 0, sensor_readings 0, sensor_types 0,
+  notifications 0, settings 0, device_status_logs 0
+
+  - Tidak ada data DEMO atau simulasi sensor.
+  - Tidak ada akun contoh (seeder sudah dibersihkan).
+  - Tanpa sensor terhubung, dashboard menampilkan "--" dan "Belum terhubung".
+  - Server mati: aplikasi menampilkan "Gagal terhubung ke server", bukan nilai
+    palsu.
+  - Suhu Udara tetap "--" sampai ESP32 mengirim field air_temp (tidak diisi
+    dari kolom humidity).
+  - ESP32 memakai HTTP REST, tanpa MQTT, tanpa Firebase.
+
+
+6. STATUS GIT
+--------------------------------------------------
+
+Branch        : master
+Remote        : origin https://github.com/swag121/SMART-HYDROPONIC.git
+Posisi        : 3 commit di depan origin/master, 0 di belakang
+Commit 3.6    : ca73b34 UTUH (commit object valid, 103 file, 14296 insertions)
+
+git status:
+  7 file backend termodifikasi (hasil stabilisasi tahap ini), belum di-stage,
+  belum di-commit. Tidak ada file untracked.
+
+git diff --cached:
+  kosong (tidak ada yang ter-stage)
+
+Pemeriksaan keamanan:
+  - backend/.env di-ignore oleh backend/.gitignore:3
+  - backend/test_key.php di-ignore oleh backend/.gitignore:20
+  - backend/vendor/ di-ignore oleh backend/.gitignore:22
+  - backup SQL backend/storage/app/backup/... di-ignore oleh
+    backend/storage/app/.gitignore:1
+  - .phpunit.result.cache, storage/logs, mobile_app/build, .dart_tool, .idea
+    semuanya ter-ignore
+  - git ls-files tidak memuat .env, .key, file kredensial, atau backup
+  - Diff 7 file yang menunggu commit tidak memuat APP_KEY, password, atau
+    kredensial
+
+
+7. DAFTAR COMMIT YANG SIAP DI-PUSH
+--------------------------------------------------
+
+1. ca73b34  feat: complete tahap 3.6 Flutter Laravel API integration
+            103 file, 14296 insertions, 27 deletions
+2. 2b65002  fix(revisi): hapus semua data DEMO/simulasi per tahap 3.3 revisi
+3. 10fc7d1  feat: implement Tahap 3.3 setup dan manajemen perangkat,
+            screen Wi-Fi & device detail
+
+7 file BELUM masuk commit mana pun (menunggu keputusan Anda):
+  backend/database/seeders/DatabaseSeeder.php
+  backend/app/Http/Controllers/SettingController.php
+  backend/app/Http/Controllers/SensorTypeController.php
+  backend/app/Http/Controllers/NotificationController.php
+  backend/app/Http/Controllers/DeviceStatusLogController.php
+  backend/routes/api.php
+  backend/tests/Feature/ApiTest.php
+
+Konsekuensi: working tree BELUM bersih. Push 3 commit di atas tetap bisa
+dilakukan, tetapi perbaikan stabilisasi ini akan tertinggal sampai di-commit.
+
+
+8. KENDALA YANG TERSISA
+--------------------------------------------------
+
+1. MySQL tidak auto-start. Perlu aktivasi Auto start MySQL di Laragon (GUI).
+   Selama belum, setiap sesi kerja harus menyalakan mysqld manual.
+2. Autentikasi belum ada. laravel/sanctum belum terpasang, endpoint /api/user
+   hanya membalas 401. Login/register di aplikasi masih navigasi lokal.
+3. Belum ada endpoint khusus ESP32 untuk registrasi perangkat dan heartbeat
+   (update last_seen otomatis). Saat ini POST /api/devices tidak menerima
+   field status dari klien (status default offline).
+4. Proses mysqld PID 24944 adalah sisa proses gagal start, tidak melayani
+   port. Bisa dibersihkan dengan izin Anda.
+5. Sekitar 30 layar Figma belum dibangun (jadwal, kontrol perangkat,
+   notifikasi, profil, firmware, laporan panen, dan lain-lain).
+6. Database smart_hydroponic_test dipakai phpunit. Perlu dibuat ulang bila
+   suatu saat dihapus, karena test memakai RefreshDatabase.
+
+
+9. KESIMPULAN
+--------------------------------------------------
+
+- Seeder bersih, tidak ada akun atau data contoh.
+- MySQL 8.4.3 berjalan di port 3306, koneksi Laravel normal.
+- Backend: 8 test lulus, seluruh endpoint membalas kode yang benar.
+- Flutter: analyze tanpa error, 9 test lulus.
+- Kebijakan data terpenuhi: tidak ada data DEMO/simulasi/palsu.
+- Git: 3 commit siap push, commit Tahap 3.6 utuh, tidak ada file rahasia.
+
+PUSH BELUM DILAKUKAN. Menunggu persetujuan Anda, termasuk keputusan untuk
+7 file perbaikan stabilisasi (commit terpisah atau push 3 commit lebih dulu).
+
+Tahap 3.7 TIDAK dimulai.

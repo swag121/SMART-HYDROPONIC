@@ -1,0 +1,143 @@
+LAPORAN TAHAP 3.6 (STABILISASI PASCA INTEGRASI)
+SMART HYDROPONIC SYSTEM
+==================================================
+
+1. NAMA DAN NOMOR TAHAP
+--------------------------------------------------
+Tahap 3.6, bagian lanjutan: Stabilisasi pasca integrasi Flutter Laravel.
+Lokasi proyek: D:\SMART-HYDROPONIC\
+Tanggal pengerjaan: 12 Desember 2026, 13:34 sampai 14:05 MPST.
+
+2. TUJUAN TAHAP
+--------------------------------------------------
+Merapikan dan mengunci hasil Tahap 3.6 agar stabil dan dapat dilacak:
+  - Membersihkan data contoh dari database seeder.
+  - Memastikan seluruh endpoint API membalas kode yang benar (tidak ada 500).
+  - Menambah test untuk endpoint yang belum diuji.
+  - Menjalankan seluruh pengujian Flutter dan Laravel.
+  - Commit dan push hasil stabilisasi ke GitHub.
+
+3. PEKERJAAN YANG DILAKUKAN
+--------------------------------------------------
+a. Audit DatabaseSeeder: akun contoh Test User / test@example.com dihapus,
+   run() dikosongkan dengan komentar kebijakan data.
+b. Audit controller: SettingController, SensorTypeController,
+   NotificationController, DeviceStatusLogController semula stub kosong dan
+   tanpa import model sehingga /api/settings/{key} dan /api/sensor-types
+   membalas 500. Sekarang mengembalikan data nyata dari tabel.
+c. Route /api/user memakai middleware auth:sanctum padahal laravel/sanctum
+   belum terpasang, membalas 500. Sekarang membalas 401 dengan pesan jelas.
+d. Test ditambah: endpoint read-only mengembalikan [], settings tidak ada
+   mengembalikan 404, /api/user mengembalikan 401.
+e. Pemeriksaan MySQL dan Laragon, pencatatan cara menjalankan mysqld manual.
+f. Pengujian menyeluruh: backend 8 test, Flutter analyze + 9 test, sweep
+   seluruh endpoint memakai curl.
+g. Commit stabilisasi 9e4fc21 dan push ke GitHub.
+h. Penulisan laporan dan push dokumentasi.
+
+4. DAFTAR FILE DIBUAT
+--------------------------------------------------
+  post_tahap3.6_stabilization_report.txt   laporan audit stabilisasi
+  git_final_push_report.txt                laporan commit stabilisasi dan push
+  tahap3.6_stabilization_report.txt        laporan ini (format wajib tahap)
+
+5. DAFTAR FILE DIUBAH
+--------------------------------------------------
+Di-commit di 9e4fc21 (7 file):
+  backend/database/seeders/DatabaseSeeder.php
+  backend/app/Http/Controllers/SettingController.php
+  backend/app/Http/Controllers/SensorTypeController.php
+  backend/app/Http/Controllers/NotificationController.php
+  backend/app/Http/Controllers/DeviceStatusLogController.php
+  backend/routes/api.php
+  backend/tests/Feature/ApiTest.php
+
+6. FITUR SELESAI
+--------------------------------------------------
+  - Seeder bersih: tidak ada akun atau data contoh.
+  - Endpoint /api/sensor-types, /api/notifications, /api/device-status-logs,
+    /api/settings mengembalikan data nyata (kosong = []).
+  - Endpoint /api/settings/{key} membalas 404 bila setting belum ada.
+  - Endpoint /api/user membalas 401 dengan pesan jelas, bukan 500.
+  - Test API bertambah dari 4 menjadi 6 kasus uji di ApiTest.
+
+7. HASIL PENGUJIAN
+--------------------------------------------------
+Backend:
+  php artisan test -> Tests: 8 passed (24 assertions), duration 3,28s
+  php artisan db:show -> mysql, smart_hydroponic, 127.0.0.1:3306, server 8.4.3
+  Endpoint (curl): GET / 200; /api/devices 200 []; /api/sensor-readings 200 [];
+    /api/sensor-types 200 []; /api/notifications 200 [];
+    /api/device-status-logs 200 []; /api/settings 200 [];
+    /api/settings/app.timezone 404; /api/user 401.
+
+Flutter:
+  flutter analyze -> 18 issue, semuanya info deprecated_member_use
+    (package:flutter/material.dart). Tidak ada error maupun warning.
+  flutter test -> 9 test lulus
+    (sensor_service_test 3, screen_states_test 5, widget_test 1).
+
+Verifikasi data:
+  devices 0, sensor_readings 0, users 0, sensor_types 0, notifications 0,
+  settings 0, device_status_logs 0.
+
+8. KENDALA YANG BELUM TERSELESAIKAN
+--------------------------------------------------
+  1. MySQL belum auto-start. Saat ini harus dinyalakan manual atau lewat
+     Laragon (klik kanan tray, MySQL, Auto start). Belum diaktifkan karena
+     butuh tindakan di GUI dan persetujuan Anda.
+  2. laravel/sanctum belum terpasang, autentikasi nyata belum ada.
+     /api/user hanya membalas 401.
+  3. Belum ada endpoint khusus ESP32 untuk registrasi perangkat dan heartbeat
+     (update last_seen otomatis).
+  4. Proses mysqld PID 24944 sisa gagal start masih terdaftar, tidak memegang
+     port, belum dibersihkan karena butuh izin.
+  5. Sekitar 30 layar Figma belum dibangun.
+  6. Push lewat git bawaan Hermes menggantung di credential-helper-selector;
+     dipakai Git for Windows yang memakai kredensial tersimpan.
+
+9. STATUS DATA DEMO
+--------------------------------------------------
+Tidak ada data DEMO, simulasi, atau data sensor palsu:
+  - Database produksi 0 baris di semua tabel.
+  - Seeder tidak lagi membuat akun contoh dan tidak pernah dijalankan.
+  - Dashboard menampilkan "--" dan "Belum terhubung" tanpa sensor.
+  - Suhu Udara tetap "--" sampai ESP32 mengirim air_temp.
+  - Mock hanya ada di file test (bukan data aplikasi).
+
+10. STATUS GIT
+--------------------------------------------------
+Branch        : master
+Remote        : https://github.com/swag121/SMART-HYDROPONIC.git
+Sebelum tahap : 9948773 (origin/master)
+Commit kode   : 9e4fc21 fix: stabilize Laravel API and clean database seeder
+Setelah push  : lokal dan origin/master sinkron pada 9e4fc21 (0 ahead, 0 behind)
+Commit dokumen: dibuat setelah laporan ini, tercatat di git log sebagai commit
+                berikutnya di atas 9e4fc21.
+
+11. HASH COMMIT
+--------------------------------------------------
+  9e4fc21fb97c1ad202ce9d47bb7544d42f956fd0
+  fix: stabilize Laravel API and clean database seeder
+  7 file changed, 35 insertions(+), 44 deletions(-)
+  Parent: ca73b34d75bb66b6d54a8dbef79ad070804db66a (Tahap 3.6, utuh)
+
+12. STATUS PUSH GITHUB
+--------------------------------------------------
+BERHASIL.
+  To https://github.com/swag121/SMART-HYDROPONIC.git
+     9948773..9e4fc21  master -> master
+Tidak ada force push, remote tidak diubah, riwayat lama utuh.
+Verifikasi: HEAD lokal = origin/master = 9e4fc21, rev-list 0 0.
+
+13. RENCANA TAHAP BERIKUTNYA
+--------------------------------------------------
+Menunggu persetujuan Anda sebelum Tahap 3.7. Kandidat pekerjaan:
+  a. Autentikasi Laravel (pasang Sanctum, endpoint login/register/OTP).
+  b. Endpoint ESP32: registrasi perangkat dan heartbeat last_seen.
+  c. Aktivasi MySQL auto start di Laragon.
+  d. Melanjutkan layar Figma yang belum dibangun.
+  e. Bila hasil stabil, lanjut ke penyusunan firmware ESP32 (Tahap 8 pada
+     MASTER_PROMPT).
+
+TAHAP 3.6 (STABILISASI) SELESAI. TAHAP 3.7 TIDAK DIMULAI.
