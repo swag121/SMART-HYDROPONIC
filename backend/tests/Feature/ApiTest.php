@@ -15,14 +15,15 @@ class ApiTest extends TestCase
         $this->getJson('/api/devices')->assertOk()->assertExactJson([]);
     }
 
-    public function test_sensor_reading_list_is_empty_without_hardware(): void
+    public function test_sensor_reading_list_requires_authentication(): void
     {
-        $this->getJson('/api/sensor-readings')->assertOk()->assertExactJson([]);
+        $this->getJson('/api/sensor-readings')->assertUnauthorized();
     }
 
     public function test_esp32_can_post_reading_and_it_is_returned_newest_first(): void
     {
-        $device = Device::create(['name' => 'ESP32-1', 'status' => 'online', 'ip_address' => '192.168.1.10']);
+        $user = \App\Models\User::factory()->create();
+        $device = Device::create(['user_id' => $user->id, 'name' => 'ESP32-1', 'status' => 'online', 'ip_address' => '192.168.1.10']);
 
         $this->postJson('/api/sensor-readings', [
             'device_id' => $device->id,
@@ -36,7 +37,10 @@ class ApiTest extends TestCase
             'ph_value' => 6.51,
         ])->assertCreated();
 
-        $rows = $this->getJson('/api/sensor-readings?device_id='.$device->id.'&limit=1')->assertOk()->json();
+        $rows = $this->actingAs($user, 'sanctum')
+            ->getJson('/api/sensor-readings?device_id='.$device->id.'&limit=1')
+            ->assertOk()
+            ->json();
 
         $this->assertCount(1, $rows);
         $this->assertEquals(6.51, (float) $rows[0]['ph_value']);

@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Jobs\SendFcmNotification;
 use App\Models\Device;
 use App\Models\Notification;
+use App\Models\NotificationDelivery;
 use App\Models\User;
+use App\Models\UserFcmToken;
 use App\Services\FcmService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
@@ -43,69 +45,149 @@ class SendFcmNotificationJobTest extends TestCase
         ]);
     }
 
-    public function test_sends_push_and_marks_notification_sent(): void
+    private function token(string $value, bool $active = true): UserFcmToken
     {
-        $notification = $this->notification();
-        $payload = ['notification_id' => $notification->id, 'alert_key' => 'ph.high'];
-
-        $this->mock(FcmService::class)
-            ->shouldReceive('sendToUser')
-            ->once()
-            ->with(
-                $this->owner->id,
-                'pH air terlalu tinggi',
-                Mockery::type('string'),
-                Mockery::on(fn (array $data) => $data['notification_id'] === $notification->id
-                    && ! array_key_exists('token', $data))
-            )
-            ->andReturn(['success' => 1, 'failed' => 0]);
-
-        (new SendFcmNotification($notification->id, $payload))->handle(app(FcmService::class));
-
-        $this->assertNotNull($notification->fresh()->push_sent_at);
+        return UserFcmToken::create([
+            'user_id' => $this->owner->id,
+            'token' => $value,
+            'platform' => 'android',
+            'is_active' => $active,
+        ]);
     }
 
-    public function test_retried_job_does_not_resend_an_already_delivered_push(): void
+    private function handleJob(Notification $notification): void
     {
-        $notification = $this->notification();
-        $notification->forceFill(['push_sent_at' => now()->subMinute()])->save();
-
-        $this->mock(FcmService::class)->shouldNotReceive('sendToUser');
-
-        (new SendFcmNotification($notification->id, []))->handle(app(FcmService::class));
-
-        $this->assertNotNull($notification->fresh()->push_sent_at);
+        (new SendFcmNotification($notification->id, ['notification_id' => $notification->id]))
+            ->handle(app(FcmService::class));
     }
 
-    public function test_throws_when_every_token_fails_so_queue_can_retry(): void
+    public function test_all_tokens_succeed_and_are_recorded(): void
     {
         $notification = $this->notification();
+        $first = $this->token('token-a');
+        $second = $this->token('token-b');
 
         $this->mock(FcmService::class)
-            ->shouldReceive('sendToUser')
-            ->once()
-            ->andReturn(['success' => 0, 'failed' => 2]);
+            ->shouldReceive('sendToToken')
+            ->twice()
+            ->andReturn(true);
+
+        $this->handleJob($notification);
+
+        $this->assertSame(2, NotificationDelivery::count());
+        $this->assertNotNull($notification->fresh()->push_sent_at);
+        $this->assertDatabaseHas('notification_deliveries', ['user_fcm_token_id' => $first->id]);
+        $this->assertDatabaseHas('notification_deliveries', ['user_fcm_token_id' => $second->id]);
+    }
+
+    public function test_all_tokens_fail_transiently_and_job_throws_for_retry(): void
+    {
+        $notification = $this->notification();
+        $this->token('token-a');
+        $this->token('token-b');
+
+        $this->mock(FcmService::class)
+            ->shouldReceive('sendToToken')
+            ->twice()
+            ->andReturn(false); // token tetap aktif -> gagal sementara
 
         try {
-            (new SendFcmNotification($notification->id, []))->handle(app(FcmService::class));
+            $this->handleJob($notification);
             $this->fail('Exception retry FCM tidak dilempar');
         } catch (RuntimeException $e) {
-            $this->assertStringContainsString('FCM delivery failed', $e->getMessage());
+            $this->assertStringContainsString('FCM delivery failed for 2 token(s)', $e->getMessage());
         }
 
-        $this->assertNull($notification->fresh()->push_sent_at, 'belum terkirim, tidak boleh ditandai');
+        $this->assertSame(0, NotificationDelivery::count());
+        $this->assertNull($notification->fresh()->push_sent_at);
+    }
+
+    public function test_partial_success_retries_only_the_failed_token(): void
+    {
+        $notification = $this->notification();
+        $ok = $this->token('token-ok');
+        $bad = $this->token('token-bad');
+
+        $fcm = $this->mock(FcmService::class);
+        $fcm->shouldReceive('sendToToken')
+            ->with($ok->token, Mockery::any(), Mockery::any(), Mockery::any())
+            ->once()
+            ->andReturn(true);
+        $fcm->shouldReceive('sendToToken')
+            ->with($bad->token, Mockery::any(), Mockery::any(), Mockery::any())
+            ->once()
+            ->andReturn(false);
+
+        try {
+            $this->handleJob($notification);
+            $this->fail('Exception retry FCM tidak dilempar');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('1 token(s)', $e->getMessage());
+        }
+
+        $this->assertDatabaseHas('notification_deliveries', ['user_fcm_token_id' => $ok->id]);
+        $this->assertDatabaseMissing('notification_deliveries', ['user_fcm_token_id' => $bad->id]);
+        $this->assertNull($notification->fresh()->push_sent_at);
+
+        // Retry: token yang sudah berhasil tidak dikirimi ulang.
+        $retry = $this->mock(FcmService::class);
+        $retry->shouldReceive('sendToToken')
+            ->with($bad->token, Mockery::any(), Mockery::any(), Mockery::any())
+            ->once()
+            ->andReturn(true);
+
+        $this->handleJob($notification);
+
+        $this->assertSame(2, NotificationDelivery::count());
+        $this->assertNotNull($notification->fresh()->push_sent_at);
+    }
+
+    public function test_invalid_token_is_not_retried(): void
+    {
+        $notification = $this->notification();
+        $invalid = $this->token('token-invalid');
+
+        // FcmService menonaktifkan token yang tidak valid lalu mengembalikan false.
+        $this->mock(FcmService::class)
+            ->shouldReceive('sendToToken')
+            ->once()
+            ->andReturnUsing(function () use ($invalid) {
+                $invalid->revoke();
+
+                return false;
+            });
+
+        $this->handleJob($notification); // tidak boleh melempar exception
+
+        $this->assertFalse($invalid->fresh()->is_active);
+        $this->assertSame(0, NotificationDelivery::count());
+        $this->assertNull($notification->fresh()->push_sent_at);
+    }
+
+    public function test_retried_job_does_not_resend_after_full_success(): void
+    {
+        $notification = $this->notification();
+        $this->token('token-a');
+
+        $this->mock(FcmService::class)
+            ->shouldReceive('sendToToken')
+            ->once()
+            ->andReturn(true);
+
+        $this->handleJob($notification);
+        $this->handleJob($notification); // push_sent_at sudah terisi -> berhenti
+
+        $this->assertSame(1, NotificationDelivery::count());
     }
 
     public function test_no_active_token_is_not_treated_as_failure(): void
     {
         $notification = $this->notification();
+        $this->token('token-off', active: false);
 
-        $this->mock(FcmService::class)
-            ->shouldReceive('sendToUser')
-            ->once()
-            ->andReturn(['success' => 0, 'failed' => 0]);
+        $this->mock(FcmService::class)->shouldNotReceive('sendToToken');
 
-        (new SendFcmNotification($notification->id, []))->handle(app(FcmService::class));
+        $this->handleJob($notification);
 
         $this->assertNull($notification->fresh()->push_sent_at);
         $this->assertNotNull($notification->fresh(), 'notifikasi in-app tetap ada');
@@ -116,9 +198,9 @@ class SendFcmNotificationJobTest extends TestCase
         $notification = $this->notification();
         $notification->delete();
 
-        $this->mock(FcmService::class)->shouldNotReceive('sendToUser');
+        $this->mock(FcmService::class)->shouldNotReceive('sendToToken');
 
-        (new SendFcmNotification($notification->id, []))->handle(app(FcmService::class));
+        $this->handleJob($notification);
 
         $this->assertSame(0, Notification::count());
     }

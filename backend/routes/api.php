@@ -61,10 +61,14 @@ Route::delete('/schedules/{id}', [ScheduleController::class, 'destroy'])->middle
 
 // Sensor Reading Endpoints (ESP32 POST) - No auth required for ESP32 hardware
 Route::post('/sensor-readings', [SensorReadingController::class, 'store']);
-Route::get('/sensor-readings', [SensorReadingController::class, 'index']);
-Route::get('/sensor-readings/{id}', [SensorReadingController::class, 'show']);
-Route::put('/sensor-readings/{id}', [SensorReadingController::class, 'update']);
-Route::delete('/sensor-readings/{id}', [SensorReadingController::class, 'destroy']);
+
+// Riwayat dan detail sensor hanya untuk pemilik perangkat (dashboard aplikasi)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/sensor-readings', [SensorReadingController::class, 'index']);
+    Route::get('/sensor-readings/{id}', [SensorReadingController::class, 'show']);
+    Route::put('/sensor-readings/{id}', [SensorReadingController::class, 'update']);
+    Route::delete('/sensor-readings/{id}', [SensorReadingController::class, 'destroy']);
+});
 
 // Device Status Log Endpoints (ESP32 status logs - no auth)
 Route::get('/device-status-logs', [DeviceStatusLogController::class, 'index']);

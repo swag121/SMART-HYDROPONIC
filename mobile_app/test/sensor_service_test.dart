@@ -5,10 +5,25 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile_app/services/api_client.dart';
 import 'package:mobile_app/services/sensor_service.dart';
+import 'package:mobile_app/services/token_store.dart';
+
+class _MemoryStore implements TokenStore {
+  @override
+  Future<String?> read() async => 'test-token';
+
+  @override
+  Future<void> write(String token) async {}
+
+  @override
+  Future<void> clear() async {}
+}
 
 SensorService _serviceReturning(String body, {int statusCode = 200}) {
   final client = MockClient((_) async => http.Response(body, statusCode));
-  return SensorService(api: ApiClient(baseUrl: 'http://test/api', client: client));
+  return SensorService(
+    api: ApiClient(baseUrl: 'http://test/api', client: client),
+    tokenStore: _MemoryStore(),
+  );
 }
 
 void main() {

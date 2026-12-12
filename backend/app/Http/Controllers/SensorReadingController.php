@@ -18,6 +18,7 @@ class SensorReadingController extends Controller
         $limit = min((int) $request->query('limit', 50), 200);
 
         $readings = SensorReading::with('device', 'sensorType')
+            ->whereHas('device', fn ($q) => $q->where('user_id', $request->user()->id))
             ->when($request->query('device_id'), fn ($q, $id) => $q->where('device_id', $id))
             ->orderByDesc('recorded_at')
             ->orderByDesc('id')
@@ -55,9 +56,9 @@ class SensorReadingController extends Controller
     /** 
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        $reading = SensorReading::with('device', 'sensorType')->findOrFail($id);
+        $reading = $this->owned($request, $id)->load('device', 'sensorType');
         return response()->json($reading);
     }
 
@@ -66,7 +67,7 @@ class SensorReadingController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $reading = SensorReading::findOrFail($id);
+        $reading = $this->owned($request, $id);
         $validated = $request->validate([
             'value' => 'nullable|numeric',
             'ph_value' => 'nullable|numeric|between:0,14',
@@ -83,10 +84,21 @@ class SensorReadingController extends Controller
     /** 
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
-        SensorReading::findOrFail($id)->delete();
+        $this->owned($request, $id)->delete();
 
         return response()->json(['message' => 'Deleted']);
+    }
+
+    /**
+     * Pembacaan hanya bisa diakses pemilik perangkatnya.
+     */
+    private function owned(Request $request, string $id): SensorReading
+    {
+        return SensorReading::whereHas(
+            'device',
+            fn ($q) => $q->where('user_id', $request->user()->id)
+        )->findOrFail($id);
     }
 }
