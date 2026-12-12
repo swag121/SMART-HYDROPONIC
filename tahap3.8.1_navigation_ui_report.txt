@@ -1,0 +1,262 @@
+LAPORAN TAHAP 3.8.1: PERBAIKAN NAVIGASI DAN FONDASI UI
+SMART HYDROPONIC SYSTEM
+==================================================
+
+1. NAMA TAHAP
+--------------------------------------------------
+Tahap 3.8.1, perbaikan navigasi dan fondasi UI Flutter berdasarkan temuan
+audit Tahap 3.7.
+Tanggal: 12 Desember 2026, mulai 15:00 MPST.
+Lokasi: D:\SMART-HYDROPONIC\
+
+2. TUJUAN
+--------------------------------------------------
+Memperbaiki fondasi aplikasi tanpa membuat fitur atau halaman baru di luar
+ruang lingkup:
+  A. Login tidak lagi memberi pesan sukses palsu dan tidak berpindah halaman
+     tanpa respons backend yang sah.
+  B. Satu mekanisme navigasi bawah yang benar-benar mengganti layar.
+  C. Placeholder Notifikasi dan Pengaturan diganti halaman dasar yang jujur.
+  D. Overflow di login, register, dashboard, dan bilah bawah dihilangkan.
+  E. Palet warna diselaraskan dengan hasil pengukuran PNG Figma.
+
+3. RINGKASAN PEKERJAAN
+--------------------------------------------------
+- Login, register, lupa sandi, OTP, dan reset sandi tidak lagi menampilkan
+  klaim sukses palsu. Login dan register kini memanggil AuthService yang
+  menyiapkan integrasi ke /auth/login dan /auth/register. Karena backend
+  belum punya endpoint itu, aplikasi menampilkan pesan bahwa fitur belum
+  tersedia dan pengguna tidak dipindahkan ke halaman utama.
+- Bottom navigation dipusatkan di MainScreen (4 tab). Dashboard tidak lagi
+  memasang bilah navigasi sendiri sehingga tidak ada bilah ganda.
+- Tab Notifikasi menjadi layar nyata yang membaca GET /api/notifications
+  dengan state loading, error, dan empty ("Belum ada notifikasi").
+- Tab Pengaturan menjadi layar informasi jujur: "Pengaturan belum tersedia"
+  plus daftar "Segera hadir". Tidak ada sakelar palsu yang seolah menyimpan.
+- Overflow horizontal/vertikal dihilangkan pada 9 layar yang ada.
+- Palet AppColors diselaraskan dengan nilai terukur dari PNG Figma, dan
+  AppBar memakai warna bilah atas desain (#EEECE5) dengan teks gelap.
+
+4. FILE YANG DIBUAT
+--------------------------------------------------
+  lib/services/auth_service.dart                        integrasi auth (siap pakai)
+  lib/models/app_notification.dart                      model notifikasi API
+  lib/services/notification_service.dart                GET /api/notifications
+  lib/screens/notifications/notifications_screen.dart   tab Notifikasi nyata
+  lib/screens/settings/settings_screen.dart             tab Pengaturan jujur
+  test/ui_foundation_test.dart                          11 test navigasi + 45 test responsif
+  tahap3.8.1_navigation_ui_report.txt                   laporan ini
+
+5. FILE YANG DIUBAH
+--------------------------------------------------
+  lib/theme/app_theme.dart                              palet Figma + AppColors.topBar
+  lib/main.dart                                         AppBarTheme global
+  lib/widgets/bottom_nav_bar.dart                       warna tema, label Beranda, ukuran font
+  lib/screens/main_screen.dart                          4 tab nyata pengganti placeholder
+  lib/screens/dashboard/dashboard_screen.dart           AppBar, grid adaptif, tanpa nav ganda, ellipsis
+  lib/screens/devices/device_list_screen.dart           AppBar tema baru
+  lib/screens/auth/login_screen.dart                    auth nyata, loading, pesan jujur, Wrap
+  lib/screens/auth/register_screen.dart                 auth nyata, pesan jujur, Wrap
+  lib/screens/auth/forgot_password_screen.dart          hapus klaim "email terkirim"
+  lib/screens/auth/otp_verification_screen.dart         hapus klaim "verifikasi berhasil"
+  lib/screens/auth/reset_password_screen.dart           hapus klaim "kata sandi diperbarui"
+  lib/services/api_client.dart                          ApiException.statusCode + metode post
+
+6. PERBAIKAN LOGIN
+--------------------------------------------------
+Sebelum: _handleLogin hanya menampilkan SnackBar "Login berhasil!" dan tidak
+pernah membuka aplikasi utama. Tiga layar lain (register, lupa sandi, OTP)
+juga menampilkan klaim sukses tanpa memanggil backend.
+
+Sesudah:
+  - LoginScreen memanggil AuthService.login(email, password) yang mengirim
+    POST /auth/login dan mengharapkan field token.
+  - Tombol menampilkan indikator loading selama permintaan berjalan.
+  - Bila server membalas 404 (kondisi saat ini), pesan yang muncul:
+    "Fitur autentikasi belum tersedia. Endpoint login belum dibuat di server."
+    Pengguna TETAP di halaman login.
+  - Perpindahan ke halaman utama hanya terjadi bila server mengembalikan
+    token yang sah.
+  - Di bawah tombol ada keterangan tetap: "Autentikasi belum tersedia di
+    server. Form ini baru memeriksa validasi isian."
+  - Register memakai pola yang sama ke /auth/register dan baru membuka OTP
+    bila token diterima.
+  - Lupa sandi, OTP, dan reset sandi tidak lagi mengklaim berhasil dan tidak
+    lagi berpindah halaman, karena endpoint-nya belum ada.
+
+Backend tidak diubah, sesuai batasan tahap. Tidak ada akun atau kredensial
+palsu yang dibuat.
+
+7. PERBAIKAN BOTTOM NAVIGATION
+--------------------------------------------------
+Sebelum: DashboardScreen memasang BottomNavBar sendiri dengan onTap yang
+hanya mengubah _currentIndex tanpa mengganti layar, sementara MainScreen juga
+memasang bilah sendiri. Hasilnya bilah ganda yang tidak berfungsi.
+
+Sesudah:
+  - Satu pemilik navigasi: MainScreen dengan IndexedStack 4 tab.
+  - DashboardScreen tidak lagi memasang bilah navigasi.
+  - Tab: Beranda (Dashboard), Perangkat (Manajemen Perangkat), Notifikasi,
+    Pengaturan.
+  - Label tab pertama diubah dari "Dashboard" menjadi "Beranda" mengikuti
+    desain.
+  - Tab "Kebun Saya" pada desain belum dibuat karena layarnya belum ada, dan
+    tahap ini tidak membuat halaman baru.
+  - Font label 11 pt dan ikon 24 px agar muat di lebar 320 px.
+
+8. PERBAIKAN PLACEHOLDER
+--------------------------------------------------
+  - Teks "Notifikasi (Placeholder)" diganti NotificationsScreen yang memuat
+    data nyata dari GET /api/notifications. Empty state: "Belum ada
+    notifikasi" dengan penjelasan bahwa notifikasi muncul saat perangkat
+    mengirim peringatan. Ada state loading, error, dan tombol "Coba lagi".
+  - Teks "Pengaturan (Placeholder)" diganti SettingsScreen yang menjelaskan
+    bahwa server belum menyediakan penyimpanan pengaturan, plus tiga baris
+    "Segera hadir" (Profil dan akun, Ambang batas sensor, Jaringan perangkat).
+    Tidak ada sakelar atau nilai palsu.
+
+9. PERBAIKAN RESPONSIVITAS
+--------------------------------------------------
+Penyebab yang ditemukan dan perbaikannya:
+  1. login_screen.dart Row "Belum punya akun? Daftar Sekarang" tanpa
+     fleksibilitas, overflow 198/158/106 px. Diganti Wrap.
+  2. register_screen.dart Row "Sudah punya akun? Masuk" pola sama. Diganti Wrap.
+  3. dashboard_screen.dart kartu sensor memakai GridView childAspectRatio 1.3
+     sehingga tinggi sel lebih kecil dari isi (overflow 29 px, lalu sisa 1 px).
+     Diganti mainAxisExtent tetap 162 px sehingga isi selalu muat.
+  4. Judul kartu sensor dapat memotong ikon. Judul dibungkus Expanded dengan
+     maxLines 1 dan ellipsis.
+  5. Chip status di AppBar memanjang ("Gagal terhubung ke server") dan
+     menabrak judul. Dibatasi maxWidth 132 px dengan ellipsis.
+  6. MainScreen melaporkan overflow dari isi Dashboard, bukan dari bilah
+     bawah; hilang setelah poin 3 dan 5 diperbaiki.
+  7. Halaman login dan register tetap memakai SingleChildScrollView sehingga
+     keyboard tidak menutupi field, dan tombol tetap dapat digulir ke layar.
+
+10. PENYESUAIAN WARNA
+--------------------------------------------------
+Pemetaan yang diterapkan pada AppColors (nilai terukur dari 55 PNG):
+  primary   #2E7D32 -> #1D9E75   hijau utama desain
+  primaryDark #1B5E20 -> #0C5A2E hijau gelap desain (dipakai kartu status,
+                                 karena teks putih di #1D9E75 kontrasnya
+                                 hanya sekitar 3:1 dan tidak lolos WCAG AA)
+  background #F5F7F8 -> #F1EFE8  latar hangat desain
+  topBar    baru #EEECE5         warna bilah atas desain
+  accent    #81C784 -> #19A7CE    aksen biru desain
+  success   #2E7D32 -> #1D9E75
+  info      #0288D1 -> #19A7CE
+
+Komponen yang ikut disesuaikan: AppBar Dashboard, Manajemen Perangkat,
+Notifikasi, Pengaturan (latar #EEECE5, teks gelap), BottomNavigationBar
+(selected #1D9E75), plus AppBarTheme global di main.dart.
+
+Yang BELUM diubah dan masih butuh verifikasi visual:
+  - Warna kartu dan bayangan pada beranda, karena layanan analisis gambar
+    masih tidak tersedia dan detail desain tidak bisa dibandingkan per elemen.
+  - Radius dan jarak antar komponen pada layar detail perangkat.
+  - Warna pada layar detail perangkat, wifi setup, dan device connect yang
+    masih memakai AppBar bawaan tema.
+
+11. STATUS DATA DEMO
+--------------------------------------------------
+LULUS.
+  - Tidak ada data DEMO, angka sensor palsu, atau simulasi di lib/.
+    Pemindaian kata demo/dummy/simulasi/fake pada lib/ tidak menemukan hasil.
+  - Tanpa sensor: nilai "--" dan status "Belum terhubung" (tetap seperti
+    sebelumnya).
+  - Notifikasi memakai data nyata dari API; bila kosong tampil "Belum ada
+    notifikasi", bukan contoh notifikasi.
+  - Database produksi: devices 0, sensor_readings 0, users 0, notifications 0.
+  - Mock hanya ada di file test (AuthService dan SensorService palsu).
+
+12. HASIL FLUTTER ANALYZE
+--------------------------------------------------
+flutter analyze: 21 issue, semuanya info deprecated_member_use untuk
+package:flutter/material.dart. Jumlah error 0 dan warning 0
+(diperiksa dengan menghitung baris berlabel error atau warning).
+
+13. HASIL FLUTTER TEST
+--------------------------------------------------
+flutter test: 58 test lulus.
+  sensor_service_test        3 test
+  screen_states_test         5 test
+  widget_test                1 test
+  ui_foundation_test        49 test
+     login: tidak berpindah saat auth belum tersedia (pesan muncul)
+     login: berpindah ke /main hanya bila token diterima
+     login: validasi form menahan input kosong
+     bottom navigation: 4 tab berganti index 0 -> 1 -> 2 -> 3 -> 0
+     responsivitas: 9 layar x 5 ukuran = 45 test tanpa exception
+
+14. HASIL PHP ARTISAN TEST
+--------------------------------------------------
+php artisan test: 8 passed (24 assertions). Tidak ada perubahan backend.
+
+15. HASIL PEMERIKSAAN API
+--------------------------------------------------
+php artisan route:list: 20 rute (api, web, storage, health).
+Flutter memakai:
+  GET /api/sensor-readings  (dashboard, lewat SensorService)
+  GET /api/devices          (manajemen perangkat, lewat DeviceService)
+  GET /api/notifications    (tab notifikasi, lewat NotificationService)
+  POST /auth/login dan /auth/register (AuthService, endpoint belum ada,
+  sengaja menghasilkan pesan "belum tersedia")
+Status loading, error, dan empty state terverifikasi lewat widget test.
+
+16. HASIL PENGUJIAN UKURAN LAYAR
+--------------------------------------------------
+Diuji 9 layar x 5 ukuran, seluruhnya tanpa overflow:
+
+  Ukuran          Login  Register  Lupa  OTP  Reset  Main  Wifi  Connect  Detail
+  320 x 568       OK     OK        OK    OK   OK     OK    OK    OK       OK
+  360 x 800       OK     OK        OK    OK   OK     OK    OK    OK       OK
+  375 x 812       OK     OK        OK    OK   OK     OK    OK    OK       OK
+  390 x 844       OK     OK        OK    OK   OK     OK    OK    OK       OK
+  412 x 915       OK     OK        OK    OK   OK     OK    OK    OK       OK
+
+Sebelum perbaikan: Login overflow 198/158/106 px, Register 56/16 px,
+Dashboard kartu sensor 29 px, MainScreen 3,5 px. Semua sudah nol.
+
+17. KENDALA YANG BELUM SELESAI
+--------------------------------------------------
+1. Aplikasi belum bisa dipakai end to end karena login memerlukan endpoint
+   auth yang belum dibuat. Halaman utama baru dapat dibuka lewat test atau
+   setelah endpoint auth tersedia. Ini konsekuensi aturan "jangan membuat
+   login palsu", bukan kelalaian.
+2. Tab "Kebun Saya" belum ada karena layarnya belum dibuat.
+3. Layanan analisis gambar masih tidak tersedia, sehingga penyesuaian warna
+   tingkat komponen (kartu, radius, bayangan) belum bisa diverifikasi visual.
+4. 32 layar desain lain belum dibuat (di luar ruang lingkup tahap ini).
+5. MySQL masih harus dinyalakan manual (autorun Laragon belum diaktifkan).
+6. Layar wifi setup masih memakai Column dengan Spacer; pada layar sangat
+   pendek dengan keyboard terbuka belum diuji.
+
+18. STATUS GIT
+--------------------------------------------------
+Branch master, remote https://github.com/swag121/SMART-HYDROPONIC.git.
+Sebelum tahap: 4fa24bf (bersih, 0 ahead 0 behind).
+Perubahan tahap ini di-commit terpisah dan di-push tanpa force.
+
+19. HASH COMMIT LENGKAP
+--------------------------------------------------
+Tercatat pada ringkasan akhir dan pada git log dengan pesan
+"feat: fix navigation flow, single bottom nav, and responsive layout".
+Hash lengkap diambil dari git rev-parse HEAD setelah commit dibuat.
+
+20. STATUS PUSH GITHUB
+--------------------------------------------------
+Dilakukan setelah laporan ini selesai, ke origin/master, tanpa force dan
+tanpa mengubah riwayat. Verifikasi HEAD lokal sama dengan origin/master
+dilakukan setelah push.
+
+21. RENCANA TAHAP SELANJUTNYA
+--------------------------------------------------
+Menunggu persetujuan. Usulan:
+  3.8.2: perbaikan warna dan komponen kartu setelah layanan gambar pulih,
+         plus layar Kebun Saya.
+  3.9:   endpoint autentikasi Laravel (Sanctum) dan alur login nyata, agar
+         aplikasi dapat dipakai end to end.
+  3.10:  layar grup perangkat (kontrol, jadwal, ganti nama, hapus).
+  3.11:  firmware, ganti Wi-Fi, laporan panen.
+
+TAHAP 3.8.1 SELESAI. TAHAP 3.8.2 TIDAK DIMULAI.

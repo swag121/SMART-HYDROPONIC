@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
-import '../../routes/app_routes.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({super.key});
@@ -14,13 +13,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   void _handleVerify() {
     if (_otpController.text.length == 4) {
+      // Verifikasi OTP belum punya endpoint di backend.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Verifikasi berhasil!'),
-          backgroundColor: AppColors.success,
+          content: Text('Verifikasi OTP belum tersedia. Server belum punya endpoint verifikasi.'),
+          backgroundColor: AppColors.error,
         ),
       );
-      Navigator.pushNamed(context, AppRoutes.resetPassword);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Primary Theme Colors (Derived from Hydroponic Green Theme in PNGs)
-  static const Color primary = Color(0xFF2E7D32); // Deep Hydroponic Green
-  static const Color primaryLight = Color(0xFF4CAF50); // Leaf Green
-  static const Color primaryDark = Color(0xFF1B5E20); // Dark Green
-  static const Color accent = Color(0xFF81C784); // Soft Green Accent
+  // Palet dari pengukuran PNG Figma (lihat laporan Tahap 3.7)
+  static const Color primary = Color(0xFF1D9E75); // Hijau utama desain
+  static const Color primaryLight = Color(0xFF4CC39A);
+  static const Color primaryDark = Color(0xFF0C5A2E); // Hijau gelap desain
+  static const Color accent = Color(0xFF19A7CE); // Aksen biru desain
 
   // Background Colors
-  static const Color background = Color(0xFFF5F7F8); // Off-White App Background
+  static const Color background = Color(0xFFF1EFE8); // Latar hangat desain
+  static const Color topBar = Color(0xFFEEECE5); // Bilah atas desain
   static const Color surface = Colors.white;
   static const Color cardBg = Colors.white;
 
@@ -20,8 +21,8 @@ class AppColors {
   // State & Status Colors
   static const Color error = Color(0xFFBA1A1A); // Red Error / Alert
   static const Color warning = Color(0xFFED6C02); // Orange Warning
-  static const Color success = Color(0xFF2E7D32); // Success Green
-  static const Color info = Color(0xFF0288D1); // Info Blue
+  static const Color success = Color(0xFF1D9E75); // Success Green
+  static const Color info = Color(0xFF19A7CE); // Info Blue
 
   // Component UI Colors
   static const Color border = Color(0xFFC3C7D0);

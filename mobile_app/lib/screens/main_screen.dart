@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../widgets/bottom_nav_bar.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'devices/device_list_screen.dart';
+import 'notifications/notifications_screen.dart';
+import 'settings/settings_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -13,11 +15,11 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = [
-    const DashboardScreen(),
-    const DeviceListScreen(),
-    const Center(child: Text('Notifikasi (Placeholder)')),
-    const Center(child: Text('Pengaturan (Placeholder)')),
+  static const List<Widget> _screens = [
+    DashboardScreen(),
+    DeviceListScreen(),
+    NotificationsScreen(),
+    SettingsScreen(),
   ];
 
   @override

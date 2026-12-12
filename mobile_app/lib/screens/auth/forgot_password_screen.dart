@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
-import '../../routes/app_routes.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -21,13 +20,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   void _handleSubmit() {
     if (_formKey.currentState!.validate()) {
+      // Endpoint pemulihan kata sandi belum ada di backend, jadi tidak ada
+      // email yang benar-benar dikirim dan tidak ada navigasi ke OTP.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Kode OTP pemulihan telah dikirim ke email.'),
-          backgroundColor: AppColors.success,
+          content: Text('Fitur lupa kata sandi belum tersedia. Server belum punya endpoint pemulihan.'),
+          backgroundColor: AppColors.error,
         ),
       );
-      Navigator.pushNamed(context, AppRoutes.otpVerification);
     }
   }
 

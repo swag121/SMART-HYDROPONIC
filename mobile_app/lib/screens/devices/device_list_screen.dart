@@ -52,12 +52,12 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Manajemen Perangkat', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-        backgroundColor: AppColors.primary,
+        title: const Text('Manajemen Perangkat', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        backgroundColor: AppColors.topBar,
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline, color: Colors.white),
+            icon: const Icon(Icons.add_circle_outline, color: AppColors.textPrimary),
             onPressed: () => Navigator.pushNamed(context, AppRoutes.wifiSetup),
           ),
         ],

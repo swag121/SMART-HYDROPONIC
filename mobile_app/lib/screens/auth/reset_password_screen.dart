@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
-import '../../routes/app_routes.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -15,13 +14,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   void _handleReset() {
     if (_passController.text.isNotEmpty && _passController.text == _confirmController.text) {
+      // Penyimpanan kata sandi baru belum punya endpoint di backend.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Kata sandi berhasil diperbarui! Silakan login kembali.'),
-          backgroundColor: AppColors.success,
+          content: Text('Penyimpanan kata sandi baru belum tersedia di server.'),
+          backgroundColor: AppColors.error,
         ),
       );
-      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false);
     }
   }
 

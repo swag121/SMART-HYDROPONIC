@@ -21,6 +21,11 @@ class SmartHydroponicApp extends StatelessWidget {
           surface: AppColors.background,
         ),
         scaffoldBackgroundColor: AppColors.background,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.topBar,
+          foregroundColor: AppColors.textPrimary,
+          elevation: 0,
+        ),
         useMaterial3: true,
       ),
       initialRoute: AppRoutes.login,

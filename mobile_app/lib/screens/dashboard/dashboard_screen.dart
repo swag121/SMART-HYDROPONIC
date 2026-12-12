@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../../models/sensor_data.dart';
 import '../../services/sensor_service.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/bottom_nav_bar.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, this.sensorService});
@@ -17,7 +16,6 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   late final SensorService _sensorService = widget.sensorService ?? SensorService();
-  int _currentIndex = 0;
   SensorData? _latest;
   bool _loading = true;
   bool _failed = false;
@@ -74,15 +72,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Smart Hydroponic', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-        backgroundColor: AppColors.primary,
+        title: const Text('Smart Hydroponic', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        backgroundColor: AppColors.topBar,
         elevation: 0,
         actions: [
           Container(
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)),
-            child: Text(_statusLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+            constraints: const BoxConstraints(maxWidth: 132),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
+            child: Text(
+              _statusLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 12),
+            ),
           ),
         ],
       ),
@@ -94,7 +98,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             // Status card
             Card(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              color: AppColors.primary,
+              color: AppColors.primaryDark,
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: Row(
@@ -119,13 +123,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const Text('Monitoring Sensor', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             const SizedBox(height: 12),
             // Sensor grid
-            GridView.count(
-              crossAxisCount: 2,
+            GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 1.3,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                mainAxisExtent: 162,
+              ),
               children: [
                 _buildSensorCard('pH Air', _value(_latest?.ph, ''), _sensorSubtitle, Icons.science, _colorFor(_latest?.ph)),
                 _buildSensorCard('TDS / Nutrisi', _value(_latest?.tds, ' ppm'), _sensorSubtitle, Icons.water_drop, _colorFor(_latest?.tds)),
@@ -135,14 +141,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: BottomNavBar(
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
       ),
     );
   }
@@ -162,7 +160,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                ),
+              ),
               Icon(icon, color: color, size: 24),
             ],
           ),
