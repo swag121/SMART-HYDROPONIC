@@ -5,6 +5,8 @@
          colors="true">
    <php>
        <env name="DB_DATABASE" value="smart_hydroponic_test"/>
+       <env name="CACHE_STORE" value="array"/>
+       <env name="SESSION_DRIVER" value="array"/>
    </php>
    <testsuites>
        <testsuite name="Unit">

@@ -3,7 +3,26 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.onLogout});
+
+  /// Bila null, tombol keluar tidak ditampilkan (dipakai pada widget test).
+  final Future<void> Function()? onLogout;
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar dari akun?'),
+        content: const Text('Token sesi akan dicabut dan Anda kembali ke halaman masuk.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Keluar')),
+        ],
+      ),
+    );
+
+    if (confirmed == true) await onLogout!();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +61,16 @@ class SettingsScreen extends StatelessWidget {
           const _ComingSoonTile(icon: Icons.person_outline, label: 'Profil dan akun'),
           const _ComingSoonTile(icon: Icons.tune, label: 'Ambang batas sensor'),
           const _ComingSoonTile(icon: Icons.wifi, label: 'Jaringan perangkat'),
+          if (onLogout != null)
+            Card(
+              margin: const EdgeInsets.only(top: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              child: ListTile(
+                leading: const Icon(Icons.logout, color: AppColors.error),
+                title: const Text('Keluar', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+                onTap: () => _confirmLogout(context),
+              ),
+            ),
         ],
       ),
     );

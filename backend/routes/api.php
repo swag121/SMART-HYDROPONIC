@@ -1,6 +1,8 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SensorReadingController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\SensorTypeController;
@@ -19,9 +21,15 @@ use App\Http\Controllers\SettingController;
 |
 */
 
-// Autentikasi belum diimplementasikan (Sanctum belum terpasang pada proyek ini).
-// Endpoint tetap membalas 401 yang jelas agar klien tidak menerima 500.
-Route::get('/user', fn () => response()->json(['message' => 'Unauthenticated.'], 401));
+// Autentikasi (Sanctum, token bearer)
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::get('/user', fn (Request $request) => $request->user());
+});
 
 // Sensor Reading Endpoints (ESP32 POST)
 Route::post('/sensor-readings', [SensorReadingController::class, 'store']);

@@ -201,12 +201,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Autentikasi belum tersedia di server. Form ini baru memeriksa validasi isian.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
-                ),
                 const SizedBox(height: 16),
                 // Register Prompt
                 Wrap(

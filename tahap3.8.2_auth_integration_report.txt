@@ -1,0 +1,262 @@
+LAPORAN TAHAP 3.8.2: AUTENTIKASI LARAVEL DAN INTEGRASI FLUTTER
+SMART HYDROPONIC SYSTEM
+==================================================
+
+1. NAMA TAHAP
+--------------------------------------------------
+Tahap 3.8.2, implementasi autentikasi backend Laravel dan integrasinya ke
+Flutter sampai aplikasi dapat dipakai end to end.
+Tanggal: 12 Desember 2026, mulai 15:30 MPST.
+Lokasi: D:\SMART-HYDROPONIC\
+
+2. KENDALA AWAL
+--------------------------------------------------
+Dari laporan Tahap 3.8.1:
+  - Flutter sudah memanggil AuthService.login tetapi Laravel tidak punya
+    endpoint autentikasi.
+  - Login berakhir dengan pesan "fitur belum tersedia" dan pengguna tidak
+    pernah masuk ke halaman utama.
+  - Registrasi, logout, dan pemeriksaan sesi belum terhubung ke backend.
+  - Token belum disimpan di mana pun.
+
+3. PENYEBAB UTAMA
+--------------------------------------------------
+1. Backend tidak memiliki rute /api/auth/*. Sanctum belum terpasang, sehingga
+   tidak ada cara menerbitkan atau memvalidasi token.
+2. Flutter tidak punya penyimpanan token, sehingga sesi tidak mungkin
+   dipertahankan antar pembukaan aplikasi.
+3. Rute awal aplikasi langsung ke login, tanpa gerbang yang memeriksa token.
+4. Tidak ada tombol logout di antarmuka.
+
+4. PERBAIKAN YANG DILAKUKAN
+--------------------------------------------------
+Backend:
+  - Memasang laravel/sanctum ^4.5 (kompatibel Laravel ^12, PHP 8.2). Migrasi
+    yang ditambahkan hanya membuat tabel personal_access_tokens, bukan
+    mengubah tabel lama.
+  - Menambah trait HasApiTokens pada model User.
+  - Membuat AuthController: register, login, me, logout.
+  - Mendaftarkan rute di routes/api.php, dua rute publik dibatasi
+    throttle:6,1, tiga rute dilindungi middleware auth:sanctum.
+  - Validasi di backend: name wajib, email unik dan berformat email, password
+    minimal 8 karakter. Password di-hash (cast hashed pada model User).
+  - Respons tidak pernah memuat password (hidden pada model).
+
+Flutter:
+  - TokenStore: abstraksi penyimpanan token; implementasi produksi memakai
+    flutter_secure_storage ^9.2.4 (Keystore Android / Keychain iOS).
+  - AuthService ditulis ulang: login dan register mengembalikan AuthSession
+    (token, nama, email), menyimpan token, dan menerjemahkan galat server
+    menjadi pesan Indonesia. Ditambah restoreSession() dan logout().
+  - ApiClient: dukungan header Authorization Bearer, metode post dengan token,
+    dan membawa body galat agar pesan validasi Laravel bisa ditampilkan.
+  - SessionGate: layar awal yang membaca token lalu memanggil GET /api/auth/me.
+    Token sah masuk ke MainScreen, token tidak ada atau 401 diarahkan ke login,
+    server mati menampilkan pesan dan tombol Coba lagi atau Masuk.
+  - Rute awal aplikasi diubah dari /login menjadi /splash.
+  - Login dan register hanya berpindah halaman setelah AuthService mengembalikan
+    token.
+  - Tombol Keluar di tab Pengaturan: konfirmasi, panggil POST /api/auth/logout,
+    hapus token lokal, kembali ke login.
+  - Semua layar menerima service lewat parameter opsional agar dapat diuji
+    tanpa mengubah perilaku aplikasi.
+
+5. FILE YANG DIBUAT
+--------------------------------------------------
+Backend:
+  app/Http/Controllers/AuthController.php
+  tests/Feature/AuthTest.php
+  config/sanctum.php
+  database/migrations/2026_12_12_073648_create_personal_access_tokens_table.php
+
+Flutter:
+  lib/services/token_store.dart
+  lib/screens/splash/session_gate.dart
+  test/auth_service_test.dart
+  test/session_gate_test.dart
+
+6. FILE YANG DIUBAH
+--------------------------------------------------
+Backend:
+  composer.json, composer.lock        tambah laravel/sanctum ^4.5
+  app/Models/User.php                 HasApiTokens
+  routes/api.php                      rute auth, /api/user nyata
+  phpunit.xml                         CACHE_STORE dan SESSION_DRIVER array untuk test
+
+Flutter:
+  pubspec.yaml, pubspec.lock          tambah flutter_secure_storage ^9.2.4
+  lib/services/auth_service.dart      AuthSession, restoreSession, logout, pesan galat
+  lib/services/api_client.dart        token bearer, body galat, post bertoken
+  lib/routes/app_routes.dart          rute /splash, injeksi AuthService
+  lib/main.dart                       initialRoute /splash, parameter authService
+  lib/screens/main_screen.dart        handler logout ke login
+  lib/screens/settings/settings_screen.dart  tombol Keluar dengan konfirmasi
+  lib/screens/auth/login_screen.dart  navigasi hanya setelah token
+  lib/screens/auth/register_screen.dart  langsung ke halaman utama setelah token
+  test/ui_foundation_test.dart        fake AuthService mengikuti AuthSession
+  test/widget_test.dart               dibuka lewat gerbang sesi
+
+7. ENDPOINT YANG BERHASIL DIBUAT
+--------------------------------------------------
+POST /api/auth/register   201  { user, token }     publik, throttle 6/menit
+POST /api/auth/login      200  { user, token }     publik, throttle 6/menit
+GET  /api/auth/me         200  user pemilik token  auth:sanctum
+POST /api/auth/logout     200  cabut token aktif   auth:sanctum
+GET  /api/user            200  user pemilik token  auth:sanctum (menggantikan
+                                                   placeholder 401 Tahap 3.6)
+
+Total rute Laravel sekarang 25 (sebelumnya 20).
+
+8. ALUR REGISTRASI
+--------------------------------------------------
+1. Pengguna mengisi nama, email, kata sandi (minimal 8 karakter di server,
+   form memeriksa minimal 6 karakter dan konfirmasi).
+2. Flutter memanggil POST /api/auth/register.
+3. Laravel memvalidasi, menyimpan user dengan password ter-hash, lalu
+   menerbitkan token Sanctum.
+4. Flutter menyimpan token di secure storage dan berpindah ke MainScreen.
+5. Bila server menolak (email sudah dipakai, kata sandi pendek, server mati),
+   pesan dari server ditampilkan dan pengguna tetap di halaman daftar.
+
+9. ALUR LOGIN
+--------------------------------------------------
+1. Pengguna mengisi email dan kata sandi.
+2. Flutter memanggil POST /api/auth/login.
+3. Laravel mencocokkan email dan Hash::check. Salah satu salah menghasilkan
+   422 dengan pesan "Email atau kata sandi salah."
+4. Bila cocok, token diterbitkan, disimpan di secure storage, lalu pengguna
+   masuk ke MainScreen.
+
+10. ALUR LOGOUT
+--------------------------------------------------
+1. Tab Pengaturan, tombol Keluar, muncul dialog konfirmasi.
+2. Flutter memanggil POST /api/auth/logout dengan header Bearer.
+3. Laravel menghapus token yang sedang dipakai (currentAccessToken).
+4. Flutter menghapus token lokal (selalu, termasuk jika server tidak terjangkau)
+   lalu kembali ke halaman login tanpa riwayat sebelumnya.
+
+11. PENYIMPANAN TOKEN
+--------------------------------------------------
+  - flutter_secure_storage 9.2.4, kunci "smart_hydroponic_token".
+  - Android memakai Keystore, iOS memakai Keychain. Tidak ditulis ke file
+    biasa, tidak dicetak ke log, tidak pernah masuk Git.
+  - Test memakai penyimpanan in-memory, bukan penyimpanan asli.
+
+12. PEMERIKSAAN SESI
+--------------------------------------------------
+Aplikasi dibuka ke /splash (SessionGate):
+  - tanpa token: ke /login
+  - token ada dan GET /auth/me menjawab 200: ke MainScreen
+  - token ada tetapi 401: token dihapus dari penyimpanan, ke /login
+  - server tidak terjangkau: pesan galat, tombol Coba lagi dan Masuk
+Sesi tidak pernah dianggap sah hanya karena token ada di perangkat; selalu
+divalidasi ke server.
+
+13. HASIL PENGUJIAN BACKEND
+--------------------------------------------------
+php artisan test: 15 passed (52 assertions), termasuk AuthTest:
+  - registrasi mengembalikan token dan password benar-benar ter-hash
+  - email duplikat ditolak 422
+  - kata sandi terlalu pendek ditolak 422
+  - login benar mengembalikan token
+  - login dengan kata sandi salah 422
+  - /api/auth/me tanpa token 401, dengan token 200 tanpa field password
+  - logout mencabut token, token yang sama lalu ditolak 401, sisa token 0
+php artisan route:list: 25 rute.
+
+Catatan: guard Sanctum menyimpan user pada instance aplikasi yang dipakai
+ulang oleh test, sehingga test logout memanggil forgetGuards sebelum
+permintaan berikutnya. Itu perilaku test, bukan perilaku aplikasi.
+
+14. HASIL PENGUJIAN FLUTTER
+--------------------------------------------------
+flutter analyze: 23 issue, semuanya info deprecated_member_use. Error 0,
+warning 0.
+
+flutter test: 66 test lulus
+  auth_service_test          5  simpan token, pesan validasi 422, galat 500 dan
+                                server mati, pemulihan sesi dan token basi,
+                                logout tetap membersihkan token
+  session_gate_test          3  token sah ke beranda, tanpa token ke login,
+                                server mati menampilkan pesan
+  ui_foundation_test        49  3 login, 1 navigasi 4 tab, 45 responsif
+                                (9 layar x 5 ukuran, tanpa overflow)
+  screen_states_test         5
+  sensor_service_test        3
+  widget_test                1  aplikasi dibuka lewat gerbang sesi
+
+15. HASIL INTEGRASI NYATA
+--------------------------------------------------
+Integrasi diuji dengan HTTP sungguhan dari kode Flutter ke Laravel:
+  a. Terhadap server port 8000 (database produksi), hanya permintaan yang
+     tidak menulis data:
+     - login kredensial salah menghasilkan pesan "Email atau kata sandi salah."
+       dari Laravel, bukan pesan buatan Flutter
+     - GET /auth/me tanpa token dan dengan token palsu keduanya 401
+  b. Terhadap server port 8001 yang dijalankan dengan DB_DATABASE=
+     smart_hydroponic_test (database uji, bukan produksi):
+     - register -> token tersimpan, restoreSession mengembalikan email yang
+       sama, logout menghapus token lokal, restoreSession lalu null
+     - register -> logout -> login ulang dengan kredensial sama berhasil
+Langkah b membuktikan alur penuh berjalan, bukan hanya kontrak.
+
+16. KEAMANAN
+--------------------------------------------------
+  - Password di-hash, tidak pernah dikirim balik ke klien.
+  - Email unik di tingkat database dan validasi.
+  - Token disimpan sebagai hash di database oleh Sanctum; token asli hanya di
+    perangkat.
+  - Rute profil dan logout dilindungi auth:sanctum.
+  - Login dan register dibatasi 6 percobaan per menit per IP.
+  - .env, APP_KEY, dan isi penyimpanan token tidak masuk commit; pemindaian
+    diff tidak menemukan kredensial.
+
+17. STATUS DATABASE
+--------------------------------------------------
+  - Backup sebelum perubahan skema:
+    backend/storage/app/backup/pre_auth_20261212_1536.sql
+  - Perubahan skema: hanya penambahan tabel personal_access_tokens.
+  - Tidak ada migrate:fresh pada database utama.
+  - Database produksi smart_hydroponic: users 0, personal_access_tokens 0,
+    devices 0, sensor_readings 0. Tidak ada akun uji yang dibuat di produksi.
+  - Database uji smart_hydroponic_test dipakai untuk AuthTest dan integrasi.
+
+18. STATUS GITHUB
+--------------------------------------------------
+Branch master, remote https://github.com/swag121/SMART-HYDROPONIC.git.
+Commit tahap ini dibuat terpisah dengan pesan
+"feat: implement backend authentication and flutter integration", di-push
+tanpa force, lalu HEAD lokal dan origin/master diverifikasi sama dan working
+tree bersih.
+
+19. KENDALA TERSISA
+--------------------------------------------------
+1. Halaman Kebun Saya, jadwal, kontrol perangkat, firmware, dan 32 layar
+   desain lain belum ada (di luar ruang lingkup).
+2. Verifikasi OTP setelah daftar belum dipakai; registrasi langsung memberi
+   token. Bila desain mewajibkan OTP, endpoint-nya perlu dibuat terpisah.
+3. Reset dan lupa kata sandi masih menampilkan pesan "belum tersedia";
+   endpoint pemulihan belum ada.
+4. Membangun aplikasi Android atau Windows dengan plugin memerlukan Developer
+   Mode aktif di Windows (pesan dari flutter pub). Test tidak terpengaruh.
+5. MySQL masih harus dinyalakan manual atau lewat Auto start Laragon.
+6. Server uji port 8001 (database uji) masih berjalan selama sesi ini; matikan
+   dengan menutup proses php artisan serve untuk port tersebut.
+
+20. CARA MENCOBA APLIKASI
+--------------------------------------------------
+1. Nyalakan MySQL: D:\Laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysqld.exe
+   --basedir=D:/Laragon/bin/mysql/mysql-8.4.3-winx64
+   --datadir=D:/Laragon/data/mysql-8
+2. Jalankan backend: cd D:\SMART-HYDROPONIC\backend && php artisan serve
+3. Jalankan aplikasi:
+   cd D:\SMART-HYDROPONIC\mobile_app
+   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+   (10.0.2.2 untuk emulator Android; untuk HP fisik pakai IP LAN komputer)
+4. Di aplikasi: Daftar akun baru, lalu otomatis masuk ke Beranda. Tab Beranda,
+   Perangkat, Notifikasi, dan Pengaturan dapat dibuka. Tombol Keluar ada di
+   Pengaturan.
+5. Tanpa perangkat ESP32, nilai sensor tampil "--" dan status "Belum
+   terhubung"; tidak ada data contoh.
+
+TAHAP 3.8.2 SELESAI. TAHAP 3.8.3 TIDAK DIMULAI.

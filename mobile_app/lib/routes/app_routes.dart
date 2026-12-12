@@ -5,11 +5,14 @@ import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/otp_verification_screen.dart';
 import '../screens/auth/reset_password_screen.dart';
 import '../screens/main_screen.dart';
+import '../screens/splash/session_gate.dart';
+import '../services/auth_service.dart';
 import '../screens/devices/wifi_setup_screen.dart';
 import '../screens/devices/device_connect_screen.dart';
 import '../screens/devices/device_detail_screen.dart';
 
 class AppRoutes {
+  static const String splash = '/splash';
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
@@ -20,14 +23,15 @@ class AppRoutes {
   static const String deviceConnect = '/device-connect';
   static const String deviceDetail = '/device-detail';
 
-  static Map<String, WidgetBuilder> getRoutes() {
+  static Map<String, WidgetBuilder> getRoutes({AuthService? authService}) {
     return {
+      splash: (context) => SessionGate(authService: authService),
       login: (context) => const LoginScreen(),
       register: (context) => const RegisterScreen(),
       forgotPassword: (context) => const ForgotPasswordScreen(),
       otpVerification: (context) => const OtpVerificationScreen(),
       resetPassword: (context) => const ResetPasswordScreen(),
-      mainNavigation: (context) => const MainScreen(),
+      mainNavigation: (context) => MainScreen(authService: authService),
       wifiSetup: (context) => WifiSetupScreen(),
       deviceConnect: (context) => DeviceConnectScreen(),
       deviceDetail: (context) => DeviceDetailScreen(),

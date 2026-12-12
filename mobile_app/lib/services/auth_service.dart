@@ -1,7 +1,15 @@
 import 'api_client.dart';
+import 'token_store.dart';
 
-/// Auth belum tersedia di backend. Kelas ini sudah mengikuti bentuk respons
-/// yang direncanakan (token) sehingga tinggal dipakai saat endpoint dibuat.
+class AuthSession {
+  const AuthSession({required this.token, required this.name, required this.email});
+
+  final String token;
+  final String name;
+  final String email;
+}
+
+/// Kesalahan autentikasi yang pesannya siap ditampilkan ke pengguna.
 class AuthException implements Exception {
   const AuthException(this.message);
 
@@ -12,37 +20,111 @@ class AuthException implements Exception {
 }
 
 class AuthService {
-  AuthService({ApiClient? api}) : _api = api ?? ApiClient();
+  AuthService({ApiClient? api, TokenStore? tokenStore})
+      : _api = api ?? ApiClient(),
+        _store = tokenStore ?? SecureTokenStore();
 
   final ApiClient _api;
+  final TokenStore _store;
 
-  static const _notAvailable =
-      'Fitur autentikasi belum tersedia. Endpoint login belum dibuat di server.';
-
-  Future<String> login({required String email, required String password}) {
-    return _requestToken('/auth/login', {'email': email, 'password': password});
+  Future<AuthSession> login({required String email, required String password}) {
+    return _authenticate('/auth/login', {'email': email, 'password': password});
   }
 
-  Future<String> register({required String name, required String email, required String password}) {
-    return _requestToken('/auth/register', {'name': name, 'email': email, 'password': password});
+  Future<AuthSession> register({
+    required String name,
+    required String email,
+    required String password,
+  }) {
+    return _authenticate('/auth/register', {'name': name, 'email': email, 'password': password});
   }
 
-  Future<String> _requestToken(String path, Map<String, String> payload) async {
+  /// Dipakai saat aplikasi dibuka: token lokal divalidasi ke server.
+  /// Mengembalikan null bila token tidak ada atau sudah tidak berlaku.
+  Future<AuthSession?> restoreSession() async {
+    final token = await _store.read();
+    if (token == null || token.isEmpty) return null;
+
     try {
-      final body = await _api.post(path, body: payload);
-      final token = body is Map ? body['token'] : null;
+      final body = await _api.get('/auth/me', token: token) as Map<String, dynamic>;
+      return AuthSession(
+        token: token,
+        name: body['name'] as String? ?? '',
+        email: body['email'] as String? ?? '',
+      );
+    } on ApiException catch (error) {
+      if (error.statusCode == 401 || error.statusCode == 403) {
+        await _store.clear();
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  /// Logout di server, lalu token lokal selalu dibersihkan.
+  Future<void> logout() async {
+    final token = await _store.read();
+
+    if (token != null && token.isNotEmpty) {
+      try {
+        await _api.post('/auth/logout', token: token);
+      } on ApiException {
+        // Token lokal tetap dibersihkan walau server tidak bisa dihubungi.
+      }
+    }
+
+    await _store.clear();
+  }
+
+  Future<AuthSession> _authenticate(String path, Map<String, String> payload) async {
+    try {
+      final body = await _api.post(path, body: payload) as Map<String, dynamic>;
+      final token = body['token'];
 
       if (token is! String || token.isEmpty) {
         throw const AuthException('Respons server tidak berisi token.');
       }
 
-      return token;
+      final user = body['user'] is Map ? body['user'] as Map : const {};
+
+      await _store.write(token);
+
+      return AuthSession(
+        token: token,
+        name: user['name'] as String? ?? '',
+        email: user['email'] as String? ?? payload['email'] ?? '',
+      );
     } on ApiException catch (error) {
-      // 404 berarti endpoint auth memang belum ada (kondisi saat ini).
-      if (error.statusCode == 404) {
-        throw const AuthException(_notAvailable);
+      throw AuthException(_messageFor(error));
+    }
+  }
+
+  String _messageFor(ApiException error) {
+    final body = error.body;
+
+    if (body is Map) {
+      final errors = body['errors'];
+      if (errors is Map && errors.isNotEmpty) {
+        final first = errors.values.first;
+        if (first is List && first.isNotEmpty) return first.first.toString();
+        if (first is String && first.isNotEmpty) return first;
       }
-      throw AuthException(error.message);
+      final message = body['message'];
+      if (message is String && message.isNotEmpty) return message;
+    }
+
+    switch (error.statusCode) {
+      case 401:
+      case 403:
+        return 'Email atau kata sandi salah.';
+      case 422:
+        return 'Data yang dikirim belum valid.';
+      case 429:
+        return 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.';
+      case null:
+        return 'Tidak dapat terhubung ke server.';
+      default:
+        return 'Server sedang bermasalah (${error.statusCode}). Coba lagi.';
     }
   }
 }

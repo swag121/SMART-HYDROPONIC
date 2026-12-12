@@ -44,7 +44,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: _passwordController.text,
       );
       if (!mounted) return;
-      Navigator.pushNamed(context, AppRoutes.otpVerification);
+      Navigator.pushReplacementNamed(context, AppRoutes.mainNavigation);
     } on AuthException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -189,12 +189,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
                       : const Text('Daftar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Autentikasi belum tersedia di server. Form ini baru memeriksa validasi isian.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 16),
                 Wrap(

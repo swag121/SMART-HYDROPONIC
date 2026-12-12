@@ -12,15 +12,15 @@ import 'package:mobile_app/screens/main_screen.dart';
 import 'package:mobile_app/services/auth_service.dart';
 
 class _FakeAuthService extends AuthService {
-  _FakeAuthService({this.token, this.error});
+  _FakeAuthService({this.session, this.error});
 
-  final String? token;
+  final AuthSession? session;
   final AuthException? error;
 
   @override
-  Future<String> login({required String email, required String password}) async {
+  Future<AuthSession> login({required String email, required String password}) async {
     if (error != null) throw error!;
-    return token!;
+    return session!;
   }
 }
 
@@ -31,7 +31,7 @@ Future<void> _fillLoginForm(WidgetTester tester) async {
 
 void main() {
   group('login flow', () {
-    testWidgets('tidak berpindah halaman saat autentikasi belum tersedia', (tester) async {
+    testWidgets('menampilkan pesan server dan tetap di login saat autentikasi gagal', (tester) async {
       await tester.pumpWidget(MaterialApp(
         home: LoginScreen(
           authService: _FakeAuthService(
@@ -51,7 +51,11 @@ void main() {
 
     testWidgets('berpindah ke halaman utama hanya jika server memberi token', (tester) async {
       await tester.pumpWidget(MaterialApp(
-        home: LoginScreen(authService: _FakeAuthService(token: 'token-uji')),
+        home: LoginScreen(
+          authService: _FakeAuthService(
+            session: const AuthSession(token: 'token-uji', name: 'Petani', email: 'petani@contoh.id'),
+          ),
+        ),
         routes: {'/main': (_) => const Scaffold(body: Text('MAIN_STUB'))},
       ));
 
@@ -64,7 +68,11 @@ void main() {
 
     testWidgets('validasi form tetap menahan input kosong', (tester) async {
       await tester.pumpWidget(MaterialApp(
-        home: LoginScreen(authService: _FakeAuthService(token: 'token-uji')),
+        home: LoginScreen(
+          authService: _FakeAuthService(
+            session: const AuthSession(token: 'token-uji', name: 'Petani', email: 'petani@contoh.id'),
+          ),
+        ),
         routes: {'/main': (_) => const Scaffold(body: Text('MAIN_STUB'))},
       ));
 
