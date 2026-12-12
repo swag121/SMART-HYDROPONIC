@@ -15,6 +15,7 @@ class SensorReading extends Model
         'tds_value',
         'temperature',
         'humidity',
+        'recorded_at',
     ];
 
     protected $casts = [
@@ -23,6 +24,7 @@ class SensorReading extends Model
         'tds_value' => 'decimal:2',
         'temperature' => 'decimal:2',
         'humidity' => 'decimal:2',
+        'recorded_at' => 'datetime',
     ];
 
     public function device(): BelongsTo

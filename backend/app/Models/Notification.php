@@ -8,9 +8,11 @@ class Notification extends Model
 {
     protected $fillable = [
         'user_id',
+        'device_id',
         'title',
         'message',
         'type',
+        'alert_key',
         'read',
     ];
 
@@ -21,5 +23,10 @@ class Notification extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function device()
+    {
+        return $this->belongsTo(Device::class);
     }
 }

@@ -18,8 +18,8 @@ class FcmService
     private const TOKEN_CACHE_KEY = 'fcm_access_token';
     private const TOKEN_CACHE_TTL = 3300; // 55 minutes (tokens expire in 1 hour)
 
-    private string $projectId;
-    private string $credentialsPath;
+    private ?string $projectId;
+    private ?string $credentialsPath;
     private Client $httpClient;
 
     public function __construct(?Client $httpClient = null)

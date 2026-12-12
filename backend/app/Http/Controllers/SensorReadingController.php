@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\SensorReading;
 use App\Models\Device;
 use App\Models\SensorType;
+use App\Services\SensorNotificationService;
 
 class SensorReadingController extends Controller
 {
@@ -30,7 +31,7 @@ class SensorReadingController extends Controller
      * Store a newly created resource in storage.
      * ESP32 POST endpoint: /api/sensor-readings
      */
-    public function store(Request $request)
+    public function store(Request $request, SensorNotificationService $sensorNotifications)
     {
         $validated = $request->validate([
             'device_id' => 'required|exists:devices,id',
@@ -40,9 +41,13 @@ class SensorReadingController extends Controller
             'tds_value' => 'nullable|numeric|between:0,5000',
             'temperature' => 'nullable|numeric|between:-10,60',
             'humidity' => 'nullable|numeric|between:0,100',
+            'recorded_at' => 'nullable|date',
         ]);
 
         $reading = SensorReading::create($validated);
+
+        // Stored first, then evaluated: a notification failure never blocks the reading.
+        $sensorNotifications->handle($reading);
 
         return response()->json($reading, 201);
     }
