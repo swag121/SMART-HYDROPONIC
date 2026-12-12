@@ -10,9 +10,17 @@ class ApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_device_list_is_empty_without_hardware(): void
+    public function test_device_list_requires_authentication(): void
     {
-        $this->getJson('/api/devices')->assertOk()->assertExactJson([]);
+        $this->getJson('/api/devices')->assertUnauthorized();
+    }
+
+    public function test_device_list_is_empty_for_authenticated_user_without_hardware(): void
+    {
+        $this->actingAs(\App\Models\User::factory()->create(), 'sanctum')
+            ->getJson('/api/devices')
+            ->assertOk()
+            ->assertExactJson([]);
     }
 
     public function test_sensor_reading_list_requires_authentication(): void

@@ -42,10 +42,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/device-token/revoke', [\App\Http\Controllers\FcmTokenController::class, 'revokeByToken']);
 });
 
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/devices', [DeviceController::class, 'index']);
+    Route::get('/devices/{id}', [DeviceController::class, 'show']);
+});
+
 // Device Endpoints (original behavior - no auth, ownership checked in controller)
-Route::get('/devices', [DeviceController::class, 'index']);
 Route::post('/devices', [DeviceController::class, 'store']);
-Route::get('/devices/{id}', [DeviceController::class, 'show']);
 Route::put('/devices/{id}', [DeviceController::class, 'update']);
 Route::delete('/devices/{id}', [DeviceController::class, 'destroy']);
 

@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\Validator;
 
 class DeviceController extends Controller
 {
-    /** Display a listing of the resource. */
-    public function index()
+    /** Perangkat milik pengguna yang sedang login (email pemilik tidak ikut). */
+    public function index(Request $request)
     {
-        $devices = Device::with('user')->get();
+        $devices = Device::where('user_id', $request->user()->id)->get();
         return response()->json($devices);
     }
 
@@ -34,10 +34,10 @@ class DeviceController extends Controller
         return response()->json($device, 201);
     }
 
-    /** Display the specified resource. */
-    public function show(string $id)
+    /** Detail perangkat milik sendiri; milik orang lain -> 404. */
+    public function show(Request $request, string $id)
     {
-        $device = Device::with('user')->findOrFail($id);
+        $device = Device::where('user_id', $request->user()->id)->findOrFail($id);
         return response()->json($device);
     }
 
