@@ -1,3 +1,4 @@
+import '../../routes/app_routes.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
@@ -58,7 +59,16 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const _ComingSoonTile(icon: Icons.person_outline, label: 'Profil dan akun'),
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            child: ListTile(
+              leading: const Icon(Icons.person_outline, color: AppColors.primary),
+              title: const Text('Profil dan Akun', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+              trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+              onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
+            ),
+          ),
           const _ComingSoonTile(icon: Icons.tune, label: 'Ambang batas sensor'),
           const _ComingSoonTile(icon: Icons.wifi, label: 'Jaringan perangkat'),
           if (onLogout != null)

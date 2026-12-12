@@ -76,6 +76,30 @@ class ApiClient {
     }
   }
 
+  
+  Future<dynamic> put(String path, {Object? body, String? token}) async {
+    final uri = Uri.parse('$baseUrl$path');
+    try {
+      final response = await _client
+          .put(uri, headers: _headers(token), body: jsonEncode(body))
+          .timeout(const Duration(seconds: 10));
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw ApiException(
+          'Server menolak permintaan (${response.statusCode})',
+          response.statusCode,
+          _decode(response.body),
+        );
+      }
+
+      return response.body.isEmpty ? null : jsonDecode(response.body);
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException('Tidak dapat terhubung ke server');
+    }
+  }
+
   dynamic _decode(String body) {
     if (body.isEmpty) return null;
     try {
