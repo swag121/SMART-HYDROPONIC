@@ -34,6 +34,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/user', fn (Request $request) => $request->user());
+
+    // FCM Token Management
+    Route::post('/device-token', [\App\Http\Controllers\FcmTokenController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/device-tokens', [\App\Http\Controllers\FcmTokenController::class, 'index']);
+    Route::delete('/device-token/{id}', [\App\Http\Controllers\FcmTokenController::class, 'destroy']);
+    Route::post('/device-token/revoke', [\App\Http\Controllers\FcmTokenController::class, 'revokeByToken']);
 });
 
 // Device Endpoints (original behavior - no auth, ownership checked in controller)

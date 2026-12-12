@@ -47,4 +47,20 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Get the FCM tokens for the user.
+     */
+    public function fcmTokens()
+    {
+        return $this->hasMany(UserFcmToken::class);
+    }
+
+    /**
+     * Get active FCM tokens for the user.
+     */
+    public function activeFcmTokens()
+    {
+        return $this->hasMany(UserFcmToken::class)->where('is_active', true);
+    }
 }
