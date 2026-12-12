@@ -13,7 +13,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final ProfileService _profileService = ProfileService();
   Map<String, dynamic>? _user;
   bool _isLoading = false;
-    final _nameController = TextEditingController();
+  final _nameController = TextEditingController();
   final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -29,12 +29,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _isLoading = true);
     try {
       final user = await _profileService.getProfile();
+      if (!mounted) return;
       setState(() {
         _user = user;
         _nameController.text = user['name'] as String? ?? '';
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _errorMessage = 'Gagal memuat profil';
@@ -70,7 +72,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       try {
         await _profileService.updateProfile(name);
         await _loadProfile();
-        if (!mounted) return;
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Profil berhasil diperbarui')),
@@ -133,12 +134,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _confirmPasswordController.text,
         );
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Kata sandi berhasil diubah')),
-        );
         _currentPasswordController.clear();
         _newPasswordController.clear();
         _confirmPasswordController.clear();
+        Navigator.pushNamed(context, '/password-success');
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(

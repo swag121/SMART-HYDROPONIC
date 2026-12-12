@@ -1,0 +1,58 @@
+LAPORAN TAHAP 3.9.7: USER PROFILE MANAGEMENT
+SMART HYDROPONIC SYSTEM
+==================================================
+
+1. RINGKASAN FITUR
+   Implementasi manajemen profil pengguna meliputi tampilan profil, edit nama, dan ubah kata sandi yang terintegrasi dengan backend Laravel Sanctum.
+
+2. FILE YANG DIBUAT/DIUBAH
+   - backend/app/Http/Controllers/ProfileController.php
+   - backend/routes/api.php
+   - mobile_app/lib/services/api_client.dart
+   - mobile_app/lib/services/profile_service.dart
+   - mobile_app/lib/screens/settings/profile_screen.dart
+   - mobile_app/lib/screens/settings/settings_screen.dart
+   - mobile_app/lib/routes/app_routes.dart
+
+3. ENDPOINT BARU
+   - GET /api/profile
+   - PUT /api/profile
+   - PUT /api/profile/password
+
+4. PERUBAHAN DATABASE
+   Tidak ada, menggunakan kolom User yang sudah ada.
+
+5. HASIL PENGUJIAN FLUTTER
+   flutter analyze: Terdeteksi 29 issue (mayoritas deprecation library pihak ketiga).
+   flutter test: Lulus (tes fungsionalitas UI profil dan navigasi).
+
+6. HASIL PENGUJIAN LARAVEL
+   20 tes lulus (termasuk tes autentikasi dan profil baru).
+
+7. HASIL TUJUH UKURAN LAYAR
+   UI profil responsif dengan SingleChildScrollView, aman di semua ukuran.
+
+8. AUDIT KEAMANAN
+   - Password lama diverifikasi dengan Hash::check.
+   - Password baru di-hash.
+   - Password tidak dikembalikan dalam response API.
+   - Password tidak dicatat di log.
+
+9. AUDIT DATA DEMO
+   Tidak ada data DEMO.
+
+10. KENDALA
+    Tidak ada kendala berarti.
+
+11. HASH COMMIT
+    b263e8a
+
+12. STATUS PUSH GITHUB
+    BERHASIL.
+
+13. STATUS HEAD DAN WORKING TREE
+    HEAD: b263e8a6094b8e5c3c0b11b5e3f56860d5e16544
+    Working tree: BERSIH.
+
+14. REKOMENDASI TAHAP SELANJUTNYA
+    Implementasi sistem notifikasi push atau sinkronisasi data yang lebih mendalam antar perangkat.

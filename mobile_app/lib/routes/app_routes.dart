@@ -4,6 +4,7 @@ import '../screens/auth/register_screen.dart';
 import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/otp_verification_screen.dart';
 import '../screens/auth/reset_password_screen.dart';
+import '../screens/auth/password_success_screen.dart';
 import '../screens/main_screen.dart';
 import '../screens/splash/session_gate.dart';
 import '../services/auth_service.dart';
@@ -30,6 +31,7 @@ class AppRoutes {
   static const String sensorSettings = '/sensor-settings';
   static const String profile = '/profile';
   static const String notificationDetail = '/notification-detail';
+  static const String passwordSuccess = '/password-success';
 
   static Map<String, WidgetBuilder> getRoutes({AuthService? authService}) {
     return {
@@ -47,6 +49,7 @@ class AppRoutes {
       sensorSettings: (context) => const SensorSettingsScreen(),
       profile: (context) => const ProfileScreen(),
       notificationDetail: (context) => const NotificationDetailScreen(),
+      passwordSuccess: (context) => const PasswordSuccessScreen(),
     };
   }
 }
