@@ -57,6 +57,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Notifikasi in-app milik pengguna.
+     */
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    /**
      * Get active FCM tokens for the user.
      */
     public function activeFcmTokens()

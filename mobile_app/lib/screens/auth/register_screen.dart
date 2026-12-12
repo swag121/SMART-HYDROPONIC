@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../routes/app_routes.dart';
+import '../../utils/password_validation.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, this.authService});
@@ -130,7 +131,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     labelText: 'Kata Sandi',
-                    hintText: 'Minimal 6 karakter',
+                    hintText: 'Minimal 8 karakter',
                     prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
                     suffixIcon: IconButton(
                       icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
@@ -143,7 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderSide: BorderSide.none,
                     ),
                   ),
-                  validator: (value) => value == null || value.length < 6 ? 'Minimal 6 karakter' : null,
+                  validator: validateNewPassword,
                 ),
                 const SizedBox(height: 16),
                 // Confirm Password
@@ -165,12 +166,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderSide: BorderSide.none,
                     ),
                   ),
-                  validator: (value) {
-                    if (value != _passwordController.text) {
-                      return 'Kata sandi tidak sama';
-                    }
-                    return null;
-                  },
+                  validator: (value) => validatePasswordConfirmation(_passwordController.text, value ?? ''),
                 ),
                 const SizedBox(height: 32),
                 // Register Button

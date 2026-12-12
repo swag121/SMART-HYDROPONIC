@@ -11,6 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Tabel bisa sudah ada dari penerapan manual (drift database dev);
+        // migrasi ini tidak boleh gagal karena itu.
+        if (Schema::hasTable('schedules')) {
+            return;
+        }
+
         Schema::create('schedules', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('device_id');

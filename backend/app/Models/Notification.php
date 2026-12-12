@@ -18,6 +18,7 @@ class Notification extends Model
 
     protected $casts = [
         'read' => 'boolean',
+        'push_sent_at' => 'datetime',
     ];
 
     public function user()

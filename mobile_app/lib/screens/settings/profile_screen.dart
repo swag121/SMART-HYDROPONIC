@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../services/profile_service.dart';
+import '../../utils/password_validation.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -124,28 +125,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
-    if (confirmed == true && _currentPasswordController.text.isNotEmpty &&
-        _newPasswordController.text.isNotEmpty &&
-        _confirmPasswordController.text.isNotEmpty) {
-      try {
-        await _profileService.updatePassword(
-          _currentPasswordController.text,
-          _newPasswordController.text,
-          _confirmPasswordController.text,
-        );
-        if (!mounted) return;
-        _currentPasswordController.clear();
-        _newPasswordController.clear();
-        _confirmPasswordController.clear();
-        Navigator.pushNamed(context, '/password-success');
-      } catch (e) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal mengubah kata sandi: $e'), backgroundColor: AppColors.error),
-        );
-        _errorMessage = e.toString();
-      }
+    if (confirmed != true ||
+        _currentPasswordController.text.isEmpty ||
+        _newPasswordController.text.isEmpty ||
+        _confirmPasswordController.text.isEmpty) {
+      return;
     }
+
+    final passwordError = validateNewPassword(_newPasswordController.text) ??
+        validatePasswordConfirmation(_newPasswordController.text, _confirmPasswordController.text);
+    if (passwordError != null) {
+      _showError(passwordError);
+      return;
+    }
+
+    try {
+      await _profileService.updatePassword(
+        _currentPasswordController.text,
+        _newPasswordController.text,
+        _confirmPasswordController.text,
+      );
+      if (!mounted) return;
+      _currentPasswordController.clear();
+      _newPasswordController.clear();
+      _confirmPasswordController.clear();
+      Navigator.pushNamed(context, '/password-success');
+    } catch (e) {
+      if (!mounted) return;
+      _showError('Gagal mengubah kata sandi: $e');
+      _errorMessage = e.toString();
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: AppColors.error),
+    );
   }
 
   @override

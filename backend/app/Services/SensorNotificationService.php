@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\SendFcmNotification;
 use App\Models\Device;
 use App\Models\Notification;
 use App\Models\SensorReading;
@@ -24,10 +25,6 @@ class SensorNotificationService
         'tds' => ['tds_value', 'sensor.tds.min', 'sensor.tds.max', 'TDS/nutrisi', ' ppm'],
         'temperature' => ['temperature', 'sensor.temp.min', 'sensor.temp.max', 'Suhu air', ' °C'],
     ];
-
-    public function __construct(private readonly FcmService $fcm)
-    {
-    }
 
     /**
      * Evaluate a reading and notify the device owner. Never throws: a
@@ -144,31 +141,23 @@ class SensorNotificationService
             'type' => 'warning',
         ]);
 
-        $this->sendPush($notification, $device, $alertKey, $value);
+        $this->queuePush($notification, $device, $alertKey, $value);
     }
 
-    private function sendPush(Notification $notification, Device $device, string $alertKey, float $value): void
+    /**
+     * Push dikirim worker queue, jadi request ESP32 tidak menunggu FCM.
+     * Payload tidak pernah berisi token atau kredensial.
+     */
+    private function queuePush(Notification $notification, Device $device, string $alertKey, float $value): void
     {
-        try {
-            $this->fcm->sendToUser(
-                $device->user_id,
-                $notification->title,
-                $notification->message,
-                [
-                    'notification_id' => $notification->id,
-                    'alert_key' => $alertKey,
-                    'device_id' => $device->id,
-                    'device_name' => $device->name,
-                    'value' => $value,
-                    'occurred_at' => optional($notification->created_at)->toIso8601String() ?? now()->toIso8601String(),
-                ]
-            );
-        } catch (\Throwable $e) {
-            Log::warning('FCM push failed, in-app notification kept', [
-                'notification_id' => $notification->id,
-                'error' => $e->getMessage(),
-            ]);
-        }
+        SendFcmNotification::dispatch($notification->id, [
+            'notification_id' => $notification->id,
+            'alert_key' => $alertKey,
+            'device_id' => $device->id,
+            'device_name' => $device->name,
+            'value' => $value,
+            'occurred_at' => optional($notification->created_at)->toIso8601String() ?? now()->toIso8601String(),
+        ]);
     }
 
     private function recentlyNotified(Device $device, string $alertKey): bool

@@ -69,10 +69,13 @@ Route::delete('/sensor-readings/{id}', [SensorReadingController::class, 'destroy
 // Device Status Log Endpoints (ESP32 status logs - no auth)
 Route::get('/device-status-logs', [DeviceStatusLogController::class, 'index']);
 
-// Notification Endpoints (original behavior - no auth)
-Route::get('/notifications', [NotificationController::class, 'index']);
-Route::get('/notifications/{id}', [NotificationController::class, 'show']);
-Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+// Notification Endpoints (personal - hanya pemilik notifikasi)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/{id}', [NotificationController::class, 'show']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
+});
 
 // Sensor Type Endpoints (public lookup)
 Route::get('/sensor-types', [SensorTypeController::class, 'index']);

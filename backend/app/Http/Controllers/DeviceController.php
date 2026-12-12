@@ -108,8 +108,9 @@ class DeviceController extends Controller
         // Record command to device status log
         $device->statusLog()->create([
             'command' => $validated['command'],
-            'parameters' => json_encode($validated['parameters'] ?? []),
+            'parameters' => $validated['parameters'] ?? [], // cast 'array' pada model yang meng-encode JSON
             'initiated_by' => 'user',
+            'status' => 'command_sent',
         ]);
 
         return response()->json([

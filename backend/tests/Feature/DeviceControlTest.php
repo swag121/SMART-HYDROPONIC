@@ -1,0 +1,78 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Device;
+use App\Models\DeviceStatusLog;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DeviceControlTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $owner;
+
+    private Device $device;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->owner = User::factory()->create();
+        $this->device = Device::create([
+            'user_id' => $this->owner->id,
+            'name' => 'ESP32-1',
+            'status' => 'online',
+        ]);
+    }
+
+    public function test_control_requires_authentication(): void
+    {
+        $this->postJson('/api/devices/'.$this->device->id.'/control', ['command' => 'pompa_on'])
+            ->assertUnauthorized();
+
+        $this->assertSame(0, DeviceStatusLog::count());
+    }
+
+    public function test_owner_command_is_logged_with_command_fields(): void
+    {
+        $this->actingAs($this->owner, 'sanctum')
+            ->postJson('/api/devices/'.$this->device->id.'/control', [
+                'command' => 'pompa_on',
+                'parameters' => ['duration_seconds' => 60],
+            ])
+            ->assertOk()
+            ->assertJsonPath('command', 'pompa_on')
+            ->assertJsonPath('device_id', $this->device->id);
+
+        $log = DeviceStatusLog::sole();
+        $this->assertSame($this->device->id, $log->device_id);
+        $this->assertSame('pompa_on', $log->command);
+        $this->assertSame(['duration_seconds' => 60], $log->parameters);
+        $this->assertSame('user', $log->initiated_by);
+        $this->assertSame('command_sent', $log->status);
+    }
+
+    public function test_other_user_cannot_control_device(): void
+    {
+        $intruder = User::factory()->create();
+
+        $this->actingAs($intruder, 'sanctum')
+            ->postJson('/api/devices/'.$this->device->id.'/control', ['command' => 'pompa_off'])
+            ->assertForbidden();
+
+        $this->assertSame(0, DeviceStatusLog::count());
+    }
+
+    public function test_invalid_command_is_rejected_and_not_logged(): void
+    {
+        $this->actingAs($this->owner, 'sanctum')
+            ->postJson('/api/devices/'.$this->device->id.'/control', ['command' => 'reboot'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('command');
+
+        $this->assertSame(0, DeviceStatusLog::count());
+    }
+}

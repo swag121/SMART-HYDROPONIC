@@ -9,10 +9,20 @@ return new class extends Migration
     /** Run the migrations. */
     public function up(): void
     {
+        // Idempoten: kolom bisa sudah ditambahkan migrasi 2026_12_12_160000
+        // pada database yang drift.
         Schema::table('device_status_logs', function (Blueprint $table) {
-            $table->string('command')->nullable()->after('message');
-            $table->json('parameters')->nullable()->after('command');
-            $table->string('initiated_by')->nullable()->after('parameters');
+            if (! Schema::hasColumn('device_status_logs', 'command')) {
+                $table->string('command')->nullable()->after('message');
+            }
+
+            if (! Schema::hasColumn('device_status_logs', 'parameters')) {
+                $table->json('parameters')->nullable()->after('command');
+            }
+
+            if (! Schema::hasColumn('device_status_logs', 'initiated_by')) {
+                $table->string('initiated_by')->nullable()->after('parameters');
+            }
         });
     }
 
@@ -20,7 +30,11 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('device_status_logs', function (Blueprint $table) {
-            $table->dropColumn(['command', 'parameters', 'initiated_by']);
+            foreach (['command', 'parameters', 'initiated_by'] as $column) {
+                if (Schema::hasColumn('device_status_logs', $column)) {
+                    $table->dropColumn($column);
+                }
+            }
         });
     }
 };

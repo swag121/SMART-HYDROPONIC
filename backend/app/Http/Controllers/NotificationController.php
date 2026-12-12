@@ -8,47 +8,50 @@ use App\Models\Notification;
 class NotificationController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Daftar notifikasi milik pengguna yang sedang login.
      */
-    public function index()
+    public function index(Request $request)
     {
         return response()->json(
-            Notification::orderByDesc('created_at')->orderByDesc('id')->get()
+            $request->user()->notifications()
+                ->orderByDesc('created_at')->orderByDesc('id')->get()
         );
     }
 
     /**
-     * Detail satu notifikasi.
+     * Detail satu notifikasi milik pengguna.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        return response()->json(Notification::findOrFail($id));
+        return response()->json($this->owned($request, $id));
     }
 
     /**
-     * Tandai notifikasi sudah dibaca.
+     * Tandai notifikasi milik pengguna sudah dibaca.
      */
-    public function markRead(string $id)
+    public function markRead(Request $request, string $id)
     {
-        $notification = Notification::findOrFail($id);
+        $notification = $this->owned($request, $id);
         $notification->update(['read' => true]);
 
         return response()->json($notification);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Hapus notifikasi milik pengguna.
      */
-    public function store(Request $request)
+    public function destroy(Request $request, string $id)
     {
-        //
+        $this->owned($request, $id)->delete();
+
+        return response()->json(['message' => 'Deleted']);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Notifikasi hanya bisa diakses pemiliknya; ID saja tidak cukup.
      */
-    public function destroy(string $id)
+    private function owned(Request $request, string $id): Notification
     {
-        //
+        return $request->user()->notifications()->findOrFail($id);
     }
 }
