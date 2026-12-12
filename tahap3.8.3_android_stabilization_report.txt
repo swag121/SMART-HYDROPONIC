@@ -1,0 +1,208 @@
+LAPORAN TAHAP 3.8.3: BUILD ANDROID, STABILISASI, DAN VERIFIKASI RUNTIME
+SMART HYDROPONIC SYSTEM
+==================================================
+
+1. KONDISI AWAL
+--------------------------------------------------
+  - Git: branch master, commit 1900a0d0411db9863b53ca34be0177dde73e54fc
+    (tahap 3.8.2), working tree bersih, 0 ahead 0 behind origin/master.
+  - Remote: https://github.com/swag121/SMART-HYDROPONIC.git
+  - Server uji Tahap 3.8.2 masih hidup di port 8001 (php artisan serve dengan
+    DB_DATABASE=smart_hydroponic_test). Sudah dihentikan pada tahap ini dengan
+    mematikan proses sesi tersebut; port 8001 kini bebas. Server utama port
+    8000 tidak disentuh dan tetap melayani (GET / = 200).
+  - Semua pekerjaan tetap di drive D:.
+
+2. VERSI FLUTTER DAN ANDROID SDK
+--------------------------------------------------
+  Flutter        : 3.50.2 stable (C:\development\flutter)
+  Dart           : 3.14.2
+  DevTools       : 2.61.0
+  Android SDK    : C:\Users\ASUS\AppData\Local\Android\Sdk, platform android-36
+                   (compileSdk 36), build-tools 36.0.0
+  Emulator binary: 37.3.10.0, image sistem tersedia: android-37.0
+  cmdline-tools  : TIDAK ADA (flutter doctor: "cmdline-tools component is
+                   missing", status lisensi tidak diketahui)
+  Perangkat      : tidak ada perangkat Android terhubung. flutter devices
+                   hanya menemukan Windows, Chrome, Edge.
+
+3. GRADLE DAN JAVA
+--------------------------------------------------
+  Gradle wrapper : 9.5.0 (android/gradle/wrapper/gradle-wrapper.properties)
+  Android Gradle Plugin : 9.3.1 (android/settings.gradle.kts)
+  Kotlin         : 2.4.20
+  JAVA_HOME      : C:\Users\ASUS\.jdks\jdk-17.0.21.1+2 (JDK 17, dipakai Gradle)
+  Java di PATH   : 1.8.0_481 (tidak dipakai Gradle, hanya versi default shell)
+  compileOptions : Java 17 (source dan target), kotlin jvmTarget JVM_17
+  Developer Mode Windows : TIDAK aktif (kunci AppModelUnlock tidak ada).
+  Catatan: flutter pub get sempat mengingatkan symlink plugin, tetapi
+  assembleDebug dan assembleRelease tetap berhasil tanpa Developer Mode.
+
+4. HASIL BUILD DEBUG
+--------------------------------------------------
+Perintah:
+  flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+Hasil: BERHASIL.
+  Durasi Gradle: 320,1 detik (termasuk unduh dan pasang platform android-34
+  dan android-35 otomatis oleh Gradle).
+  Berkas: build\app\outputs\flutter-apk\app-debug.apk (179 MB, semua ABI).
+Verifikasi isi APK dengan aapt (bukan asumsi):
+  package      : com.example.mobile_app
+  versionName  : 1.0.0, versionCode 1
+  minSdk 24, targetSdk 36, compileSdk 36
+  permission   : android.permission.INTERNET (ada)
+  label        : Smart Hydroponic
+
+5. HASIL BUILD RELEASE
+--------------------------------------------------
+Perintah:
+  flutter build apk --release --dart-define=API_BASE_URL=https://YOUR_API_DOMAIN/api
+Hasil: BERHASIL membangun, TETAPI BELUM SIAP PRODUKSI.
+  Berkas: build\app\outputs\flutter-apk\app-release.apk (47,8 MB)
+  Verifikasi aapt: INTERNET ada, label Smart Hydroponic, minSdk 24,
+  targetSdk 36, dan atribut usesCleartextTraffic TIDAK ada (benar, release
+  menolak HTTP biasa).
+
+Alasan belum siap produksi (harus diselesaikan sebelum rilis):
+  a. Domain API masih placeholder https://YOUR_API_DOMAIN/api. Belum ada
+     domain HTTPS nyata.
+  b. build.gradle.kts masih menandatangani release dengan debug keystore
+     ("TODO: Add your own signing config"). APK ini tidak bisa dipublikasikan.
+  c. applicationId masih com.example.mobile_app (placeholder bawaan).
+  d. Belum ada keystore produksi maupun kebijakan versi aplikasi.
+
+6. LOKASI APK
+--------------------------------------------------
+  D:\SMART-HYDROPONIC\mobile_app\build\app\outputs\flutter-apk\app-debug.apk
+  D:\SMART-HYDROPONIC\mobile_app\build\app\outputs\flutter-apk\app-release.apk
+Folder build/ diabaikan oleh mobile_app/.gitignore, jadi APK tidak masuk Git
+dan tetap tersedia sebagai hasil build lokal.
+
+7. HASIL PENGUJIAN EMULATOR
+--------------------------------------------------
+TIDAK DILAKUKAN, dan tidak bisa dilakukan pada lingkungan ini.
+Bukti:
+  - flutter emulators --create --name smarthydro gagal dengan pesan
+    "avdmanager is missing from the Android SDK".
+  - Tidak ada AVD di C:\Users\ASUS\.android\avd.
+  - cmdline-tools (yang berisi avdmanager dan sdkmanager) tidak terpasang,
+    dan flutter doctor menandai lisensi SDK belum diterima.
+  - Hypervisor Windows (VBS/Hyper-V) tidak aktif, sehingga emulator pun akan
+    berjalan lambat walau AVD tersedia.
+Tidak ada klaim pengujian emulator pada laporan ini.
+
+8. HASIL PENGUJIAN PERANGKAT FISIK
+--------------------------------------------------
+TIDAK DILAKUKAN. flutter devices tidak mendeteksi perangkat Android apa pun
+(hanya Windows, Chrome, Edge). Tidak ada kabel ADB atau perangkat yang aktif.
+Karena itu langkah runtime 1 sampai 13 pada instruksi tahap ini tidak bisa
+dibuktikan di perangkat, dan tidak diklaim berhasil.
+
+9. HASIL KONEKSI LARAVEL
+--------------------------------------------------
+  - MySQL 8.4.3 hidup di port 3306 (database smart_hydroponic).
+  - Laravel port 8000 hidup: GET / = 200, GET /api/devices = 200 (array
+    kosong), GET /api/auth/me = 401 tanpa token. Ini membuktikan API nyata
+    dan aturan token berjalan.
+  - Server uji port 8001 (database uji) dihentikan; port bebas.
+  - Base URL aplikasi: lewat --dart-define=API_BASE_URL. Default di
+    lib/config/api_config.dart adalah http://10.0.2.2:8000/api (emulator).
+    Untuk HP fisik harus memakai IP LAN komputer, bukan localhost.
+  - APK debug di-build dengan define http://10.0.2.2:8000/api; APK release
+    di-build dengan placeholder https.
+
+10. HASIL PEMERIKSAAN AUTENTIKASI
+--------------------------------------------------
+Autentikasi tidak diubah pada tahap ini. Kondisi dari Tahap 3.8.2 yang
+terverifikasi ulang:
+  - Endpoint /api/auth/register, /login, /me, /logout aktif (25 rute total).
+  - php artisan test: 15 passed (52 assertions), termasuk logout mencabut
+    token dan token basi ditolak 401.
+  - flutter test: 66 lulus, termasuk login hanya berpindah setelah token,
+    SessionGate mengarahkan sesuai status token, dan logout membersihkan
+    token.
+  - Token disimpan di secure storage (flutter_secure_storage 9.2.4), bukan
+    file biasa.
+
+11. HASIL PEMERIKSAAN KEAMANAN
+--------------------------------------------------
+Yang diperbaiki pada tahap ini:
+  a. AndroidManifest utama sebelumnya TIDAK memuat izin INTERNET (hanya ada
+     di manifest debug dan profile). Artinya APK release tidak akan bisa
+     memanggil API. Izin INTERNET ditambahkan di manifest utama.
+  b. HTTP lokal untuk pengembangan: atribut usesCleartextTraffic hanya
+     ditambahkan pada manifest debug dan profile. Manifest utama dan APK
+     release tetap menolak HTTP biasa. Keamanan Android tidak dimatikan
+     secara global.
+  c. Label aplikasi di perangkat diubah dari "mobile_app" menjadi
+     "Smart Hydroponic".
+
+Hasil audit lain:
+  - flutter analyze: 23 issue, semuanya info deprecated_member_use
+    (package:flutter/material.dart). 0 error, 0 warning.
+  - Tidak ada .env, keystore, atau file kredensial di dalam Git
+    (git ls-files diperiksa). Backup SQL berada di storage/app/backup dan
+    diabaikan oleh .gitignore.
+  - APK tidak masuk Git (build/ diabaikan).
+  - Tidak ada password atau token yang dicetak pada laporan ini atau pada
+    log aplikasi.
+  - Catatan keamanan yang masih terbuka: release memakai debug signing key dan
+    applicationId placeholder. Keduanya harus diganti sebelum distribusi.
+
+12. KENDALA YANG BELUM SELESAI
+--------------------------------------------------
+1. Pengujian runtime Android (emulator maupun HP) belum bisa dilakukan:
+   tidak ada perangkat, tidak ada AVD, avdmanager tidak terpasang.
+   Langkah perbaikan: pasang Android cmdline-tools lewat Android Studio SDK
+   Manager, terima lisensi (flutter doctor --android-licenses), buat AVD
+   (flutter emulators --create), lalu jalankan
+   flutter run -d <emulator> --dart-define=API_BASE_URL=http://10.0.2.2:8000/api.
+   Alternatif: sambungkan HP Android dengan USB debugging dan pakai
+   --dart-define=API_BASE_URL=http://IP-LAN-PC:8000/api.
+2. Release belum punya domain HTTPS, keystore produksi, dan applicationId
+   final.
+3. Verifikasi OTP, lupa dan reset kata sandi masih belum ada endpoint.
+4. 32 layar desain Figma belum dibuat (di luar ruang lingkup).
+5. MySQL masih harus dinyalakan manual atau lewat Auto start Laragon.
+
+13. STATUS GITHUB
+--------------------------------------------------
+Commit tahap ini dibuat setelah laporan selesai, hanya memuat tiga perubahan
+manifest Android dan laporan ini. Di-push ke master tanpa force, lalu HEAD
+lokal dan origin/master diverifikasi sama dan working tree bersih.
+
+14. LANGKAH PENGGUNA UNTUK MEMASANG DAN MENCOBA APK
+--------------------------------------------------
+Prasyarat:
+  1. Nyalakan MySQL Laragon.
+  2. Jalankan backend: cd D:\SMART-HYDROPONIC\backend && php artisan serve
+     (tetap di port 8000).
+  3. Pastikan komputer dan HP berada di jaringan yang sama, catat IP LAN
+     komputer (ipconfig).
+
+A. Memakai emulator Android (setelah cmdline-tools dan AVD tersedia):
+   flutter emulators --launch <nama-avd>
+   flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+   atau pasang APK yang sudah dibangun:
+   adb install -r build\app\outputs\flutter-apk\app-debug.apk
+
+B. Memakai HP fisik:
+   flutter build apk --debug --dart-define=API_BASE_URL=http://IP-LAN-PC:8000/api
+   lalu adb install -r build\app\outputs\flutter-apk\app-debug.apk
+   (aktifkan "Instal dari sumber tidak dikenal" untuk ADB atau file manager)
+
+C. Setelah aplikasi terbuka:
+   1. Splash dan pemeriksaan sesi berjalan; tanpa token langsung ke halaman
+      masuk.
+   2. Pilih "Daftar Sekarang", isi nama, email, kata sandi minimal 8 karakter.
+   3. Setelah berhasil, aplikasi masuk ke Beranda.
+   4. Buka tab Perangkat, Notifikasi, Pengaturan.
+   5. Tombol Keluar di Pengaturan mencabut token dan kembali ke halaman masuk.
+   6. Tanpa perangkat ESP32, nilai sensor tampil "--" dan status "Belum
+      terhubung"; tidak ada data contoh.
+
+Catatan: APK release yang ada sekarang hanya bukti pipeline build. Jangan
+dipasang untuk penggunaan nyata karena masih menunjuk domain placeholder dan
+ditandatangani dengan debug key.
+
+TAHAP 3.8.3 SELESAI. TAHAP 3.8.4 TIDAK DIMULAI.
