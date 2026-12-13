@@ -1,13 +1,23 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// Kanvas desain resmi: koordinat tetap 412 px (lebar PNG), diskalakan utuh
-/// ke lebar perangkat. Tinggi>layar digulir sehingga tidak ada overflow.
-/// Semua angka x/y/width/height memakai satuan piksel desain apa adanya.
+/// Kanvas desain resmi: koordinat tetap selebar PNG sumber (default 412),
+/// diskalakan utuh ke lebar perangkat. Tinggi>layar digulir sehingga tidak ada
+/// overflow. Semua angka x/y/width/height memakai satuan piksel desain apa
+/// adanya.
 class DesignCanvas extends StatelessWidget {
-  const DesignCanvas({super.key, required this.height, required this.children});
+  const DesignCanvas({
+    super.key,
+    required this.height,
+    required this.children,
+    this.width = 412,
+  });
 
-  static const double width = 412;
+  static const double defaultWidth = 412;
+
+  /// Lebar kanvas = lebar isi PNG sumber. Ekspor kebun/tanaman memakai 390 px,
+  /// jadi angkanya tidak boleh dibagi 412 saat dipetakan.
+  final double width;
 
   /// Tinggi kanvas desain (917/921 px sesuai PNG sumber).
   final double height;

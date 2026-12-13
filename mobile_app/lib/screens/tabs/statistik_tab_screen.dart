@@ -75,10 +75,13 @@ class _StatistikTabScreenState extends State<StatistikTabScreen> {
     final ph = _avgPh;
     final tds = _avgTds;
 
+    // Kanvas 866 = tepi bawah tombol Ekspor PDF pada PNG (bbox y1..866), bukan
+    // 921-84: `laporan panen.png` adalah halaman penuh tanpa bilah tab, jadi
+    // memotong 84 px di sini memotong tombolnya.
     return ColoredBox(
       color: DColor.bg,
       child: DesignCanvas(
-        height: 837,
+        height: 866,
         children: [
           // Tombol kembali bundar putih + judul (terukur y57..96)
           const DBox(x: 28, y: 57, width: 40, height: 40, radius: 20),

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
+import '../config/preview_mode.dart';
 
 class ApiException implements Exception {
   ApiException(this.message, [this.statusCode, this.body]);
@@ -15,6 +16,20 @@ class ApiException implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// Dilempar saat aksi tulis dicoba dari galeri UI Preview.
+///
+/// Turunan [ApiException] supaya layar yang sudah menangani galat API
+/// menampilkan pesan ini apa adanya, bukan "tidak dapat terhubung".
+class PreviewWriteBlocked extends ApiException {
+  PreviewWriteBlocked(String method, String path)
+      : method = method,
+        path = path,
+        super('Mode pratinjau: aksi tulis diblokir ($method $path)');
+
+  final String method;
+  final String path;
 }
 
 class ApiClient {
@@ -54,6 +69,7 @@ class ApiClient {
   }
 
   Future<dynamic> post(String path, {Object? body, String? token}) async {
+    _blockInPreview('POST', path);
     final uri = Uri.parse('$baseUrl$path');
     try {
       final response = await _client
@@ -78,6 +94,7 @@ class ApiClient {
 
   
   Future<dynamic> put(String path, {Object? body, String? token}) async {
+    _blockInPreview('PUT', path);
     final uri = Uri.parse('$baseUrl$path');
     try {
       final response = await _client
@@ -101,6 +118,7 @@ class ApiClient {
   }
 
   Future<dynamic> delete(String path, {String? token}) async {
+    _blockInPreview('DELETE', path);
     final uri = Uri.parse('$baseUrl$path');
     try {
       final response = await _client
@@ -121,6 +139,15 @@ class ApiClient {
     } catch (_) {
       throw ApiException('Tidak dapat terhubung ke server');
     }
+  }
+
+  /// Gerbang tunggal untuk semua request tulis.
+  ///
+  /// Dipanggil sebelum `try`, jadi galatnya tetap [PreviewWriteBlocked] dan
+  /// tidak berubah menjadi "Tidak dapat terhubung ke server", dan tidak ada
+  /// request yang dibuat.
+  void _blockInPreview(String method, String path) {
+    if (PreviewMode.isActive) throw PreviewWriteBlocked(method, path);
   }
 
   dynamic _decode(String body) {

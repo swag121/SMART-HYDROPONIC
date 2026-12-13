@@ -1,0 +1,137 @@
+# SMART HYDRO — EXECUTION CHECKPOINT
+
+Diperbarui: 13 Desember 2026, 21:10 (setelah Tahap B5 — Detail Sensor & Pengaturan Sensor)
+
+## Tahap terakhir
+
+**Tahap B5 — Detail Sensor & Pengaturan Sensor: SELESAI & terverifikasi.**
+Laporan: `TAHAP_B5_SENSOR_DETAIL_PENGATURAN_REPORT.md`.
+
+Tahap sebelumnya (masih belum di-commit): Tahap 0 (bug bottom navigation) dan Tahap B4
+(`TAHAP_B4_TANAMAN_KEBUN_REPORT.md`, `UI_PREVIEW_MODE_REPORT.md`).
+
+## Yang dikerjakan di B5
+
+### Backend (nyata, bukan stub)
+- `backend/database/migrations/2026_12_13_160000_add_threshold_columns_to_sensor_settings_table.php`
+  — menambah `device_id`, `sensor`, `min_value`, `max_value` + unik (device_id, sensor)
+  ke tabel `sensor_settings` yang sudah ada sejak 3.9.8. Migrasi lama tidak diubah.
+- `backend/app/Models/SensorSetting.php` — fillable, cast float, relasi `device()`.
+- `backend/app/Http/Controllers/SensorSettingController.php` — `index` & `update`.
+- `backend/routes/api.php` — `GET/PUT /api/devices/{id}/sensor-settings` di grup
+  `auth:sanctum`; bukan pemilik → 404 (pola `DeviceController@show`).
+- `backend/tests/Feature/SensorSettingTest.php` — 9 tes / 29 asersi.
+
+Kontrak:
+```
+GET  /api/devices/{id}/sensor-settings -> [{device_id, sensor, min_value, max_value}]
+PUT  /api/devices/{id}/sensor-settings  {"thresholds":[{"sensor":"ph","min":6,"max":7}, ...]}
+sensor in ph|tds|temp - min < max (422) - null = ambang dikosongkan
+```
+
+### Flutter
+- `mobile_app/lib/models/sensor_threshold.dart` (baru)
+- `mobile_app/lib/services/sensor_service.dart` — `getThresholds`, `saveThresholds`
+- `mobile_app/lib/screens/sensors/sensor_detail_screen.dart` — dibangun ulang 1:1
+  dari `detail sensor.png` (chip 5 metrik, kartu nilai, grafik CustomPainter,
+  ringkasan hari ini, riwayat)
+- `mobile_app/lib/screens/sensors/sensor_settings_screen.dart` — 1:1 dari
+  `pengaturan sensor.png` (3 kartu ambang, reset, simpan nyata)
+- `mobile_app/lib/widgets/design_kit.dart` — `DField` dapat `fillColor`/`borderColor`
+- `mobile_app/lib/screens/dashboard/dashboard_screen.dart` — kartu "Kondisi air"
+  membuka Detail Sensor (sasaran ketuk 33,136,348x222)
+- `mobile_app/lib/screens/devices/device_detail_screen.dart` — kirim `{id,name}`
+- `mobile_app/lib/dev/ui_preview_catalog.dart` — 2 entri jadi `selesai`
+- `mobile_app/test/sensor_screens_test.dart` — 24 tes
+- `mobile_app/test/ui_preview_test.dart` — 31 selesai / 7 sebagian / 17 belum, 34 pembuka
+
+## Verifikasi (bukti, bukan klaim)
+
+Geometri diukur dari screenshot emulator 1080x2400 @420 yang diskalakan ke lebar 412
+terhadap PNG asli:
+
+| Elemen | PNG | Emulator | Selisih |
+|---|---|---|---|
+| Kartu nilai hijau | x22..385 y142..276 | sama | 0 px |
+| Kartu grafik | x24..387 y293..608 | y293..607 | 1 px |
+| Ringkasan | x24..387 y647..723 | sama | 0 px |
+| Riwayat | x24..387 y761..818 | sama | 0 px |
+| Chip 5 metrik | y86..120 w 67/80/93/59/38 | sama | 0 px |
+| Kartu pengaturan 1 / 3 | x32..381 y160..301 / y468..609 | sama | 0 px |
+| Kartu pengaturan 2 | y314..455 | y314..454 | 1 px |
+| Baris reset | x33..380 y626..665 | x33..379 y626..663 | 1-2 px |
+| Tombol simpan | x32..381 y684..731 | x32..380 y684..729 | 1-2 px |
+
+Data di layar berasal dari server: pH 6.6, "Diperbarui 04:06:30", badge **Normal**
+(ambang 6..7 tersimpan), pengaturan menampilkan 6/7 - 800/1200 - 22/28 hasil PUT nyata
+(bukan nilai contoh).
+Bukti: `design_audit/detail_sensor_emu.png`, `design_audit/pengaturan_sensor_emu.png`.
+
+## Hasil tes
+
+- `flutter analyze lib`: **0 error, 0 warning** (50 info deprecation lama, di luar B5)
+- `flutter test`: **216 lulus** (baseline 174; termasuk 24 tes sensor baru)
+- `php artisan test`: **101 lulus / 365 asersi** (baseline 92; +9 `SensorSettingTest`)
+- `flutter build apk --debug`: sukses, terpasang di emulator
+- Data uji sudah dihapus: `users 3, devices 0, readings 0, sensor_settings 0`
+- Tidak ada data sensor palsu: layar hanya menampilkan respons API; metrik tanpa
+  kolom backend (Kelembapan, Air) tampil "--"
+
+## Status 55 desain
+
+| Status | Jumlah |
+|---|---|
+| Selesai | 31 |
+| Sebagian | 7 |
+| Belum | 17 |
+| Terintegrasi API nyata | 19 |
+
+## Status Git
+
+- HEAD `723ba05` = `origin/master` (belum ada commit B4/B5).
+- 14 berkas tracked termodifikasi + 116 entri untracked (B4 + B5 + artefak laporan).
+- Belum ada `reset --hard`, `clean`, `add .`, atau force push.
+
+**Catatan penting untuk commit B5:** beberapa berkas B5 mengimpor berkas B4 yang
+belum di-commit (`lib/config/preview_mode.dart`, `lib/screens/garden/*`,
+`lib/screens/settings/*`, `lib/screens/preview/*`, `lib/models/plant.dart`,
+`lib/models/activity_log.dart`, `lib/services/plant_service.dart`,
+`lib/services/activity_service.dart`, `lib/utils/format_tanggal.dart`,
+`lib/screens/sensors/riwayat_aktivitas_screen.dart`, `lib/dev/ui_preview_catalog.dart`,
+`mobile_app/assets/images/garden/`). Commit B5 tanpa berkas itu membuat HEAD tidak
+bisa dikompilasi.
+
+## Kendala / batas yang jujur
+
+- Bilah tab di `detail sensor.png` (y838) tidak digambar: layar dibuka dari Beranda.
+- Ikon kanan-atas PNG dipakai sebagai tombol Pengaturan Sensor; bentuk ikon berbeda.
+- Chip "Kelembapan"/"Air" selalu "--" (belum ada kolom di `sensor_readings`).
+- "Reset ke Default Tanaman" mengosongkan ambang, bukan memuat bawaan tanaman —
+  tabel `plants` belum ada (lihat `docs/API_CONTRACT_PLANTS.md`).
+- Grafik memakai pembacaan nyata sehingga bentuk garis tidak identik dengan contoh
+  PNG; tanpa data tampil pesan kosong, bukan angka contoh.
+- Login akun uji baru sempat gagal ("Email atau kata sandi salah") karena kata sandi
+  berbeda dengan saat registrasi; verifikasi akhir berhasil setelah diisi ulang —
+  bukan bug aplikasi.
+
+## 17 desain BELUM (prioritas berikutnya)
+
+1. `detail peringatan` - `perangkat notifikasi` - `peringatan mati pompa iar`
+   (prioritas user; memakai `GET /notifications/{id}` yang sudah ada)
+2. `Analisis AI`
+3. `detail perangkat bibit`
+4. 3 layar `Pengaturan awal *`
+5. 5 layar Wi-Fi (`ganti wifi`, 3 state, `berhasil di ganti`)
+6. 4 layar `Update Firmware *`
+
+## Cara melanjutkan (perintah yang sudah terbukti)
+
+```
+D:/Laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysqld.exe --datadir=D:/Laragon/data/mysql-8 --console
+cd /d/SMART-HYDROPONIC/backend && php artisan serve --host=0.0.0.0 --port=8000
+cd /d/SMART-HYDROPONIC/mobile_app && flutter build apk --debug && adb install -r build/app/outputs/flutter-apk/app-debug.apk
+# OCR bukti: powershell -NoProfile -File tools/ocr_winrt.ps1 '<path png>'  (path wajib kutip tunggal)
+```
+
+Catatan sesi: cadangan checkpoint B4 disimpan di
+`C:\Users\ASUS\AppData\Local\hermes\cache\scratch\checkpoint_b4_backup.md`.

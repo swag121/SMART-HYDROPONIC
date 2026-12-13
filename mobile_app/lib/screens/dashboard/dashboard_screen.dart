@@ -7,6 +7,7 @@ import '../../services/device_service.dart';
 import '../../services/sensor_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/design_canvas.dart';
+import '../garden/tambah_tanaman_screen.dart';
 
 /// Beranda sesuai kanvas desain resmi.
 ///
@@ -66,26 +67,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _loading = false;
       });
     }
-  }
-
-  void _notYetAvailable(String fitur) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: const Text('Belum tersedia',
-            style: TextStyle(fontSize: 17, color: AppColors.inkStrong)),
-        content: Text('$fitur belum tersedia di aplikasi ini.',
-            style: const TextStyle(fontSize: 14, color: AppColors.inkMuted)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Mengerti',
-                style: TextStyle(color: AppColors.inkLink)),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -295,6 +276,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         _pillButton(
           label: 'Tambah Tanaman Manual',
+          // Membuka form tanaman sungguhan (lihat screens/garden).
           x: 60,
           y: 660,
           w: 292,
@@ -302,7 +284,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           fill: AppColors.surface,
           ink: AppColors.buttonPrimaryInk,
           outline: AppColors.buttonOutline,
-          onTap: () => _notYetAvailable('Fitur tanaman'),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const TambahTanamanScreen(),
+          )),
         ),
       ];
 
@@ -315,6 +299,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _text(device.name, 35, 75, 20,
           color: AppColors.inkLink, weight: FontWeight.w700, width: 300),
       _card(33, 136, 348, 222, AppColors.surface),
+      // Kartu "Kondisi air" membuka Detail Sensor; sasaran ketuk tidak
+      // mengubah gambar karena duduk di bawah teks kartu.
+      Positioned(
+        left: 33,
+        top: 136,
+        width: 348,
+        height: 222,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.pushNamed(
+            context,
+            '/sensor-detail',
+            arguments: {'id': device.id, 'name': device.name},
+          ),
+        ),
+      ),
       _text('Kondisi air', 54, 157, 16,
           color: AppColors.inkStrong, weight: FontWeight.w600, width: 200),
       _text(
@@ -354,7 +354,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         h: 46,
         fill: AppColors.primary,
         ink: Colors.white,
-        onTap: () => _notYetAvailable('Fitur tanaman'),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => const TambahTanamanScreen(),
+        )),
       ),
       _text('Kontrol cepat', 34, 559, 13,
           color: AppColors.inkStrong, weight: FontWeight.w600, width: 160),

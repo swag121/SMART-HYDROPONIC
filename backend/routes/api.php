@@ -10,6 +10,7 @@ use App\Http\Controllers\DeviceStatusLogController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\SensorSettingController;
 
 use App\Http\Controllers\ProfileController;
 /*
@@ -50,6 +51,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/devices', [DeviceController::class, 'store']);
     Route::put('/devices/{id}', [DeviceController::class, 'update']);
     Route::delete('/devices/{id}', [DeviceController::class, 'destroy']);
+    // Ambang batas sensor per perangkat (layar "pengaturan sensor")
+    Route::get('/devices/{id}/sensor-settings', [SensorSettingController::class, 'index']);
+    Route::put('/devices/{id}/sensor-settings', [SensorSettingController::class, 'update']);
 });
 
 // Device Control Endpoint (NEW - requires auth)

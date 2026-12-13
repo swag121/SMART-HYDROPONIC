@@ -73,7 +73,11 @@ class DeviceDetailScreen extends StatelessWidget {
             icon: Icons.tune,
             title: 'Pengaturan Sensor',
             subtitle: 'Ambang batas pH, TDS, dan suhu',
-            onTap: () => Navigator.pushNamed(context, AppRoutes.sensorSettings),
+            onTap: () => Navigator.pushNamed(
+              context,
+              AppRoutes.sensorSettings,
+              arguments: {'id': deviceId, 'name': deviceName},
+            ),
           ),
         ],
       ),

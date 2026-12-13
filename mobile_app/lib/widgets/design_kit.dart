@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Palet & primitif terukur dari PNG resmi (kontrol perangkat.png,
 /// jadwal perangkat.png, tambah jadwal.png). Semua angka = piksel desain.
@@ -21,6 +22,16 @@ class DColor {
   static const trackOff = Color(0xFFD3DCD6);
   static const trackDisabled = Color(0xFFE4E7E3);
   static const danger = Color(0xFFB14B42); // "Hapus Perangkat" diukur
+
+  // --- Toko ekspor 390 px: kebun saya 1/2, tambah tanaman, detail tanaman.
+  // Latar ekspor ini terukur #F5F5EF, bukan #F1EFE8 seperti ekspor 412 px.
+  static const bgGarden = Color(0xFFF5F5EF);
+  static const inkDeep = Color(0xFF203D31); // judul kartu & angka
+  static const muted = Color(0xFF718178); // label kecil di dalam kartu
+  static const paleText = Color(0xFFB7C0B8); // subjudul halaman
+  static const hintFaint = Color(0xFFB3BBB3); // placeholder input
+  static const panelSoft = Color(0xFFE8F3E9); // panel estimasi panen
+  static const selectedSoft = Color(0xFFEAF4ED); // kartu jenis terpilih
 }
 
 /// Teks pada koordinat desain. [y] = tepi atas tinta huruf di PNG; kotak teks
@@ -293,6 +304,111 @@ class DBack extends StatelessWidget {
           onTap: onTap ?? () => Navigator.of(context).maybePop(),
           child: const Center(
             child: Icon(Icons.arrow_back_ios_new, size: 17, color: DColor.ink),
+          ),
+        ),
+      );
+}
+
+/// Kolom isian pada koordinat desain (kotak putih radius 12).
+/// [obscureText] dipakai layar password; [readOnly] + [onTap] untuk pemilih.
+class DField extends StatelessWidget {
+  const DField({
+    super.key,
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+    required this.controller,
+    required this.hint,
+    this.keyboard,
+    this.inputFormatters,
+    this.readOnly = false,
+    this.onTap,
+    this.suffix,
+    this.showChevron = false,
+    this.obscureText = false,
+    this.autofocus = false,
+    this.onChanged,
+    this.fillColor = Colors.white,
+    this.borderColor,
+  });
+
+  final double x;
+  final double y;
+  final double width;
+  final double height;
+  final TextEditingController controller;
+  final String hint;
+  final TextInputType? keyboard;
+  final List<TextInputFormatter>? inputFormatters;
+  final bool readOnly;
+  final VoidCallback? onTap;
+  final String? suffix;
+  final bool showChevron;
+  final bool obscureText;
+  final bool autofocus;
+  final ValueChanged<String>? onChanged;
+
+  /// Isi & tepi kotak. Bawaan putih tanpa tepi; layar `pengaturan sensor.png`
+  /// memakai isi #F6F8F5 dengan tepi tipis.
+  final Color fillColor;
+  final Color? borderColor;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: x,
+        top: y,
+        width: width,
+        height: height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: fillColor,
+            borderRadius: BorderRadius.circular(12),
+            border: borderColor == null
+                ? null
+                : Border.all(color: borderColor!, width: 1.5),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  readOnly: readOnly,
+                  onTap: onTap,
+                  keyboardType: keyboard,
+                  inputFormatters: inputFormatters,
+                  obscureText: obscureText,
+                  autofocus: autofocus,
+                  onChanged: onChanged,
+                  style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: DColor.ink),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
+                    hintText: hint,
+                    hintStyle: const TextStyle(
+                        fontSize: 12, color: DColor.hintFaint),
+                    contentPadding: const EdgeInsets.only(
+                        left: 13, top: 13, bottom: 13),
+                  ),
+                ),
+              ),
+              if (suffix != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Text(suffix!,
+                      style: const TextStyle(
+                          fontSize: 10, color: DColor.inkSoft)),
+                ),
+              if (showChevron)
+                const Padding(
+                  padding: EdgeInsets.only(right: 12),
+                  child: Icon(Icons.keyboard_arrow_down,
+                      size: 16, color: DColor.muted),
+                ),
+            ],
           ),
         ),
       );

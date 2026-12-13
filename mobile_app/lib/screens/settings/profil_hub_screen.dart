@@ -1,10 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 import '../../widgets/design_canvas.dart';
 import '../devices/manajemen_perangkat_screen.dart';
 import '../notifications/notifikasi_screen.dart';
+import '../preview/ui_preview_gallery_screen.dart';
+import '../sensors/riwayat_aktivitas_screen.dart';
+import '../settings/edit_profil_screen.dart';
+import '../settings/panduan_bantuan_screen.dart';
 import '../settings/settings_screen.dart';
+import '../settings/ubah_password_screen.dart';
 
 /// Tab Profil sementara: menjaga akses ke Perangkat, Notifikasi, dan
 /// Pengaturan setelah navigasi menjadi 5 tab. Layar Profil sendiri baru
@@ -20,6 +26,30 @@ class ProfilHubScreen extends StatelessWidget {
     final rows = <_Entry>[
       _Entry('Profil Saya', Icons.person_outline,
           () => Navigator.pushNamed(context, '/profile')),
+      _Entry('Edit Profil', Icons.edit_outlined, () {
+        Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => const EditProfilScreen()));
+      }),
+      _Entry('Ubah Password', Icons.lock_outline, () {
+        Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => const UbahPasswordScreen()));
+      }),
+      _Entry('Riwayat Aktivitas', Icons.history, () {
+        Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => const RiwayatAktivitasScreen()));
+      }),
+      _Entry('Panduan & Bantuan', Icons.help_outline, () {
+        Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => const PanduanBantuanScreen()));
+      }),
       _Entry('Manajemen Perangkat', Icons.devices_outlined, () {
         Navigator.push(
             context,
@@ -41,6 +71,16 @@ class ProfilHubScreen extends StatelessWidget {
                 builder: (_) => SettingsScreen(onLogout: onLogout))),
       ),
     ];
+
+    // Pintu masuk galeri pratinjau desain, hanya ada di build debug.
+    if (kDebugMode) {
+      rows.add(_Entry('UI Preview (debug)', Icons.grid_view_outlined, () {
+        Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => const UiPreviewGalleryScreen()));
+      }));
+    }
 
     return ColoredBox(
       color: AppColors.background,

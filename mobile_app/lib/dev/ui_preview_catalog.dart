@@ -1,0 +1,154 @@
+import 'package:flutter/widgets.dart';
+
+import '../screens/auth/forgot_password_screen.dart';
+import '../screens/auth/login_screen.dart';
+import '../screens/auth/otp_verification_screen.dart';
+import '../screens/auth/password_success_screen.dart';
+import '../screens/auth/register_screen.dart';
+import '../screens/auth/reset_password_screen.dart';
+import '../screens/dashboard/dashboard_screen.dart';
+import '../screens/garden/detail_tanaman_screen.dart';
+import '../screens/garden/kebun_saya_screen.dart';
+import '../screens/garden/tambah_tanaman_screen.dart';
+import '../screens/devices/manajemen_perangkat_screen.dart';
+import '../screens/sensors/riwayat_aktivitas_screen.dart';
+import '../screens/sensors/sensor_detail_screen.dart';
+import '../screens/sensors/sensor_settings_screen.dart';
+import '../screens/settings/edit_profil_screen.dart';
+import '../screens/settings/panduan_bantuan_screen.dart';
+import '../screens/settings/ubah_password_screen.dart';
+import '../screens/notifications/notifikasi_screen.dart';
+import '../screens/tabs/jadwal_tab_screen.dart';
+import '../screens/tabs/kontrol_tab_screen.dart';
+import '../screens/tabs/statistik_tab_screen.dart';
+import '../screens/tabs/tambah_jadwal_screen.dart';
+
+/// Status implementasi tiap desain resmi. Angka mengikuti tracker induk:
+/// 25 selesai, 7 sebagian, 23 belum dari 55 PNG.
+enum PreviewStatus { selesai, sebagian, belum }
+
+/// Satu berkas desain resmi beserta padanan layarnya.
+///
+/// [builder] hanya diisi kalau layarnya ada dan bisa dibuka tanpa data
+/// perangkat. Kalau null, galeri hanya menampilkan status.
+class PreviewEntry {
+  const PreviewEntry({
+    required this.png,
+    required this.title,
+    required this.status,
+    this.builder,
+    this.writeAction = false,
+    this.note = '',
+  });
+
+  final String png;
+  final String title;
+  final PreviewStatus status;
+  final Widget Function()? builder;
+
+  /// Layar memuat aksi yang menulis ke server (kontrol, jadwal, akun).
+  final bool writeAction;
+  final String note;
+}
+
+class PreviewGroup {
+  const PreviewGroup(this.name, this.entries);
+
+  final String name;
+  final List<PreviewEntry> entries;
+}
+
+/// Seluruh 55 desain resmi, dikelompokkan per fitur.
+final List<PreviewGroup> previewCatalog = [
+  PreviewGroup('Autentikasi', [
+    PreviewEntry(png: 'Buat Pw baru.png', title: "Buat Password Baru", status: PreviewStatus.selesai, builder: () => const ResetPasswordScreen(), writeAction: true, note: 'audit PNG ulang'),
+    PreviewEntry(png: 'login 1.png', title: "Login (varian 1)", status: PreviewStatus.selesai, builder: () => const LoginScreen(), writeAction: false, note: 'audit PNG ulang'),
+    PreviewEntry(png: 'login.png', title: "Login", status: PreviewStatus.selesai, builder: () => const LoginScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'login-1.png', title: "Login (varian 2)", status: PreviewStatus.selesai, builder: () => const LoginScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'login-2.png', title: "Login (varian 3)", status: PreviewStatus.selesai, builder: () => const LoginScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'Lupa Password.png', title: "Lupa Password", status: PreviewStatus.selesai, builder: () => const ForgotPasswordScreen(), writeAction: true, note: ''),
+    PreviewEntry(png: 'OTP Lup Pw.png', title: "OTP Lupa Password", status: PreviewStatus.selesai, builder: () => const OtpVerificationScreen(), writeAction: true, note: ''),
+    PreviewEntry(png: 'OTP.png', title: "Verifikasi OTP", status: PreviewStatus.selesai, builder: () => const OtpVerificationScreen(), writeAction: true, note: ''),
+    PreviewEntry(png: 'Pw berhasil diganti.png', title: "Password Berhasil Diganti", status: PreviewStatus.selesai, builder: () => const PasswordSuccessScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'register.png', title: "Registrasi", status: PreviewStatus.selesai, builder: () => const RegisterScreen(), writeAction: true, note: ''),
+  ]),
+  PreviewGroup('Beranda', [
+    PreviewEntry(png: 'Beranda · Kebun Mary.png', title: "Beranda Kebun Mary", status: PreviewStatus.selesai, builder: () => const DashboardScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'Beranda · Kebun Mary-1.png', title: "Beranda Kebun Mary 1", status: PreviewStatus.selesai, builder: () => const DashboardScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'Beranda · Kebun Mary-2.png', title: "Beranda Kebun Mary 2", status: PreviewStatus.selesai, builder: () => const DashboardScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'beranda 2.png', title: "Beranda (varian 2)", status: PreviewStatus.selesai, builder: () => const DashboardScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'beranda.png', title: "Beranda", status: PreviewStatus.selesai, builder: () => const DashboardScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'kebun marry.png', title: "Beranda Kebun (terisi)", status: PreviewStatus.selesai, builder: () => const DashboardScreen(), writeAction: false, note: ''),
+  ]),
+  PreviewGroup('Kontrol', [
+    PreviewEntry(png: 'kontrol perangkat.png', title: "Kontrol Perangkat", status: PreviewStatus.selesai, builder: () => const KontrolTabScreen(), writeAction: true, note: '3 aktuator belum punya perintah'),
+  ]),
+  PreviewGroup('Jadwal', [
+    PreviewEntry(png: 'jadwal perangkat.png', title: "Jadwal Perangkat", status: PreviewStatus.selesai, builder: () => const JadwalTabScreen(), writeAction: true, note: 'FAB 19 px lebih tinggi (PNG tanpa nav 84)'),
+    PreviewEntry(png: 'tambah jadwal.png', title: "Tambah Jadwal", status: PreviewStatus.selesai, builder: () => TambahJadwalScreen(devices: const []), writeAction: true, note: ''),
+  ]),
+  PreviewGroup('Statistik', [
+    PreviewEntry(png: 'Analisis AI · Kebun Mary.png', title: "Analisis AI", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'layanan AI/PID belum ada'),
+    PreviewEntry(png: 'laporan panen.png', title: "Statistik dan Laporan", status: PreviewStatus.sebagian, builder: () => const StatistikTabScreen(), writeAction: false, note: 'angka panen butuh tabel harvests'),
+    PreviewEntry(png: 'riwayat aktifitas.png', title: "Riwayat Aktivitas", status: PreviewStatus.selesai, builder: () => const RiwayatAktivitasScreen(), writeAction: false, note: 'Data nyata dari GET /device-status-logs; filter memakai initiated_by'),
+  ]),
+  PreviewGroup('Perangkat', [
+    PreviewEntry(png: 'detail perangkat bibit.png', title: "Detail Perangkat Bibit", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'tidak ada data fase tanam'),
+    PreviewEntry(png: 'detail perangkat.png', title: "Detail Perangkat", status: PreviewStatus.selesai, builder: null, writeAction: false, note: 'SSID/RSSI/baterai/firmware belum dilaporkan'),
+    PreviewEntry(png: 'ganti nama perangkat.png', title: "Ganti Nama Perangkat", status: PreviewStatus.sebagian, builder: null, writeAction: false, note: 'dialog belum mengikuti PNG'),
+    PreviewEntry(png: 'hapus perangkat.png', title: "Hapus Perangkat", status: PreviewStatus.sebagian, builder: null, writeAction: false, note: 'dialog belum mengikuti PNG'),
+    PreviewEntry(png: 'menejemen perangkat.png', title: "Manajemen Perangkat", status: PreviewStatus.selesai, builder: () => const ManajemenPerangkatScreen(), writeAction: true, note: 'baris nama kebun tidak ada (tabel gardens)'),
+    PreviewEntry(png: 'menejemen perangkat-1.png', title: "Manajemen Perangkat (varian)", status: PreviewStatus.sebagian, builder: () => const ManajemenPerangkatScreen(), writeAction: true, note: 'empty state ada, varian PNG belum dibandingkan'),
+    PreviewEntry(png: 'Pengaturan awal · Hubungkan perangkat.png', title: "Onboarding: Hubungkan Perangkat", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'butuh alur pairing'),
+    PreviewEntry(png: 'Pengaturan awal · Kebun siap.png', title: "Onboarding: Kebun Siap", status: PreviewStatus.belum, builder: null, writeAction: false, note: ''),
+    PreviewEntry(png: 'Pengaturan awal · Sambungkan Wi-Fi.png', title: "Onboarding: Sambungkan Wi-Fi", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'provisioning belum ada'),
+    PreviewEntry(png: 'pengaturan sensor.png', title: "Pengaturan Sensor", status: PreviewStatus.selesai, builder: () => const SensorSettingsScreen(), writeAction: true, note: 'PUT /devices/{id}/sensor-settings (nyata); galeri memblokir tulis'),
+  ]),
+  PreviewGroup('Sensor', [
+    PreviewEntry(png: 'detail sensor.png', title: "Detail Sensor", status: PreviewStatus.selesai, builder: () => const SensorDetailScreen(), writeAction: false, note: 'Nilai & grafik dari GET /sensor-readings; ambang dari sensor-settings'),
+  ]),
+  PreviewGroup('Kebun', [
+    PreviewEntry(png: 'kebun saya 1.png', title: "Kebun Saya (isi)", status: PreviewStatus.sebagian, builder: () => const KebunSayaScreen(), writeAction: false, note: 'Kartu tanaman siap dipakai; isinya menunggu tabel plants (GET /plants)'),
+    PreviewEntry(png: 'kebun saya 2.png', title: "Kebun Saya (kosong)", status: PreviewStatus.selesai, builder: () => const KebunSayaScreen(), writeAction: false, note: ''),
+  ]),
+  PreviewGroup('Tanaman', [
+    PreviewEntry(png: 'smarthydro_detail_tanaman 1.png', title: "Detail Tanaman", status: PreviewStatus.sebagian, builder: () => const DetailTanamanScreen(), writeAction: true, note: 'Tabel nutrisi memakai /sensor-readings nyata; identitas tanaman menunggu tabel plants'),
+    PreviewEntry(png: 'smarthydro_tambah_tanaman 1.png', title: "Tambah Tanaman", status: PreviewStatus.sebagian, builder: () => const TambahTanamanScreen(), writeAction: true, note: 'Form lengkap; tombol Simpan menunggu endpoint POST /plants'),
+  ]),
+  PreviewGroup('Notifikasi', [
+    PreviewEntry(png: 'detail peringatan.png', title: "Detail Peringatan", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'belum diukur'),
+    PreviewEntry(png: 'notifikasi peringatan.png', title: "Notifikasi Peringatan", status: PreviewStatus.selesai, builder: () => const NotifikasiScreen(), writeAction: true, note: 'belum diukur'),
+    PreviewEntry(png: 'notifikasi.png', title: "Notifikasi", status: PreviewStatus.selesai, builder: () => const NotifikasiScreen(), writeAction: true, note: 'belum diukur'),
+    PreviewEntry(png: 'perangkat notifikasi.png', title: "Perangkat Notifikasi", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'FCM per perangkat belum ada'),
+    PreviewEntry(png: 'peringatan mati pompa iar.png', title: "Peringatan Pompa Mati", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'dialog belum diukur'),
+  ]),
+  PreviewGroup('Profil', [
+    PreviewEntry(png: 'edit foto profile.png', title: "Edit Profil", status: PreviewStatus.selesai, builder: () => const EditProfilScreen(), writeAction: true, note: 'Nama tersimpan (PUT /profile); unggah foto & nomor HP belum ada di backend'),
+    PreviewEntry(png: 'ubah pw keamanan akun.png', title: "Ubah Password Keamanan Akun", status: PreviewStatus.selesai, builder: () => const UbahPasswordScreen(), writeAction: true, note: 'PUT /profile/password (nyata)'),
+  ]),
+  PreviewGroup('Wi-Fi', [
+    PreviewEntry(png: 'berhasil di ganti.png', title: "Berhasil Diganti", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'provisioning Wi-Fi belum ada'),
+    PreviewEntry(png: 'Ganti Wi-Fi · Berhasil.png', title: "Ganti Wi-Fi: Berhasil", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'provisioning belum ada'),
+    PreviewEntry(png: 'Ganti Wi-Fi · Gagal.png', title: "Ganti Wi-Fi: Gagal", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'provisioning belum ada'),
+    PreviewEntry(png: 'Ganti Wi-Fi · Menghubungkan.png', title: "Ganti Wi-Fi: Menghubungkan", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'provisioning belum ada'),
+    PreviewEntry(png: 'ganti wifi.png', title: "Ganti Wi-Fi", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'butuh kontrak API provisioning'),
+  ]),
+  PreviewGroup('Firmware', [
+    PreviewEntry(png: 'update fimware.png', title: "Update Firmware", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'endpoint firmware belum ada'),
+    PreviewEntry(png: 'Update Firmware · Berhasil.png', title: "Firmware: Berhasil", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'endpoint firmware belum ada'),
+    PreviewEntry(png: 'Update Firmware · Gagal.png', title: "Firmware: Gagal", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'endpoint firmware belum ada'),
+    PreviewEntry(png: 'Update Firmware · Memperbarui.png', title: "Firmware: Memperbarui", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'endpoint firmware belum ada'),
+  ]),
+  PreviewGroup('Bantuan', [
+    PreviewEntry(png: 'panduan & bantuan.png', title: "Panduan dan Bantuan", status: PreviewStatus.selesai, builder: () => const PanduanBantuanScreen(), writeAction: false, note: 'Konten statis dari PNG; kontak WhatsApp/Email belum dikonfigurasi'),
+  ]),
+  PreviewGroup('Navigasi', [
+    PreviewEntry(png: 'Bottom navigation.png', title: "Navigasi 5 tab", status: PreviewStatus.selesai, builder: null, writeAction: false, note: ''),
+  ]),];
+
+int previewCount(PreviewStatus status) => previewCatalog
+    .expand((g) => g.entries)
+    .where((e) => e.status == status)
+    .length;
+
+int get previewTotal => previewCatalog.fold(0, (n, g) => n + g.entries.length);

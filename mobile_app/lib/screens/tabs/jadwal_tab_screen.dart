@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../models/device.dart';
@@ -154,11 +156,14 @@ class JadwalTabScreenState extends State<JadwalTabScreen> {
   @override
   Widget build(BuildContext context) {
     final active = _list.where((s) => s.isActive).length;
+    // Daftar jadwal bertambah 141 px per kartu, jadi tinggi kanvas tidak boleh
+    // tetap 837 (PNG hanya menggambarkan 1 kartu) atau kartu terakhir terpotong.
+    final height = math.max(848.0, 218.0 + _list.length * 141.0 + 12.0);
 
     return ColoredBox(
       color: DColor.bg,
       child: DesignCanvas(
-        height: 837,
+        height: height,
         children: [
           DBack(x: 26, y: 44, onTap: widget.onOpenBeranda),
           const DText('Jadwal Perangkat',
