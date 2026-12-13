@@ -1,0 +1,235 @@
+LAPORAN FASE 1.2 — PENYELESAIAN KONFIRMASI REGISTRASI
+SMART HYDROPONIC SYSTEM
+====================================================================
+Tanggal     : 13 Desember 2026
+Desain acuan: D:\SMARTHYDROPONIK\hydroponik_design\iot\berhasil di ganti.png
+              (412x921 px, PNG sumber tidak diubah)
+Lingkup      : layar Konfirmasi Registrasi + integrasinya dengan API register,
+               serta audit ulang alur Authentication. Tidak ada perubahan
+               backend/database/kontrak API.
+
+1. PEKERJAAN YANG DILAKUKAN
+--------------------------------------------------------------------
+ 1. Cek Git awal: HEAD 76ecce9 == origin/master, working tree terlacak bersih
+    (hanya file laporan lama yang belum dilacak).
+ 2. Membaca teks PNG: vision_analyze tetap gagal ("Connection error"), OCR
+    tesseract tidak ada. Solusi yang berhasil: OCR bawaan Windows
+    (Windows.Media.Ocr, engine en-US) lewat PowerShell.
+    Skrip disimpan sebagai tools/ocr_winrt.ps1 (baru, dipakai ulang).
+ 3. Membaca teks crop 6x (judul & tombol) DAN seluruh PNG layar utuh.
+ 4. Mengukur geometri berhasil di ganti.png: ilustrasi, judul, subjudul,
+    tombol, label tombol (bbox piksel + fit radius).
+ 5. Membuat crop ilustrasi baru dari PNG resmi (bbox 129,210 156x162).
+ 6. Membuat layar RegisterSuccessScreen memakai DesignCanvas/DesignAt dan
+    DesignButton yang sudah ada.
+ 7. Menambah rute AppRoutes.registerSuccess dan mengubah RegisterScreen:
+    sukses API -> layar konfirmasi (bukan langsung halaman utama).
+ 8. Menulis 4 widget test baru (sukses, gagal, teks desain, tombol lanjut).
+ 9. Uji nyata di emulator dengan backend Laravel lokal (MySQL Laragon):
+    registrasi gagal (email duplikat) dan registrasi berhasil, lalu tombol
+    lanjut, lalu restart aplikasi.
+10. Kalibrasi ukuran font lewat pengukuran screenshot 2 putaran sampai lebar
+    band teks cocok dengan PNG (toleransi <= 1,5 px desain).
+11. Membersihkan akun uji dari database (4 akun dihapus, 0 sisa).
+
+2. TEKS DESAIN YANG BERHASIL DIIDENTIFIKASI
+--------------------------------------------------------------------
+Sumber: OCR Windows.Media.Ocr pada crop 6x + PNG utuh. Hasil sama pada
+kedua metode (dua kali pembacaan independen):
+
+  judul    (y 461-481, lebar 247 px, tengah x=206) : "Akun berhasil di buat"
+  subjudul (y 500-515, lebar 208 px, tengah x=206) : "selamat datang di aplikasi kami"
+  tombol   (y 566-579, lebar 175 px, putih)        : "Kembali ke Halaman Login"
+
+Catatan: subjudul sebelumnya TIDAK terdeteksi oleh pemindaian band teks Fase
+1.1 (kontras rendah), sehingga pada implementasi awal hanya ada judul+tombol.
+Sekarang subjudul ikut dibangun.
+
+Teks layar "Pw berhasil diganti.png" TERBACA BERBEDA dan tidak dipakai:
+  "Password Diubah" / "Password anda telah sukses diubah." /
+  "Kembali ke Halaman Login"
+
+3. FILE YANG DIBUAT ATAU DIUBAH
+--------------------------------------------------------------------
+Baru:
+  mobile_app/lib/screens/auth/register_success_screen.dart
+  mobile_app/assets/images/auth/register_success_illustration_crop.png (156x162)
+  mobile_app/test/register_success_flow_test.dart (4 test)
+  tools/ocr_winrt.ps1
+  visual_check/{20_login_awal,21_registrasi_gagal,22_konfirmasi_registrasi,
+                23_halaman_utama,24_setelah_restart}.png
+  visual_check/banding_register_success.png
+Diubah:
+  mobile_app/lib/routes/app_routes.dart
+    + static const String registerSuccess = '/register-success';
+    + registerSuccess: (context) => const RegisterSuccessScreen(),
+  mobile_app/lib/screens/auth/register_screen.dart
+    pushReplacementNamed(mainNavigation) -> pushReplacementNamed(registerSuccess)
+Tidak diubah: PNG resmi, aset lama, backend, database, halaman utama, layar
+Authentication lain.
+
+4. INTEGRASI API REGISTRASI
+--------------------------------------------------------------------
+Alur nyata yang sekarang berjalan (auth_service.dart tidak diubah):
+  RegisterScreen._handleRegister()
+    -> form validate()
+    -> AuthService.register(name, email, password)
+       -> POST /api/auth/register
+       -> respons 2xx: token diekstrak, await _store.write(token)
+       -> AuthSession(token, name, email)
+    -> Navigator.pushReplacementNamed(AppRoutes.registerSuccess)
+  RegisterSuccessScreen
+    -> DesignButton "Kembali ke Halaman Login"
+    -> Navigator.pushReplacementNamed(AppRoutes.mainNavigation)
+       (token sudah ada -> MainScreen tampil tanpa login ulang)
+
+Jaminan yang diuji:
+ - Layar konfirmasi HANYA dibuka pada respons sukses (test + uji emulator).
+ - AuthException (validasi/gagal jaringan) -> SnackBar error, tetap di
+   formulir, layar konfirmasi tidak dibuka.
+ - Token tidak dihapus di mana pun pada alur ini; tidak ada panggilan login
+   kedua (hanya satu POST /api/auth/register per percobaan).
+ - pushReplacement dipakai dua kali sehingga tombol back tidak bisa kembali
+   ke formulir registrasi yang sudah terpakai, dan halaman utama tidak bisa
+   dibuka sebelum autentikasi berhasil.
+ - Tidak ada akun DEMO/OTP palsu; akun uji dihapus sesudah pengujian.
+
+Satu hal yang TIDAK saya putuskan sendiri (butuh keputusan Anda):
+ label tombol pada PNG berbunyi "Kembali ke Halaman Login", sedangkan alur
+ yang Anda minta adalah lanjut ke halaman utama tanpa login ulang. Saya
+ mengikuti alur (mainNavigation) dan membiarkan label persis seperti desain,
+ sehingga label dan tujuan tombol saat ini tidak sepadan. Pilihan:
+   (a) ganti label menjadi mis. "Lanjut ke Beranda" (butuh persetujuan teks
+       baru, melanggar K5 "teks dari PNG" tapi jujur), atau
+   (b) benar-benar ke halaman login setelah logout token (bertentangan
+       dengan bagian A/F: jangan minta login ulang).
+ Rekomendasi: (a), dengan teks yang Anda tentukan sendiri.
+
+5. HASIL PENGUJIAN BERHASIL & GAGAL (backend nyata, emulator)
+--------------------------------------------------------------------
+Backend: Laravel lokal http://localhost:8000/api, MySQL Laragon, DB dev
+smart_hydroponic. APK debug, emulator-5554 (1080x2400).
+
+ a. Respons GAGAL (email sudah terdaftar) — visual_check/21_registrasi_gagal.png
+    Tindakan: isi formulir dengan uji.fase12@contoh.id (sudah dibuat lewat
+    curl), tekan Daftar.
+    Hasil OCR layar: SnackBar "The email has already been taken."
+    Formulir tetap tampil, judul "Buat Akun Baru" masih ada, layar
+    konfirmasi TIDAK muncul. PASS.
+
+ b. Respons BERHASIL — visual_check/22_konfirmasi_registrasi.png
+    Tindakan: ganti email ke uji4.fase12@contoh.id, tekan Daftar.
+    Hasil OCR layar: "Akun berhasil di buat" / "selamat datang di aplikasi
+    kami" / "Kembali ke Halaman Login" pada satu layar tanpa error. PASS.
+
+ c. Tombol lanjut — visual_check/23_halaman_utama.png
+    Tindakan: tap tombol konfirmasi.
+    Hasil OCR: "TDS / Nutrisi", "Suhu Udara", "Belum ada data sensor",
+    tab "Beranda/Perangkat/Notifikasi/Pengaturan" -> halaman utama terbuka,
+    tanpa layar login. PASS.
+
+ d. Token bertahan — visual_check/24_setelah_restart.png
+    Tindakan: force-stop lalu buka lagi aplikasi.
+    Hasil OCR: langsung halaman utama ("Beranda"), SessionGate memvalidasi
+    token ke /api/auth/me dan sesi tetap aktif. PASS (tanpa login ulang).
+
+ e. flutter test: 145 test lulus, 0 gagal (termasuk 4 test baru:
+    sukses->konfirmasi, gagal->tidak konfirmasi, teks desain, tombol->utama).
+ f. flutter analyze: 38 issue, SEMUA "info" deprecation; error = 0,
+    warning = 0 (diverifikasi grep: 0 baris "error -"/"warning -").
+ g. flutter build apk --debug: sukses.
+ h. Pembersihan: 4 akun uji (@contoh.id) + token-nya dihapus dari DB;
+    sisa user di DB = 3 (akun yang sudah ada sebelumnya).
+
+6. SCREENSHOT PERBANDINGAN DESAIN
+--------------------------------------------------------------------
+Berkas: visual_check/banding_register_success.png
+        (desain | aplikasi | selisih, dibuat tools/visual_compare.py)
+Angka pembanding (px desain; skala emulator 1080/412 = 2,6214):
+
+  elemen      desain                        aplikasi                      delta
+  ilustrasi   x=129,0 y=210,0 156,0x162,0   x=128,9 y=209,8 156,0x162,1   0,2
+  judul       x=83,0 y=462,0 247,0x19,0     x=82,8 y=462,0 246,4x17,9     0,2 | 0,6
+  subjudul    x=102,0 y=501,0 208,0x14,0    x=101,9 y=501,3 207,5x13,7    0,1 | 0,3
+  label tombol x=119,0 y=566,0 175,0x14,0   x=119,4 y=565,4 174,3x14,1    0,6 | 1,1
+  tombol      x=32,0 y=549,0 349,0x46,0     x=32,0 y=549,0 349,1x46,2     0,1 | 0,2
+  warna latar #F1EFE8                       #F1EFE8                      identik
+  warna tombol #1D9E75                      #1D9E75                      identik
+
+Histogram banding: 0,048 (0 = identik); selisih abu-abu 2,8/255.
+Angka histogram BUKAN bukti layar identik — lihat bagian 7.
+
+Radius tombol: hasil ukur PNG (fit kurva, bukan lagi "inset baris pertama")
+= 24,5 px pada tombol 349x46, yaitu bentuk pil (h/2 = 23). Aplikasi memakai
+radius 23 dan hasil terukur cocok (inset baris pertama 20 vs 20).
+
+7. KENDALA
+--------------------------------------------------------------------
+ 1. vision_analyze tetap tidak berfungsi (Connection error pada 6 percobaan).
+    Diganti OCR Windows.Media.Ocr (en-US) yang terbukti membaca teks dengan
+    benar; tidak ada teks yang dikarang. Batasannya: engine hanya en-US,
+    sehingga teks Indonesia tetap terbaca sebagai kata Latin, dan tanda
+    baca/angka bisa salah (mis. "yamut123@gmail.com" terbaca "yamut123@gmaiLcom").
+    Untuk layar konfirmasi, hasilnya dibaca dua kali (crop 6x dan PNG utuh)
+    dengan kata yang sama.
+ 2. Font desain tidak tersedia (folder desain tanpa berkas font). Ukuran font
+    dicocokkan secara empiris: render -> ukur band -> setel -> ukur ulang,
+    sampai lebar band <= 1,5 px dari PNG. Jenis huruf aplikasi (Roboto) tidak
+    bisa dipastikan sama dengan PNG.
+ 3. Tidak ada verifikasi mata manusia. Semua kesimpulan visual berbasis piksel.
+ 4. Cadangan ilustrasi lama `register_success_illustration.png` (168x174)
+    ternyata BUKAN crop yang benar: selisih rata-rata 51/255 terhadap bbox
+    ilustrasi PNG. Aset lama tidak dihapus; layar baru memakai berkas crop
+    baru yang identik piksel dengan sumber.
+ 5. `references/design-png-to-flutter-layout.md` masih tidak ada di repo.
+ 6. /api/auth/me tanpa token mengembalikan 500 "Route [login] not defined"
+    (middleware auth mengarah ke rute web yang tidak ada) alih-alih 401.
+    Aplikasi selalu mengirim token sehingga tidak terpengaruh; TIDAK diubah
+    karena backend di luar lingkup.
+
+8. STATUS GIT DAN COMMIT
+--------------------------------------------------------------------
+ Sebelum : HEAD 76ecce9 == origin/master.
+ Setelah : commit Fase 1.2 (lihat ringkasan akhir pesan ini), lalu push
+           tanpa force. File sensitif: tidak ada .env/token/kredensial di
+           dalam commit (diperiksa dengan pola .env|secret|credential|key.json).
+ Tidak ada git reset --hard, tidak ada commit kosong, PNG resmi utuh.
+
+9. FITUR AUTHENTICATION YANG MASIH BELUM TERSEDIA
+--------------------------------------------------------------------
+ Masih belum ada endpoint, tetap dinyatakan jujur di UI:
+  - Login Google (tombol ada sesuai PNG, status "belum tersedia").
+  - Login Apple (idem).
+  - Lupa Password / kirim email (tidak ada POST /auth/forgot-password).
+  - Verifikasi OTP (tidak ada endpoint OTP; layar OTP & OTP Lup Pw belum
+    punya alur nyata).
+  - Reset / Buat Password Baru (tidak ada endpoint).
+  - Konfirmasi Password Berhasil Diubah (tidak pernah dicapai karena reset
+    belum ada).
+ Alur yang SUDAH nyata: Registrasi -> Konfirmasi Registrasi -> Halaman utama,
+ Login, Logout, restoreSession (/auth/me).
+
+TEMUAN TAMBAHAN DARI OCR (belum dieksekusi, di luar lingkup Fase 1.2)
+--------------------------------------------------------------------
+OCR kini membuktikan teks beberapa layar lain berbeda dari desain resmi:
+  - Login: judul PNG "Masuk ke SmartHydro" (aplikasi: "Selamat Datang di
+    Smart Hydroponic"); subjudul PNG "selamat datang kembali" (belum ada);
+    placeholder PNG "Email atau nomor HP" & "Password"; footer identik.
+  - Registrasi: judul PNG "Selamat Bergabung" (aplikasi: "Buat Akun Baru");
+    subjudul PNG "Kami siap membantu menyelesaikan arget / olahraga & diet
+    Anda" (teks template, apa adanya); placeholder PNG "Mary Elliot" /
+    "mary.elliot@mail.com"; label ke-4 "Ulangi Kata Sandi".
+  - Lupa Password: judul "Lupa Password?", tombol "selanjutnya".
+  - OTP: judul "Verifikasi OTP", tombol "Verifikasi", baris "kirim ulang
+    (00.30)", isi menyebut "yamut123@gmail.com" (data contoh di desain).
+  - Buat Pw baru: label "New Password"/"Confirm Password" (Inggris), tombol
+    "Reset Password", catatan "Your new password must be unique from those
+    previously used."
+  - Pw berhasil diganti: judul "Password Diubah", tombol "Kembali ke Halaman
+    Login".
+Juga: radius tombol nyata hasil fit = login ~16 (bukan 10), registrasi ~26
+(bukan 19), lupa/OTP/sukses ~24,5 (bukan 17) — nilai yang saya setel di Fase
+1.1 terlalu kecil karena metode "inset baris pertama" sistematis meleset.
+Semua ini butuh fase penyelarasan teks+radius tersendiri; tidak saya ubah
+sekarang karena Fase 1.2 hanya tentang Konfirmasi Registrasi dan Anda meminta
+seluruh implementasi yang ada dipertahankan.

@@ -48,7 +48,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: _passwordController.text,
       );
       if (!mounted) return;
-      Navigator.pushReplacementNamed(context, AppRoutes.mainNavigation);
+      // Token sudah tersimpan oleh AuthService.register(); layar konfirmasi
+      // hanya dibuka setelah respons API benar-benar berhasil.
+      Navigator.pushReplacementNamed(context, AppRoutes.registerSuccess);
     } on AuthException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
