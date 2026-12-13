@@ -44,6 +44,39 @@ class DeviceAccessTest extends TestCase
         $this->getJson('/api/devices')->assertUnauthorized();
     }
 
+    /** Tombol "Simpan Nama" mengirim {name}; dulu divalidasi keluar dan tidak tersimpan. */
+    public function test_owner_can_rename_device(): void
+    {
+        $this->actingAs($this->owner, 'sanctum')
+            ->putJson('/api/devices/'.$this->device->id, ['name' => 'Kebun Belakang'])
+            ->assertOk()
+            ->assertJsonPath('name', 'Kebun Belakang');
+
+        $this->assertSame('Kebun Belakang', $this->device->fresh()->name);
+    }
+
+    public function test_rename_rejects_empty_and_too_long_names(): void
+    {
+        $this->actingAs($this->owner, 'sanctum')
+            ->putJson('/api/devices/'.$this->device->id, ['name' => ''])
+            ->assertUnprocessable();
+
+        $this->actingAs($this->owner, 'sanctum')
+            ->putJson('/api/devices/'.$this->device->id, ['name' => str_repeat('a', 81)])
+            ->assertUnprocessable();
+
+        $this->assertSame('ESP32-1', $this->device->fresh()->name);
+    }
+
+    public function test_stranger_cannot_rename_device(): void
+    {
+        $this->actingAs($this->other, 'sanctum')
+            ->putJson('/api/devices/'.$this->device->id, ['name' => 'Diretas'])
+            ->assertForbidden();
+
+        $this->assertSame('ESP32-1', $this->device->fresh()->name);
+    }
+
     public function test_device_detail_requires_authentication(): void
     {
         $this->getJson('/api/devices/'.$this->device->id)->assertUnauthorized();

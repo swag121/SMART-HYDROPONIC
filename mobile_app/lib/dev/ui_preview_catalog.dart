@@ -14,7 +14,9 @@ import '../screens/garden/tambah_tanaman_screen.dart';
 import '../screens/devices/manajemen_perangkat_screen.dart';
 import '../screens/sensors/riwayat_aktivitas_screen.dart';
 import '../screens/notifications/notification_detail_screen.dart';
+import '../screens/devices/ganti_nama_perangkat_screen.dart';
 import '../screens/devices/ganti_wifi_screen.dart';
+import '../screens/devices/hapus_perangkat_screen.dart';
 import '../screens/devices/device_update_state_screen.dart';
 import '../screens/auth/register_success_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
@@ -109,10 +111,10 @@ final List<PreviewGroup> previewCatalog = [
   PreviewGroup('Perangkat', [
     PreviewEntry(png: 'detail perangkat bibit.png', title: "Detail Perangkat Bibit", status: PreviewStatus.sebagian, builder: null, writeAction: false, note: 'varian duplikat 4,1%; layar induk detail perangkat dipakai, fase tanam belum ada di server'),
     PreviewEntry(png: 'detail perangkat.png', title: "Detail Perangkat", status: PreviewStatus.selesai, builder: null, writeAction: false, note: 'SSID/RSSI/baterai/firmware belum dilaporkan'),
-    PreviewEntry(png: 'ganti nama perangkat.png', title: "Ganti Nama Perangkat", status: PreviewStatus.sebagian, builder: null, writeAction: false, note: 'dialog belum mengikuti PNG'),
-    PreviewEntry(png: 'hapus perangkat.png', title: "Hapus Perangkat", status: PreviewStatus.sebagian, builder: null, writeAction: false, note: 'dialog belum mengikuti PNG'),
+    PreviewEntry(png: 'ganti nama perangkat.png', title: "Ganti Nama Perangkat", status: PreviewStatus.selesai, builder: () => const GantiNamaPerangkatScreen(device: _previewDevice), writeAction: true, note: 'Layar penuh sesuai PNG; PUT /devices/{id} nyata'),
+    PreviewEntry(png: 'hapus perangkat.png', title: "Hapus Perangkat", status: PreviewStatus.selesai, builder: () => const HapusPerangkatScreen(device: _previewDevice), writeAction: true, note: 'Layar penuh sesuai PNG; DELETE /devices/{id} nyata'),
     PreviewEntry(png: 'menejemen perangkat.png', title: "Manajemen Perangkat", status: PreviewStatus.selesai, builder: () => const ManajemenPerangkatScreen(), writeAction: true, note: 'baris nama kebun tidak ada (tabel gardens)'),
-    PreviewEntry(png: 'menejemen perangkat-1.png', title: "Manajemen Perangkat (varian)", status: PreviewStatus.sebagian, builder: () => const ManajemenPerangkatScreen(), writeAction: true, note: 'empty state ada, varian PNG belum dibandingkan'),
+    PreviewEntry(png: 'menejemen perangkat-1.png', title: "Manajemen Perangkat (varian)", status: PreviewStatus.selesai, builder: () => const ManajemenPerangkatScreen(), writeAction: true, note: 'state setelah hapus: subjudul "Perangkat berhasil dihapus" + daftar dimuat ulang'),
     PreviewEntry(png: 'Pengaturan awal · Hubungkan perangkat.png', title: "Onboarding: Hubungkan Perangkat", status: PreviewStatus.sebagian, builder: () => const OnboardingScreen(), writeAction: false, note: 'sapaan dari akun nyata; tombol ke langkah 2 jalan'),
     PreviewEntry(png: 'Pengaturan awal · Kebun siap.png', title: "Onboarding: Kebun Siap", status: PreviewStatus.sebagian, builder: () => const OnboardingScreen(initialStep: OnboardingStep.siap), writeAction: false, note: 'tanpa SSID nyata: langkah menunggu perangkat, CTA nonaktif'),
     PreviewEntry(png: 'Pengaturan awal · Sambungkan Wi-Fi.png', title: "Onboarding: Sambungkan Wi-Fi", status: PreviewStatus.sebagian, builder: () => const OnboardingScreen(initialStep: OnboardingStep.wifi), writeAction: false, note: 'daftar jaringan + provisioning belum ada'),

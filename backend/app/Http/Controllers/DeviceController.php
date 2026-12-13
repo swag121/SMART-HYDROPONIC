@@ -57,6 +57,7 @@ class DeviceController extends Controller
         }
 
         $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:80',
             'status' => 'sometimes|required|in:online,offline,error',
             'ip_address' => 'sometimes|nullable|ip',
             'port' => 'sometimes|nullable|integer',

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../models/device.dart';
@@ -29,10 +31,21 @@ class _ManajemenPerangkatScreenState extends State<ManajemenPerangkatScreen> {
   bool _loading = true;
   bool _failed = false;
 
+  /// `menejemen perangkat-1.png`: setelah perangkat dihapus, baris subjudul
+  /// menampilkan "Perangkat berhasil dihapus" sebelum kembali normal.
+  String? _notice;
+  Timer? _noticeTimer;
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _noticeTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -57,7 +70,7 @@ class _ManajemenPerangkatScreenState extends State<ManajemenPerangkatScreen> {
   }
 
   Future<void> _openDetail(Device device) async {
-    await Navigator.of(context).push(
+    final removed = await Navigator.of(context).push(
       MaterialPageRoute<bool>(
         builder: (_) => DetailPerangkatScreen(
           device: device,
@@ -65,6 +78,14 @@ class _ManajemenPerangkatScreenState extends State<ManajemenPerangkatScreen> {
         ),
       ),
     );
+    if (!mounted) return;
+    if (removed == true) {
+      _noticeTimer?.cancel();
+      setState(() => _notice = 'Perangkat berhasil dihapus');
+      _noticeTimer = Timer(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _notice = null);
+      });
+    }
     _load();
   }
 
@@ -89,8 +110,12 @@ class _ManajemenPerangkatScreenState extends State<ManajemenPerangkatScreen> {
         children: [
           const DText('Manajemen Perangkat',
               x: 26, y: 59, size: 19, weight: FontWeight.w700),
-          const DText('Perangkat kebunmu',
-              x: 43, y: 172, size: 19, weight: FontWeight.w700),
+          DText(_notice ?? 'Perangkat kebunmu',
+              x: 43,
+              y: _notice == null ? 172 : 174,
+              size: _notice == null ? 19 : 11.5,
+              weight: _notice == null ? FontWeight.w700 : FontWeight.w500,
+              color: _notice == null ? DColor.ink : DColor.greenText),
           if (_loading)
             const DText('Memuat perangkat…',
                 x: 43, y: 213, size: 10.5, color: DColor.body)
@@ -205,15 +230,11 @@ class _DeviceCard extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              Positioned(
-                left: 16,
-                top: 24,
-                child: DIconBox(
-                  x: 0,
-                  y: 0,
-                  size: 56,
-                  asset: 'assets/images/kontrol/act_pompa.png',
-                ),
+              DIconBox(
+                x: 16,
+                y: 24,
+                size: 56,
+                asset: 'assets/images/kontrol/act_pompa.png',
               ),
               Positioned(
                 left: 88,

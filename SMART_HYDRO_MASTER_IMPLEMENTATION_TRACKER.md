@@ -2,7 +2,7 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 14 Desember 2026 · Tahap B10 (Analisis AI) · **Git: HEAD = origin/master = `3625c1f`** (B9/B9.1 sudah di-push) · perubahan B10 **belum di-commit**
+Diperbarui: 14 Desember 2026 · Tahap B11 (audit final 55 desain) · **Git: HEAD = origin/master = `b0ef1a0`** (B10 sudah di-push) · perubahan B11 **belum di-commit**
 
 ## Ringkasan status
 
@@ -10,11 +10,14 @@ Diverifikasi ulang terhadap isi folder desain (55 berkas = 55 nama unik, 0 selis
 
 | Keadaan | Jumlah |
 |---|---|
-| UI selesai (dibangun dari PNG, terverifikasi piksel) | 39 |
-| UI sebagian (state UI / dialog generik / varian / butuh layanan AI) | 16 |
+| UI selesai (dibangun dari PNG, dirender & diukur) | 42 |
+| UI sebagian (butuh provisioning/OTA/telemetri/AI) | 13 |
 | UI belum dibangun | 0 |
 | **Total** | **55** |
-| Terintegrasi API nyata | 25 |
+| Endpoint nyata di server | 32 |
+| Menunggu backend (reset password 5, Wi-Fi 5, OTA 4, telemetri 1, AI 1, lain-lain) | 17 |
+| Memerlukan ESP32 untuk dinyatakan benar | 23 |
+| Hardware terverifikasi | 0 |
 
 ### Kategori 55 berkas (bukan jumlah halaman)
 
@@ -70,18 +73,18 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | beranda.png | Beranda utama 4 state | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | compare_beranda_empty.png | — | 2 |
 | berhasil di ganti.png | Sukses registrasi ("Akun berhasil di buat") | `/register-success` | Selesai | ada (`/auth/register`) | nyata | Fase 1.3 | lulus | `design_audit/b8_berhasil_diganti_emu.png` | bukan hasil Wi-Fi; judul PNG berbeda dari nama berkas | 1 |
 | Bottom navigation.png | Navigasi 5 tab | `semua tab` | Selesai | — | — | 0 px | lulus | compare_navbar.png | — | 1 |
-| Buat Pw baru.png | Buat password baru | `/auth/reset-password` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/102_forgot_final.png | audit PNG ulang | 1 |
+| Buat Pw baru.png | Buat password baru | `/auth/reset-password` | Selesai | belum (tidak ada endpoint reset) | tidak | Fase 1.6 | lulus | visual_check/102_forgot_final.png | layar menyatakan "belum tersedia"; butuh endpoint reset | 1 |
 | detail perangkat bibit.png | Detail perangkat (mode bibit) | `/devices/:id` | Sebagian | sebagian | — | — | 4,1% beda vs detail perangkat.png | — | `design_audit/b71_11.png` | varian duplikat: layout sama (kartu 130/305/498 vs 128/303/496); tidak ada data fase tanam di server | 3 |
 | detail perangkat.png | Detail perangkat | `/devices/:id` | Selesai | ada | nyata | 0 px | lulus | compare_detail_perangkat.png | SSID/RSSI/baterai/firmware belum dilaporkan | 3 |
 | detail peringatan.png | Detail peringatan | `/notifications/:id` | Selesai | ada (`/notifications/{id}`, `/devices`, `/sensor-readings`, `/devices/{id}/sensor-settings`) | nyata | 3-4 px | 4 ukuran | `design_audit/detail_peringatan_emu.png` | dibuka dari daftar Notifikasi (akar masalah: `_open` memakai dialog generik, sekarang `pushNamed`) | 7 |
 | detail sensor.png | Detail satu sensor | `/sensors/:id` | Selesai | ada (`/sensor-readings`, `/devices/{id}/sensor-settings`) | nyata | 0–1 px | 4 ukuran | `design_audit/detail_sensor_emu.png` | bilah tab y838 tidak digambar (layar dibuka dari Beranda) | 5 |
 | edit foto profile.png | Edit profil | `/profile/edit` | SELESAI | PUT /profile | ya (nama) | terukur x31..391 y128..321 | 4 ukuran | `design_audit/nav5_profil.png` (hub) | unggah foto & nomor HP belum ada di backend | 8 |
-| ganti nama perangkat.png | Dialog ganti nama | `/devices/:id/rename` | Sebagian (dialog generik) | ada | nyata | — | lulus | — | dialog belum mengikuti PNG | 3 |
+| ganti nama perangkat.png | Ganti nama (412x921) | `/devices/:id/rename` | Selesai | ada (PUT /devices/{id}) | nyata | median Δy 3,4 px | 4 ukuran | `design_audit/b11/banding_ganti_nama_final.png` | layar penuh sesuai PNG; `name` kini divalidasi & tersimpan | 11 |
 | Ganti Wi-Fi · Berhasil.png | State berhasil | `/devices/:id/wifi/success` | Sebagian (state UI) | belum (endpoint provisioning) | — | 4,8% beda | widget 4 ukuran | `design_audit/b8_wifi_success_emu.png` | SSID/frekuensi `--`, status "Belum dilaporkan" | 9 |
 | Ganti Wi-Fi · Gagal.png | State gagal | `/devices/:id/wifi/failed` | Sebagian (state UI) | belum (endpoint provisioning) | — | 5,6% beda | widget 4 ukuran | `design_audit/b8_wifi_failed_emu.png` | catatan status terakhir jujur, tanpa SSID contoh | 9 |
 | Ganti Wi-Fi · Menghubungkan.png | State menghubungkan | `/devices/:id/wifi/connecting` | Sebagian (state UI) | belum (endpoint provisioning) | — | 5,6% beda | widget 4 ukuran | `design_audit/b8_wifi_connecting_emu.png` | hanya tercapai setelah provisioning nyata | 9 |
 | ganti wifi.png | Form ganti Wi-Fi | `/devices/:id/wifi` | Sebagian | belum (endpoint provisioning) | belum | 2-3 px pada kartu | 4 ukuran (widget) | `design_audit/wifi_emu2.png` | UI 1:1 + masuk dari Detail Perangkat → Ganti Wi-Fi; daftar jaringan & tombol jujur nonaktif | 9 |
-| hapus perangkat.png | Dialog hapus perangkat | `/devices/:id (dialog)` | Sebagian (dialog generik) | ada | nyata | — | lulus | — | dialog belum mengikuti PNG | 3 |
+| hapus perangkat.png | Hapus perangkat (412x921) | `/devices/:id/hapus` | Selesai | ada (DELETE /devices/{id}) | nyata | median Δy 4,1 px | 4 ukuran | `design_audit/b11/banding_hapus_final.png` | layar penuh sesuai PNG; tombol bahaya DColor.danger | 11 |
 | jadwal perangkat.png | Daftar jadwal | `/ (tab 3)` | Selesai | ada | nyata | 0 px | lulus | compare_jadwal.png | FAB 19 px lebih tinggi (PNG tanpa nav 84) | 4 |
 | kebun marry.png | Beranda terisi | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | compare_beranda_filled.png | — | 2 |
 | kebun saya 1.png | Kebun Saya (isi) | `/kebun` | Selesai | ada (`GET /plants?status=aktif`) | nyata | 4 ukuran | `design_audit/b9_kebun_isi_emu.png` | daftar 3 kartu + scroll untuk tanaman lain | 6 |
@@ -92,13 +95,13 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | login.png | Login | `/auth/login` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/100_login_final.png | — | 1 |
 | login-1.png | Login (varian) | `/auth/login` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
 | login-2.png | Login (varian) | `/auth/login` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
-| Lupa Password.png | Lupa password | `/auth/forgot-password` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/102_forgot_final.png | — | 1 |
+| Lupa Password.png | Lupa password | `/auth/forgot-password` | Selesai | belum (tidak ada endpoint lupa sandi) | tidak | Fase 1.6 | lulus | visual_check/102_forgot_final.png | tombol menjawab jujur; butuh endpoint OTP | 1 |
 | menejemen perangkat.png | Daftar perangkat | `/devices` | Selesai | ada | nyata | 0 px | lulus | compare_manajemen.png | baris nama kebun tidak ada (tabel gardens) | 3 |
-| menejemen perangkat-1.png | Daftar perangkat (varian/empty) | `/devices` | Sebagian | ada | nyata | — | lulus | — | empty state ada, varian PNG belum dibandingkan | 3 |
+| menejemen perangkat-1.png | Daftar setelah hapus | `/devices` | Selesai | ada | nyata | median Δy 1,7 px | 4 ukuran | `design_audit/b11/e16_notice.png` | subjudul "Perangkat berhasil dihapus" tampil 4 detik | 11 |
 | notifikasi peringatan.png | Filter peringatan (pill terpilih) | `/notifications` (filter) | Selesai | ada | nyata | ±2 px | lulus | compare_notifikasi.png | satu layar, filter Peringatan/Info nyata | 7 |
 | notifikasi.png | Daftar notifikasi | `/notifications` | Selesai | ada | nyata | ±2 px | lulus | compare_notifikasi.png | kartu 201..299 identik; judul 84..101 vs 89..98 | 7 |
-| OTP Lup Pw.png | OTP lupa password | `/auth/verify-otp` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
-| OTP.png | OTP | `/auth/verify-otp` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
+| OTP Lup Pw.png | OTP lupa password | `/auth/verify-otp` | Selesai | belum (tidak ada endpoint verifikasi OTP) | tidak | Fase 1.6 | lulus | — | butuh endpoint OTP | 1 |
+| OTP.png | OTP | `/auth/verify-otp` | Selesai | belum (tidak ada endpoint verifikasi OTP) | tidak | Fase 1.6 | lulus | — | butuh endpoint OTP | 1 |
 | panduan & bantuan.png | Panduan & bantuan | `/help` | SELESAI | — | tidak perlu API | terukur pil x32..375 y164..195 | 390x844 | layar statis | kontak WhatsApp/Email belum dikonfigurasi | 9 |
 | Pengaturan awal · Hubungkan perangkat.png | Onboarding 1 | `/onboarding/device` | Sebagian | belum | belum | ilustrasi 0,6 px; 7,6% beda total | 4 ukuran (widget) | `design_audit/b8_onb1_emu.png` | layar nyata dari + Tambah Perangkat; sapaan dari GET /auth/me | 11 |
 | Pengaturan awal · Kebun siap.png | Onboarding 3 | `/onboarding/done` | Sebagian | belum | belum | ilustrasi 0,6 px; 11,6% (state jujur vs desain sukses) | 4 ukuran (widget) | `design_audit/b8_onb3_emu.png` | menampilkan 'Menunggu perangkat terhubung'; sukses hanya bila connectedSsid nyata | 11 |
@@ -106,7 +109,7 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | pengaturan sensor.png | Pengaturan sensor per perangkat | `/devices/:id/sensor-settings` | Selesai | ada (`GET/PUT /devices/{id}/sensor-settings`) | nyata | 0–1 px | 4 ukuran | `design_audit/pengaturan_sensor_emu.png` | label "Reset ke Default Tanaman" mengosongkan ambang (belum ada tabel plants) | 3 |
 | perangkat notifikasi.png | Pengaturan Notifikasi (4 sakelar + jam tenang) | `/settings` → Pengaturan Notifikasi | Selesai | ada (`GET/PUT /notification-preferences`) | nyata | 2-8 px | 4 ukuran | `design_audit/pengaturan_notifikasi_emu.png`, `_simpan.png` | FCM tidak diubah; preferensi ini yang dibaca server | 7 |
 | peringatan mati pompa iar.png | Dialog peringatan 328x211 | `/ (dialog)` | Selesai | ada (`POST /devices/{id}/control`) | nyata | 0-2 px (panel 328x211) | 4 ukuran | `design_audit/dialog_pompa_emu.png`, `dialog_batal.png` | Batal tidak mengirim apa pun (log server), konfirmasi mengirim `pompa_off`; relay belum diverifikasi | 7 |
-| Pw berhasil diganti.png | Password berhasil diganti | `/auth/password-success` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
+| Pw berhasil diganti.png | Password berhasil diganti | `/auth/password-success` | Selesai | belum (hanya setelah reset nyata) | tidak | Fase 1.6 | lulus | — | menunggu endpoint reset | 1 |
 | register.png | Registrasi | `/auth/register` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/101_register_final.png | — | 1 |
 | riwayat aktifitas.png | Riwayat aktivitas | `/activity` | SELESAI | GET /device-status-logs | ya | kartu x31..380 h92 | 4 ukuran | tes `settings_screens_test` | filter memakai `initiated_by` | 7 |
 | smarthydro_detail_tanaman 1.png | Detail tanaman | `/plants/:id` | Selesai | ada (`GET /plants/{id}`, `/sensor-readings?device_id=`, `POST harvest`, `care-logs`) | nyata | 4 ukuran | `design_audit/b91_detail_alpha.png`, `b91_detail_care.png` | sensor mengikuti perangkat tanaman; riwayat perawatan + tambah catatan | 6 |
@@ -128,6 +131,7 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | Wi-Fi provisioning | `POST /devices/{id}/wifi` + status | ganti wifi, Ganti Wi-Fi x3, onboarding |
 | Aktivitas | `activity_log` | riwayat aktifitas |
 | Notifikasi per perangkat | FCM token + preferensi | perangkat notifikasi, detail peringatan |
+| Reset password | `POST /auth/forgot-password` (OTP), `POST /auth/verify-otp`, `POST /auth/reset-password` | Lupa Password, OTP, Buat Pw baru, Pw berhasil diganti, OTP Lup Pw |
 | Analitik AI | layanan analisis/PID | Analisis AI · Kebun Mary |
 
 ## Aturan pembaruan tracker
@@ -136,17 +140,31 @@ tersentuh, tambahkan berkas bukti screenshot, perbarui tanggal dan ringkasan, la
 tahap untuk persetujuan commit. Aplikasi tidak dinyatakan selesai selama masih ada baris
 dengan UI `BELUM`/`Sebagian`.
 
-## Status pengujian terakhir
-- `flutter analyze lib test`: 84 info deprecation, 0 error, 0 warning
-- `flutter test`: 243 lulus
-- `php artisan test`: 125 lulus (467 asersi)
+## Status pengujian terakhir (B11, 14 Des 2026 07:20)
+- `flutter analyze lib test`: 88 info deprecation, 0 error, 0 warning
+- `flutter test`: 250 lulus
+- `php artisan test`: 130 lulus (480 asersi)
+- Emulator: login, beranda, manajemen perangkat, ganti nama, hapus perangkat +
+  "Perangkat berhasil dihapus", UI Preview 55 entri
+- `git diff --cached` kosong; B11 belum di-commit
 - `flutter build apk --debug`: sukses, terpasang di emulator 1080x2400 @420
-- Emulator 14 Des 06:06: state memuat/kosong/offline/galat AI/401, ganti
-  perangkat, dan tombol kembali lulus (bukti `design_audit/b10_verify/`)
 - `curl`: POST /devices 201, PUT 200, DELETE 200, GET /schedules 200, POST /schedules 201,
   PUT /devices/6/sensor-settings 200 (3 baris), GET 200
 
 ## Riwayat tahap
+
+### Tahap B11 — audit final 55 desain · 14 Des 2026
+- Seluruh 55 PNG dicocokkan dengan katalog dan kode; 42 selesai / 13 sebagian /
+  0 belum; 32 desain punya endpoint nyata; 23 perlu ESP32; hardware 0.
+- Bug diperbaiki: `PUT /devices/{id}` mengabaikan `name` (rename tidak
+  tersimpan); `DIconBox` di dalam `Positioned` membuat Manajemen Perangkat
+  crash di debug; 401→500 untuk klien tanpa header Accept (middleware
+  `ForceJsonResponse`); tanpa umpan balik setelah hapus; dua dialog generik
+  diganti layar penuh sesuai PNG.
+- Koreksi kejujuran: 5 desain alur reset password sebelumnya tercatat
+  backend "ada" — sebenarnya belum ada endpoint.
+- Laporan: `TAHAP_B11_FINAL_UI_FUNCTIONAL_AUDIT_REPORT.md`.
+- Tes: PHP 130 lulus (480 asersi), Flutter 250 lulus, analyze 0 error/0 warning.
 
 ### Tahap B10 — Analisis AI · 14 Des 2026
 - UI `AnalisisAiScreen` dari PNG 412x2258: ringkasan AI, kondisi 4 sensor,

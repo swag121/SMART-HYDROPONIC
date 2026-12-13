@@ -4,7 +4,9 @@ import '../../models/device.dart';
 import '../../services/device_service.dart';
 import '../../widgets/design_canvas.dart';
 import '../../widgets/design_kit.dart';
+import 'ganti_nama_perangkat_screen.dart';
 import 'ganti_wifi_screen.dart';
+import 'hapus_perangkat_screen.dart';
 import 'update_firmware_screen.dart';
 
 /// `detail perangkat.png` (412x921).
@@ -36,87 +38,41 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
   bool _busy = false;
 
   Future<void> _rename() async {
-    final controller = TextEditingController(text: _device.name);
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Ganti nama perangkat'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nama perangkat'),
+    final name = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => GantiNamaPerangkatScreen(
+          device: _device,
+          deviceService: _devices,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Simpan'),
-          ),
-        ],
       ),
     );
-    if (name == null || name.isEmpty || name == _device.name) return;
+    if (name == null || name.isEmpty || name == _device.name || !mounted) return;
 
-    setState(() => _busy = true);
-    try {
-      await _devices.rename(_device.id, name);
-      if (!mounted) return;
-      setState(() {
-        _device = Device(
-          id: _device.id,
-          name: name,
-          type: _device.type,
-          status: _device.status,
-          lastSeen: _device.lastSeen,
-          ipAddress: _device.ipAddress,
-          port: _device.port,
-        );
-        _busy = false;
-      });
-      _toast('Nama perangkat disimpan.');
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      _toast('Gagal menyimpan nama. Periksa koneksi server.');
-    }
+    setState(() {
+      _device = Device(
+        id: _device.id,
+        name: name,
+        type: _device.type,
+        status: _device.status,
+        lastSeen: _device.lastSeen,
+        ipAddress: _device.ipAddress,
+        port: _device.port,
+      );
+    });
+    _toast('Nama perangkat disimpan.');
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hapus perangkat?'),
-        content: Text(
-          '${_device.name} akan dilepas dari kebunmu. '
-          'Perangkat harus dihubungkan ulang untuk dipakai lagi.',
+    final removed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => HapusPerangkatScreen(
+          device: _device,
+          deviceService: _devices,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Hapus'),
-          ),
-        ],
       ),
     );
-    if (ok != true) return;
-
-    setState(() => _busy = true);
-    try {
-      await _devices.remove(_device.id);
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      _toast('Gagal menghapus perangkat. Periksa koneksi server.');
-    }
+    if (removed != true || !mounted) return;
+    Navigator.of(context).pop(true);
   }
 
   void _toast(String message) => ScaffoldMessenger.of(context)

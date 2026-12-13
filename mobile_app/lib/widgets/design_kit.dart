@@ -142,6 +142,7 @@ class DButton extends StatelessWidget {
     this.filled = true,
     this.radius = 25,
     this.fontSize = 15,
+    this.color,
     this.onPressed,
   });
 
@@ -153,13 +154,16 @@ class DButton extends StatelessWidget {
   final bool filled;
   final double radius;
   final double fontSize;
+
+  /// Warna isi tombol; null = hijau utama (tombol bahaya memakai DColor.danger).
+  final Color? color;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
     final bg = filled
-        ? (enabled ? DColor.green : const Color(0xFFB7C3BA))
+        ? (enabled ? (color ?? DColor.green) : const Color(0xFFB7C3BA))
         : Colors.white;
     final fg = filled
         ? Colors.white

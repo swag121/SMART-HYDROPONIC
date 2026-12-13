@@ -1,14 +1,29 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 14 Desember 2026, 05:05 (setelah Tahap B10 — Analisis AI)
+Diperbarui: 14 Desember 2026, 07:20 (setelah Tahap B11 — audit final 55 desain)
 
 ## Tahap terakhir
 
-**Tahap B10: UI + kontrak API selesai; model AI belum tersedia (belum di-commit).**
-Laporan: `TAHAP_B10_ANALISIS_AI_REPORT.md`.
-B9/B9.1 sudah di-push: `3625c1f` (`feat(plants): ...`).
+**Tahap B11: audit final 55 desain selesai (belum di-commit).**
+Laporan: `TAHAP_B11_FINAL_UI_FUNCTIONAL_AUDIT_REPORT.md`.
+B10 sudah di-push: `b0ef1a0` (`feat(ai): implement sensor analysis screen and API`).
 
-## Tahap B10 — Analisis AI
+## Tahap B11 — audit final + 5 bug diperbaiki
+
+- 55 PNG diperiksa terhadap katalog & kode: **42 selesai / 13 sebagian / 0 belum**,
+  32 desain punya endpoint nyata, 23 perlu ESP32, hardware terverifikasi 0.
+- Diperbaiki: `PUT /devices/{id}` mengabaikan `name`; crash `ParentDataWidget`
+  di Manajemen Perangkat; 401→500 untuk klien tanpa `Accept` JSON
+  (`ForceJsonResponse`); umpan balik "Perangkat berhasil dihapus"; dialog
+  ganti nama & hapus diganti layar penuh sesuai PNG.
+- Koreksi kejujuran: alur reset password (5 desain) belum punya endpoint;
+  tracker dikoreksi dari "ada" menjadi "belum".
+- Tes: PHP 130 lulus (480 asersi), Flutter 250 lulus, analyze 0 error/0
+  warning (88 info), APK debug sukses dan diuji di emulator.
+- Bukti: `design_audit/b11/`.
+- **Belum di-commit** (menunggu persetujuan).
+
+## Tahap B10 — Analisis AI (sudah di-push `b0ef1a0`)
 
 - `AnalisisAiScreen` dibangun dari PNG 412x2258: header, pilih perangkat,
   ringkasan AI, kondisi 4 sensor, tren 7 hari, mengapa/rekomendasi/prediksi,
@@ -25,8 +40,8 @@ B9/B9.1 sudah di-push: `3625c1f` (`feat(plants): ...`).
   401, ganti perangkat, kembali — semua lulus; bukti
   `design_audit/b10_verify/` (unduhan APK di-build ulang setelah uji).
 - Data uji user 27, device 14, 6 pembacaan dihapus; DB bersih.
-- Status 55 desain: **39 Selesai / 16 Sebagian / 0 Belum**.
-- **Belum di-commit** (menunggu persetujuan).
+- Status 55 desain: **42 Selesai / 13 Sebagian / 0 Belum** (audit B11).
+- Sudah di-push dalam `b0ef1a0`.
 
 ## Tahap B9.1 — isolasi perangkat, riwayat perawatan, PDF
 
