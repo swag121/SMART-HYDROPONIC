@@ -17,8 +17,12 @@ class DesignCanvas extends StatelessWidget {
   Widget build(BuildContext context) {
     // Batas 1.25 supaya teks tidak membesar berlebihan di tablet.
     final scale = math.min(MediaQuery.sizeOf(context).width / width, 1.25);
+    // PNG 412x917 sudah memuat status bar (jam 09:30 di y=15) -> TIDAK pakai
+    // SafeArea, kalau tidak seluruh isi bergeser setinggi status bar.
+    // Padding bawah hanya untuk keyboard supaya field terakhir tetap terjangkau.
     return SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Center(
         child: SizedBox(
           width: width * scale,

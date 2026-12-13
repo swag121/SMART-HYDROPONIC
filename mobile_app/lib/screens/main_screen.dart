@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/bottom_nav_bar.dart';
 import 'dashboard/dashboard_screen.dart';
-import 'devices/device_list_screen.dart';
-import 'notifications/notifications_screen.dart';
-import 'settings/settings_screen.dart';
+import 'settings/profil_hub_screen.dart';
+import 'tabs/coming_soon_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key, this.authService});
@@ -28,14 +28,27 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Navigasi resmi 5 tab (Bottom navigation.png). Perangkat, Notifikasi dan
+    // Pengaturan tetap dapat diakses lewat tab Profil.
     final screens = [
       const DashboardScreen(),
-      const DeviceListScreen(),
-      const NotificationsScreen(),
-      SettingsScreen(onLogout: _logout),
+      const ComingSoonScreen(
+        title: 'Kontrol',
+        note: 'Kontrol perangkat belum tersedia.\nDesain resminya dipetakan pada tahap berikutnya.',
+      ),
+      const ComingSoonScreen(
+        title: 'Jadwal',
+        note: 'Jadwal perangkat belum tersedia.\nDesain resminya dipetakan pada tahap berikutnya.',
+      ),
+      const ComingSoonScreen(
+        title: 'Statistik',
+        note: 'Statistik kebun belum tersedia.\nDesain resminya dipetakan pada tahap berikutnya.',
+      ),
+      ProfilHubScreen(onLogout: _logout),
     ];
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: IndexedStack(
         index: _currentIndex,
         children: screens,

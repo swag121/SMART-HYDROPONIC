@@ -10,6 +10,7 @@ import 'package:mobile_app/screens/devices/device_detail_screen.dart';
 import 'package:mobile_app/screens/devices/wifi_setup_screen.dart';
 import 'package:mobile_app/screens/main_screen.dart';
 import 'package:mobile_app/services/auth_service.dart';
+import 'package:mobile_app/widgets/bottom_nav_bar.dart';
 
 class _FakeAuthService extends AuthService {
   _FakeAuthService({this.session, this.error});
@@ -94,23 +95,45 @@ void main() {
 
       IndexedStack stack() => tester.widget<IndexedStack>(find.byType(IndexedStack));
 
+      // Label tab juga muncul sebagai judul layar di dalam IndexedStack
+      // (semua anak dibangun), jadi tap harus dibatasi ke bilah navigasi.
+      Finder tab(String label) => find.descendant(
+            of: find.byType(BottomNavBar),
+            matching: find.text(label),
+          );
+
       expect(stack().index, 0);
 
-      await tester.tap(find.text('Perangkat'));
+      await tester.tap(tab('Kontrol'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(stack().index, 1);
 
-      await tester.tap(find.text('Notifikasi'));
+      await tester.tap(tab('Jadwal'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(stack().index, 2);
 
-      await tester.tap(find.text('Pengaturan'));
+      await tester.tap(tab('Statistik'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(stack().index, 3);
 
-      await tester.tap(find.text('Beranda'));
+      await tester.tap(tab('Profil'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(stack().index, 4);
+
+      await tester.tap(tab('Beranda'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(stack().index, 0);
+    });
+
+    testWidgets('bilah navigasi menempel di dasar layar', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: MainScreen()));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final bar = tester.getRect(find.byType(BottomNavBar));
+      // Regresi: Center di dalam bottomNavigationBar memuai mengisi sisa layar
+      // sehingga bilah setinggi layar dan label muncul di tengah.
+      expect(bar.height, lessThanOrEqualTo(105.5)); // 84 px x skala maks 1,25
+      expect(bar.bottom, closeTo(600, 1)); // viewport uji bawaan 800x600
     });
   });
 

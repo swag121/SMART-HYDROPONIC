@@ -51,6 +51,24 @@ class AppColors {
   static const Color authSubtitle = Color(0xFF387765);
   static const Color authSubtitlePng = Color(0xFF61B49D);
   static const Color authDividerText = Color(0xFF23876C); // teks "atau" login
+
+  // Bilah navigasi 5 tab - diukur dari Bottom navigation.png (412x84).
+  static const Color navPill = Color(0xFFE2EBDF); // pill tab aktif (50x30, r=10)
+  static const Color navActiveIcon = Color(0xFF6CA49D); // ikon tab aktif
+  static const Color navActiveLabel = Color(0xFF398580); // label tab aktif
+  static const Color navInactiveIcon = Color(0xFF92A09B);
+  static const Color navInactiveLabel = Color(0xFF768781);
+
+  // Beranda - diukur dari beranda.png (empty) dan kebun marry.png (terisi).
+  static const Color headingGreen = Color(0xFF14532D); // judul "Beranda"
+  static const Color inkStrong = Color(0xFF173F35); // judul kartu & nilai sensor
+  static const Color inkMuted = Color(0xFF63766F); // label/subjudul di dalam kartu
+  static const Color inkLink = Color(0xFF398580); // "Lihat semua", nama kebun
+  static const Color emptyBody = Color(0xFF7B828D); // isi empty state beranda.png
+  static const Color buttonPrimary = Color(0xFF1E9E64); // isi tombol utama beranda.png
+  static const Color buttonPrimaryInk = Color(0xFF166B3F); // teks tombol sekunder
+  static const Color buttonOutline = Color(0xFF52B285); // garis tombol sekunder
+  static const Color softCard = Color(0xFFE2EBDF); // kartu tanaman (kebun marry.png)
 }
 
 class AppTextStyles {

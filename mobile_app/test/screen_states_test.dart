@@ -35,15 +35,36 @@ class _FakeDeviceService extends DeviceService {
 }
 
 void main() {
-  testWidgets('dashboard shows -- and Belum terhubung while no sensor reports', (tester) async {
+  testWidgets('dashboard shows the empty state while no device is paired', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: DashboardScreen(sensorService: _FakeSensorService()),
+      home: DashboardScreen(
+        sensorService: _FakeSensorService(),
+        deviceService: _FakeDeviceService(),
+      ),
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('--'), findsNWidgets(4));
-    expect(find.text('Belum terhubung'), findsNWidgets(2));
-    expect(find.text('Belum ada data sensor'), findsWidgets);
+    expect(find.text('Belum ada perangkat'), findsOneWidget);
+    expect(find.text('+ Tambah Perangkat'), findsOneWidget);
+    // Tanpa perangkat tidak boleh ada angka sensor sama sekali.
+    expect(find.text('--'), findsNothing);
+  });
+
+  testWidgets('dashboard shows -- for every sensor while the device reports nothing', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: DashboardScreen(
+        sensorService: _FakeSensorService(),
+        deviceService: _FakeDeviceService(devices: const [
+          Device(id: 1, name: 'ESP32-Kebun', status: 'online'),
+        ]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    // 4 sel sensor (pH, suhu, nutrisi, level air) + 4 ubin kontrol cepat.
+    expect(find.text('--'), findsNWidgets(8));
+    expect(find.text('Belum ada data sensor'), findsOneWidget);
+    expect(find.text('Terhubung'), findsOneWidget);
   });
 
   testWidgets('dashboard renders real values from the API', (tester) async {
@@ -52,26 +73,30 @@ void main() {
         sensorService: _FakeSensorService(
           reading: SensorData(ph: 6.4, tds: 780.5, waterTemp: 27.3, recordedAt: DateTime.now()),
         ),
+        deviceService: _FakeDeviceService(devices: const [
+          Device(id: 1, name: 'ESP32-Kebun', status: 'online'),
+        ]),
       ),
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('6.40'), findsOneWidget);
-    expect(find.text('780.50 ppm'), findsOneWidget);
-    expect(find.text('27.30 °C'), findsOneWidget);
-    expect(find.text('Terhubung'), findsNWidgets(2));
+    expect(find.textContaining('6.4', findRichText: true), findsOneWidget);
+    expect(find.textContaining('781', findRichText: true), findsOneWidget);
+    expect(find.textContaining('27.3', findRichText: true), findsOneWidget);
+    expect(find.text('Terhubung'), findsOneWidget);
   });
 
   testWidgets('dashboard reports an unreachable server instead of fake data', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: DashboardScreen(
         sensorService: _FakeSensorService(error: ApiException('Tidak dapat terhubung ke server')),
+        deviceService: _FakeDeviceService(),
       ),
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Gagal terhubung ke server'), findsNWidgets(2));
-    expect(find.text('--'), findsNWidgets(4));
+    expect(find.text('Gagal menyinkronkan data'), findsOneWidget);
+    expect(find.text('Coba Lagi'), findsOneWidget);
   });
 
   testWidgets('device list shows server error with a retry action', (tester) async {
