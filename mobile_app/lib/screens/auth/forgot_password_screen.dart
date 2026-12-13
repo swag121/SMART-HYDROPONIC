@@ -57,7 +57,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
             const DesignAt(
               x: 40,
-              y: 376,
+              y: 380,
               width: 332,
               height: 32,
               child: Center(
@@ -86,6 +86,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   hint: 'Email',
                   fill: AppColors.fieldFillAlt,
                   height: 52,
+                  radius: 4,
+                  hintColor: AppColors.fieldHintAlt,
+                  borderColor: AppColors.fieldBorderAlt,
                 ),
                 validator: (value) =>
                     value == null || value.isEmpty ? 'Email tidak boleh kosong' : null,
@@ -99,6 +102,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               child: DesignButton(
                 label: 'Kirim Kode OTP',
                 fontSize: 15,
+                radius: 17,
                 onPressed: _handleSubmit,
               ),
             ),

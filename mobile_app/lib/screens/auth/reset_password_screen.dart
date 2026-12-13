@@ -73,7 +73,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           ),
           const DesignAt(
             x: 40,
-            y: 386,
+            y: 390,
             width: 332,
             height: 32,
             child: Center(
@@ -102,6 +102,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 hint: 'Kata Sandi Baru',
                 fill: AppColors.fieldFillAlt,
                 height: 44,
+                radius: 4,
+                hintColor: AppColors.fieldHintAlt,
+                borderColor: AppColors.fieldBorderAlt,
               ).copyWith(
                 suffixIcon: IconButton(
                   iconSize: 18,
@@ -128,6 +131,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 hint: 'Konfirmasi Kata Sandi Baru',
                 fill: AppColors.fieldFillAlt,
                 height: 44,
+                radius: 4,
+                hintColor: AppColors.fieldHintAlt,
+                borderColor: AppColors.fieldBorderAlt,
               ),
             ),
           ),
@@ -139,6 +145,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             child: DesignButton(
               label: 'Simpan Kata Sandi',
               fontSize: 15,
+              radius: 17,
               onPressed: _handleReset,
             ),
           ),

@@ -1,0 +1,247 @@
+LAPORAN FASE 1.1 — AUDIT VISUAL & PENYEMPURNAAN AUTHENTICATION
+SMART HYDROPONIC SYSTEM
+====================================================================
+Tanggal      : 13 Desember 2026
+Lingkup      : 7 layar Authentication (Login, Registrasi, Lupa Password, OTP,
+               Password Baru, Password Berhasil Diubah, Konfirmasi Registrasi)
+Sumber desain: D:\SMARTHYDROPONIK\hydroponik_design\iot\ (55 PNG resmi)
+
+1. KONDISI AWAL
+--------------------------------------------------------------------
+ - Commit: b20d33f (spec terukur) dan 0f2f23c (implementasi Fase 1).
+ - Saat audit dimulai: master ahead 2 dari origin/master (belum ter-push).
+ - Selama langkah H (periksa & kirim) push BERHASIL:
+     c66de3c..0f2f23c  master -> master
+   jadi kedua commit Fase 1 sudah terkirim sebelum perubahan baru dibuat.
+ - Alat yang tersedia: tools/visual_compare.py, PNG resmi, emulator
+   emulator-5554 (1080x2400 = 412x915 logis, skala desain 2,6214).
+ - CATATAN: `references/design-png-to-flutter-layout.md` TIDAK ADA di repo
+   ini (tidak ditemukan di mana pun). Metode pengukuran yang dipakai adalah
+   yang tercatat di tahap3.9.8_FASE1_auth_implementation_report.txt dan
+   docs/design_specs/auth_measured_spec.md + script ukur pada laporan itu.
+ - vision_analyze dan OCR tetap TIDAK tersedia (vision: "Connection error"
+   pada 5 percobaan sebelumnya; tesseract tidak terpasang). Karena itu semua
+   verifikasi di bawah berbasis PENGUKURAN PIKSEL, bukan penglihatan.
+
+2. LAYAR YANG DIPERIKSA
+--------------------------------------------------------------------
+ Diukur + dibandingkan dengan screenshot emulator:
+   1. Login                  (login 1.png)
+   2. Registrasi             (register.png)
+   3. Lupa Password          (Lupa Password.png)
+ Diukur dari PNG saja (tidak bisa di-screenshot, lihat bagian 7):
+   4. OTP                    (OTP.png)
+   5. Password Baru          (Buat Pw baru.png)
+   6. Password Berhasil      (Pw berhasil diganti.png)
+   7. Konfirmasi Registrasi  (berhasil di ganti.png)
+
+3. HASIL PERBANDINGAN (satuan px desain, sebelum -> sesudah perbaikan)
+--------------------------------------------------------------------
+LOGIN (login 1.png, 412x917)
+  elemen                desain          sebelum          sesudah
+  judul (band teks)     321-336         312-326 +       322-338 (SATU baris)
+                                        339-356 (2 baris)
+  garis kartu input     #E2E4E1 2 px    #F0EEE7 1 px    #E2E4E1 2 px (identik)
+  radius kartu input    9               8               9   (terukur 8,8)
+  radius tombol Masuk   10              16              10  (terukur 8,0)
+  radius tombol Google  10              8               10  (terukur 9,5)
+  warna placeholder     #999A9C         #73777F         #999A9C
+  warna placeholder ada? ADA (462 px non-terang di kartu 1) -> hint DIPERTAHANKAN
+  band baris footer     819-828         811-818         819-826
+  band checkbox         558-570         556-565         556-565 (selisih 2)
+  posisi tombol/ilustrasi: tetap sesuai (42,600 / 174,68) - tidak diubah
+
+REGISTRASI (register.png, 412x917)
+  elemen                desain          sebelum          sesudah
+  label 1..4 (band)     352/438/522/600 357/443/526/604 352/438/522/600
+                        (hanya 435/471     (+5,+5,+4,+4)
+                         terdeteksi desain)
+  radius kartu input    16              8               16  (terukur 13,0)
+  warna kartu           #FFFFFF, tanpa  putih + garis    #FFFFFF, TANPA garis
+                        garis           #F0EEE7
+  radius tombol Daftar  19              16              19  (terukur 16,4)
+  warna placeholder     #7F7F7F         #73777F         #7F7F7F
+  posisi kartu          28,368..618     29,369..620     tidak diubah (selisih 1)
+  band label tombol     717-774         716-775         716-775
+
+LUPA PASSWORD (Lupa Password.png, 412x921)
+  elemen                desain          sebelum          sesudah
+  band judul            387-405         383-403         388-407
+  judul y (kotak)       -               376             380
+  radius kartu email    4               8               4  (terukur 3,8)
+  garis kartu email     #E8ECF4 1 px    #F0EEE7 1 px    #E8ECF4 1 px
+  warna placeholder     #8391A1         #73777F         #8391A1
+  radius tombol         17              16              17 (terukur 14,1)
+  tombol + kartu posisi tidak diubah (30,582 / 20,498) - sudah sesuai
+
+Angka "terukur" pada kolom sesudah adalah hasil pengukuran balik dari
+screenshot; selisih 1-3 px berasal dari anti-aliasing pada skala 2,62 dan
+dari cara Flutter menggambar border radius. Rentang toleransi yang dipakai:
+<= 3 px desain.
+
+Bukti file (dibuat dengan tools/visual_compare.py):
+  visual_check/banding_login.png      histogram 0,174  abu-abu 8,9/255
+  visual_check/banding_register.png   histogram 0,069  abu-abu 4,2/255
+  visual_check/banding_forgot.png     histogram 0,087  abu-abu 5,0/255
+Angka histogram BUKAN bukti kesesuaian; lihat bagian 7.
+
+4. FILE YANG DIUBAH
+--------------------------------------------------------------------
+ mobile_app/lib/screens/auth/login_screen.dart
+   - judul jadi satu baris (FittedBox scaleDown, maks 1 baris)
+   - kartu input: radius 9, garis #E2E4E1 2 px, placeholder #999A9C
+   - tombol Masuk & tombol Google/Apple: radius 10
+   - footer turun ke y=810 (band 819-826, desain 819-828)
+   - "Ingat saya" kini MENYIMPAN EMAIL di perangkat (lihat bagian 5)
+ mobile_app/lib/screens/auth/register_screen.dart
+   - label 1..4 naik 5 px (352/438/522/600 sesuai desain)
+   - kartu input: radius 16, tanpa garis, placeholder #7F7F7F
+   - tombol Daftar radius 19
+ mobile_app/lib/screens/auth/forgot_password_screen.dart
+   - kartu email: radius 4, garis #E8ECF4 1 px, placeholder #8391A1
+   - tombol radius 17; judul +4 px (380)
+ mobile_app/lib/screens/auth/otp_verification_screen.dart
+   - judul +4 px (354); tombol radius 16; kotak OTP radius 4
+ mobile_app/lib/screens/auth/reset_password_screen.dart
+   - kartu: radius 4, garis #E8ECF4, placeholder #8391A1
+   - tombol radius 17; judul +4 px (390)
+ mobile_app/lib/screens/auth/password_success_screen.dart
+   - judul +4 px (454)
+ mobile_app/lib/widgets/auth_design.dart
+   - designInputDecoration: parameter radius, hintColor, borderColor,
+     borderWidth (null = tanpa garis); DesignButton: parameter radius;
+     kotak OTP radius 4
+ mobile_app/lib/theme/app_theme.dart
+   - fieldBorder dikoreksi ke #E2E4E1; tambah fieldBorderAlt #E8ECF4,
+     fieldHint #999A9C, fieldHintDark #7F7F7F, fieldHintAlt #8391A1
+ mobile_app/lib/services/token_store.dart
+   - tambah RememberedEmailStore (email terakhir, flutter_secure_storage,
+     best-effort, bukan penyimpanan token kedua)
+ mobile_app/test/widget_test.dart
+   - ekspektasi judul satu baris
+ mobile_app/test/login_remember_email_test.dart  (baru, 2 test)
+ visual_check/11_login_emu.png, 12_register_emu.png, 13_forgot_emu.png (baru)
+
+5. PERBAIKAN & KEPUTUSAN
+--------------------------------------------------------------------
+ a. Judul login: satu baris, terukur 322-338 vs desain 321-336.
+ b. Hint/placeholder: DIPERIKSA dulu apakah desain punya placeholder.
+    Hasil ukur: kartu input login mengandung 462 px non-terang (dominan
+    #999A9C), register 405/800 px (#7F7F7F), lupa 558 px (#8391A1),
+    password baru 565 px (#8F9091). Jadi desain MEMANG menampilkan
+    placeholder -> hint dipertahankan, warna disesuaikan dengan hasil ukur.
+ c. Radius: diukur ulang per layar (metode inset baris pertama). Nilai
+    berbeda antar-batch desain: login kartu 9 / tombol 10; register kartu
+    16 / tombol 19; lupa-reset kartu 4 / tombol 17; OTP kotak 4 / tombol 16;
+    konfirmasi tombol 16. Semua diparamkan, tidak ada angka karangan.
+ d. Garis kartu input: login #E2E4E1 2 px, lupa/reset #E8ECF4 1 px,
+    register TANPA garis (pindai piksel: bg -> #FFFFFF langsung).
+ e. Footer login 8 px terlalu tinggi -> diperbaiki.
+ f. Label registrasi 4-5 px terlalu rendah -> diperbaiki.
+ g. Checkbox "Ingat saya": sebelumnya hanya menampilkan SnackBar. Sekarang
+    berperilaku nyata dan sesuai namanya: mengingat EMAIL di perangkat
+    (flutter_secure_storage, key smart_hydroponic_last_email), mengisi
+    kolom email saat layar dibuka, dan menghapusnya saat dimatikan.
+    Tidak ada klaim bahwa checkbox mengatur sesi; teks SnackBar:
+    "Email akan diingat di perangkat ini." / "Email yang diingat telah dihapus."
+ h. Google/Apple tetap menyatakan "belum tersedia di server"; Lupa Password,
+    OTP, dan Password Baru tetap menyatakan belum ada endpoint. Tidak ada
+    email/OTP/sandi palsu, tidak ada akun DEMO.
+
+6. HASIL PENGUJIAN
+--------------------------------------------------------------------
+ flutter analyze : 36 issue, SEMUA "info" (deprecation package:flutter/
+                   material.dart); error = 0, warning = 0 (diverifikasi
+                   dengan grep pola "error -"/"warning -": 0 baris).
+ flutter test    : 141 test lulus (0 gagal). Termasuk 2 test baru untuk
+                   "Ingat saya" (email terisi + terhapus), 7 ukuran x 9 layar
+                   responsivitas, dan alur login gagal/berhasil.
+ flutter build apk --debug : sukses (assembleDebug ~10 s).
+ Emulator        : APK terpasang, Login/Registrasi/Lupa Password di-screenshot
+                   dan diukur ulang terhadap PNG.
+ HP fisik        : TIDAK diuji.
+ Backend/DB      : tidak diubah. Tidak ada file .env/token/kredensial di commit.
+
+7. LAYAR YANG BELUM BISA DIVERIFIKASI
+--------------------------------------------------------------------
+ - OTP, Password Baru, Password Berhasil Diubah: rute ada, tetapi tidak dapat
+   dicapai dari UI karena backend belum menyediakan alur OTP/reset. Tidak
+   dibuat navigasi palsu, jadi screenshot tidak bisa diambil. Perbaikannya
+   (radius 4, garis #E8ECF4, judul +4 px) memakai angka ukur yang sama,
+   tetapi TIDAK terverifikasi balik lewat screenshot.
+ - Konfirmasi Registrasi: belum diimplementasi (lihat bagian 8).
+ - Tipografi menyeluruh (jenis huruf, ketebalan, ukuran) belum terverifikasi:
+   tidak ada berkas font di folder desain, tidak ada OCR/vision. Ukuran font
+   diturunkan dari tinggi baris terukur; aplikasi memakai Roboto bawaan.
+ - Ikon di tombol kembali memakai Icons.arrow_back; ikon asli desain tidak
+   terbaca. Radius tombol kembali 9 (terukur) sudah dipakai.
+ - Kesesuaian visual menyeluruh tetap TIDAK diverifikasi mata manusia.
+   Angka posisi/ukuran bukan bukti layar identik.
+
+8. KONFIRMASI REGISTRASI — REKOMENDASI (belum diimplementasikan)
+--------------------------------------------------------------------
+ Fakta kode saat ini:
+  - AuthService.register() -> _authenticate() -> POST /api/auth/register,
+    lalu `await _store.write(token)`. Jadi token SUDAH tersimpan sebelum
+    layar berikutnya tampil (auth_service.dart baris ~90).
+  - RegisterScreen sekarang langsung `pushReplacementNamed(mainNavigation)`.
+
+ Jawaban pertanyaan D:
+  a. Boleh/tidak? BOLEH. Layar `berhasil di ganti.png` dapat ditampilkan
+     setelah `await _authService.register(...)` berhasil — bukan sebelumnya.
+     Bila API gagal, AuthException ditangkap dan layar keberhasilan tidak
+     pernah tampil (tidak ada keberhasilan palsu).
+  b. Token tetap tersimpan selama layar keberhasilan? YA. Token ditulis ke
+     penyimpanan aman di dalam register(); layar keberhasilan tidak
+     menyentuhnya. tidak perlu login ulang.
+  c. Tombol lanjut ke halaman utama tanpa login ulang:
+     `Navigator.pushReplacementNamed(context, AppRoutes.mainNavigation)`
+     — karena token sudah ada, SessionGate/MainScreen memakai sesi itu.
+     Alternatif lebih aman: bungkus halaman itu dengan
+     `pushReplacementNamed` (bukan push) agar tombol back tidak kembali ke
+     form registrasi yang sudah terpakai.
+
+ Yang dibutuhkan sebelum implementasi (butuh konfirmasi Anda):
+  - TEKS. Hasil ukur `berhasil di ganti.png` (412x921):
+      ilustrasi 128,210 156x162; band judul y=462-480 lebar 246 px
+      (x=84..329); tombol 32,548 348x46 (band label 549-594).
+    Teks judul tidak dapat dibaca (tanpa OCR). Lebar 246 px menandakan
+    kalimat lebih panjang daripada layar "Pw berhasil diganti" (198 px),
+    jadi tidak boleh disalin dari sana.
+  - Label tombol juga tidak terbaca (mis. "Lanjut", "Masuk", "Mulai").
+  Rekomendasi struktur: satu widget `RegisterSuccessScreen` mengikuti
+  geometri di atas, muncul hanya setelah register() sukses, tombol ->
+  mainNavigation dengan pushReplacement.
+  Alternatif tanpa teks baru: lewati layar ini dan tetap langsung ke
+  halaman utama (kondisi sekarang).
+
+9. KENDALA
+--------------------------------------------------------------------
+ - Tidak ada alat penglihatan gambar (vision gagal, OCR tidak ada, Figma 403).
+   Semua kesimpulan visual berbasis piksel/geometri.
+ - `references/design-png-to-flutter-layout.md` tidak ada di repo.
+ - Anti-aliasing pada skala 2,62 membuat radius terukur balik 1-3 px lebih
+   kecil dari nilai CSS/desain; toleransi 3 px dipakai.
+ - Tiga layar tidak bisa di-screenshot karena backend belum punya alurnya.
+
+10. STATUS GIT
+--------------------------------------------------------------------
+ Sebelum perubahan : HEAD 0f2f23c == origin/master (push Fase 1 berhasil
+                     saat audit dimulai: c66de3c..0f2f23c).
+ Setelah perubahan : commit terpisah dibuat hanya setelah analyze, test,
+                     dan build lulus; detail hash ada di ringkasan akhir.
+ Tidak ada force push, tidak ada git reset --hard, tidak ada .env atau
+ kredensial di dalam commit; PNG resmi tidak diubah/dihapus.
+
+11. REKOMENDASI SEBELUM FASE 2
+--------------------------------------------------------------------
+ 1. Konfirmasi teks untuk Konfirmasi Registrasi (judul 246 px, label tombol)
+    agar layar itu bisa dibuat tanpa mengarang.
+ 2. Kalau perlu verifikasi visual sungguhan: beri akses ke Figma atau
+    aktifkan alat vision; tanpa itu, kesesuaian hanya bisa dinyatakan
+    sebagai "geometri cocok, visual belum terverifikasi".
+ 3. Backend belum punya OTP/lupa/reset/OAuth. Untuk menyelesaikan alur auth,
+    butuh keputusan produk (kirim email nyata? masa berlaku kode? dsb).
+ 4. Sisa selisih kecil yang diketahui: baris checkbox login 2 px, kartu
+    registrasi 1 px, radius terukur balik 1-3 px. Semua di bawah toleransi;
+    jangan diubah tanpa bukti baru.

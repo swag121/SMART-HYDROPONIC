@@ -64,7 +64,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     required bool obscure,
     required VoidCallback toggle,
   }) {
-    return designInputDecoration(hint: hint, fill: AppColors.surface, height: 50).copyWith(
+    return designInputDecoration(
+      hint: hint,
+      fill: AppColors.surface,
+      height: 50,
+      radius: 16,
+      hintColor: AppColors.fieldHintDark,
+    ).copyWith(
       suffixIcon: IconButton(
         iconSize: 18,
         icon: Icon(obscure ? Icons.visibility_off : Icons.visibility, color: AppColors.textHint),
@@ -119,7 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
             ),
-            _label('Nama Lengkap', 352),
+            _label('Nama Lengkap', 347),
             DesignAt(
               x: 28,
               y: 368,
@@ -129,12 +135,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 controller: _nameController,
                 textAlignVertical: TextAlignVertical.center,
                 style: AppTextStyles.bodyLarge,
-                decoration: designInputDecoration(hint: 'Nama Lengkap', fill: AppColors.surface, height: 50),
+                decoration: designInputDecoration(
+                  hint: 'Nama Lengkap',
+                  fill: AppColors.surface,
+                  height: 50,
+                  radius: 16,
+                  hintColor: AppColors.fieldHintDark,
+                ),
                 validator: (value) =>
                     value == null || value.isEmpty ? 'Nama tidak boleh kosong' : null,
               ),
             ),
-            _label('Email', 436),
+            _label('Email', 431),
             DesignAt(
               x: 28,
               y: 452,
@@ -145,12 +157,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 keyboardType: TextInputType.emailAddress,
                 textAlignVertical: TextAlignVertical.center,
                 style: AppTextStyles.bodyLarge,
-                decoration: designInputDecoration(hint: 'Email', fill: AppColors.surface, height: 50),
+                decoration: designInputDecoration(
+                  hint: 'Email',
+                  fill: AppColors.surface,
+                  height: 50,
+                  radius: 16,
+                  hintColor: AppColors.fieldHintDark,
+                ),
                 validator: (value) =>
                     value == null || value.isEmpty ? 'Email tidak boleh kosong' : null,
               ),
             ),
-            _label('Kata Sandi', 522),
+            _label('Kata Sandi', 517),
             DesignAt(
               x: 28,
               y: 538,
@@ -169,7 +187,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 validator: validateNewPassword,
               ),
             ),
-            _label('Konfirmasi Kata Sandi', 600),
+            _label('Konfirmasi Kata Sandi', 595),
             DesignAt(
               x: 28,
               y: 618,
@@ -197,6 +215,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: DesignButton(
                 label: 'Daftar',
                 busy: _submitting,
+                radius: 19,
                 onPressed: _handleRegister,
               ),
             ),

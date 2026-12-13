@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
+import '../../services/token_store.dart';
 import '../../theme/app_theme.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/auth_design.dart';
@@ -7,9 +8,10 @@ import '../../widgets/design_canvas.dart';
 
 /// Login — tata letak mengikuti `login 1.png` (412x917).
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.authService});
+  const LoginScreen({super.key, this.authService, this.rememberedEmailStore});
 
   final AuthService? authService;
+  final RememberedEmailStore? rememberedEmailStore;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -20,9 +22,27 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   late final AuthService _authService = widget.authService ?? AuthService();
+  late final RememberedEmailStore _emailStore =
+      widget.rememberedEmailStore ?? RememberedEmailStore();
   bool _obscurePassword = true;
   bool _submitting = false;
   bool _remember = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRememberedEmail();
+  }
+
+  /// "Ingat saya" hanya mengingat EMAIL di perangkat ini (bukan sesi).
+  Future<void> _loadRememberedEmail() async {
+    final email = await _emailStore.read();
+    if (!mounted || email == null || email.isEmpty) return;
+    setState(() {
+      _remember = true;
+      _emailController.text = email;
+    });
+  }
 
   @override
   void dispose() {
@@ -84,18 +104,20 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const DesignAt(
               x: 40,
-              y: 302,
+              y: 316,
               width: 332,
-              height: 62,
+              height: 26,
               child: Center(
-                child: Text(
-                  'Selamat Datang di\nSmart Hydroponic',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    height: 1.3,
-                    color: AppColors.textPrimary,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Selamat Datang di Smart Hydroponic',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
               ),
@@ -110,7 +132,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 keyboardType: TextInputType.emailAddress,
                 textAlignVertical: TextAlignVertical.center,
                 style: AppTextStyles.bodyLarge,
-                decoration: designInputDecoration(hint: 'Email atau Username', height: 60),
+                decoration: designInputDecoration(
+                  hint: 'Email atau Username',
+                  height: 60,
+                  radius: 9,
+                  hintColor: AppColors.fieldHint,
+                  borderColor: AppColors.fieldBorder,
+                  borderWidth: 2,
+                ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Email atau username tidak boleh kosong';
@@ -129,7 +158,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: _obscurePassword,
                 textAlignVertical: TextAlignVertical.center,
                 style: AppTextStyles.bodyLarge,
-                decoration: designInputDecoration(hint: 'Kata Sandi', height: 62).copyWith(
+                decoration: designInputDecoration(
+                  hint: 'Kata Sandi',
+                  height: 62,
+                  radius: 9,
+                  hintColor: AppColors.fieldHint,
+                  borderColor: AppColors.fieldBorder,
+                  borderWidth: 2,
+                ).copyWith(
                   suffixIcon: IconButton(
                     iconSize: 18,
                     icon: Icon(
@@ -163,12 +199,22 @@ class _LoginScreenState extends State<LoginScreen> {
                   activeColor: AppColors.primary,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   side: const BorderSide(color: AppColors.textHint, width: 1.5),
-                  onChanged: (value) {
-                    setState(() => _remember = value ?? false);
-                    // Sesi memang sudah disimpan otomatis oleh penyimpanan token aman.
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Sesi sudah disimpan otomatis oleh aplikasi.')),
-                    );
+                  onChanged: (value) async {
+                    final remember = value ?? false;
+                    setState(() => _remember = remember);
+                    if (remember) {
+                      await _emailStore.save(_emailController.text.trim());
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Email akan diingat di perangkat ini.')),
+                      );
+                    } else {
+                      await _emailStore.clear();
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Email yang diingat telah dihapus.')),
+                      );
+                    }
                   },
                 ),
               ),
@@ -210,6 +256,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: DesignButton(
                 label: 'Masuk',
                 busy: _submitting,
+                radius: 10,
                 onPressed: _handleLogin,
               ),
             ),
@@ -230,7 +277,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             DesignAt(
               x: 40,
-              y: 802,
+              y: 810,
               width: 332,
               height: 26,
               child: Center(
@@ -275,7 +322,7 @@ class _SocialButton extends StatelessWidget {
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         padding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       child: Text(label, style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600)),
     );

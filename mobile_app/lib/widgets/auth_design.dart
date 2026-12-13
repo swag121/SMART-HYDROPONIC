@@ -9,25 +9,31 @@ InputDecoration designInputDecoration({
   required String hint,
   Color fill = AppColors.fieldFill,
   double height = 60,
+  double radius = 8,
+  Color? hintColor,
+  Color? borderColor,
+  double borderWidth = 1,
 }) =>
     InputDecoration(
       hintText: hint,
-      hintStyle: AppTextStyles.bodyMedium,
+      hintStyle: AppTextStyles.bodyMedium.copyWith(color: hintColor ?? AppColors.textSecondary),
       isDense: true,
       filled: true,
       fillColor: fill,
       // Padding vertikal disetel agar kotak terisi penuh setinggi kartu desain.
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: (height - 22) / 2),
-      border: _border(AppColors.fieldBorder),
-      enabledBorder: _border(AppColors.fieldBorder),
-      focusedBorder: _border(AppColors.primary, width: 1.5),
+      border: _border(radius, borderColor, borderWidth),
+      enabledBorder: _border(radius, borderColor, borderWidth),
+      focusedBorder: _border(radius, AppColors.primary, 1.5),
       errorStyle: const TextStyle(fontSize: 11, color: AppColors.error),
       counterText: '',
     );
 
-OutlineInputBorder _border(Color color, {double width = 1}) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(color: color, width: width),
+OutlineInputBorder _border(double radius, Color? color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(radius),
+      borderSide: color == null
+          ? BorderSide.none
+          : BorderSide(color: color, width: width),
     );
 
 /// Tombol utama hijau (radius 16) sesuai PNG auth.
@@ -38,12 +44,14 @@ class DesignButton extends StatelessWidget {
     this.onPressed,
     this.busy = false,
     this.fontSize = 16,
+    this.radius = 16,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool busy;
   final double fontSize;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +63,7 @@ class DesignButton extends StatelessWidget {
         disabledBackgroundColor: AppColors.primary,
         elevation: 0,
         padding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
       ),
       child: busy
           ? const SizedBox(
@@ -130,7 +138,7 @@ class OtpBoxes extends StatelessWidget {
                     margin: EdgeInsets.only(right: i == length - 1 ? 0 : 14),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     alignment: Alignment.center,
                     child: Text(

@@ -56,7 +56,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           ),
           const DesignAt(
             x: 40,
-            y: 350,
+            y: 354,
             width: 332,
             height: 32,
             child: Center(
@@ -105,6 +105,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             child: DesignButton(
               label: 'Verifikasi',
               fontSize: 15,
+              radius: 16,
               onPressed: _handleVerify,
             ),
           ),

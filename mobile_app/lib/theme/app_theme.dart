@@ -32,7 +32,11 @@ class AppColors {
   // Warna diukur dari PNG autentikasi resmi (Fase 1)
   static const Color fieldFill = Color(0xFFF9F9F5); // kartu input login
   static const Color fieldFillAlt = Color(0xFFF7F8F9); // kartu input lupa/reset sandi
-  static const Color fieldBorder = Color(0xFFF0EEE7); // garis kartu input
+  static const Color fieldBorder = Color(0xFFE2E4E1); // garis kartu input login (2 px)
+  static const Color fieldBorderAlt = Color(0xFFE8ECF4); // garis kartu input lupa/reset (1 px)
+  static const Color fieldHint = Color(0xFF999A9C); // placeholder login
+  static const Color fieldHintDark = Color(0xFF7F7F7F); // placeholder registrasi
+  static const Color fieldHintAlt = Color(0xFF8391A1); // placeholder lupa/reset sandi
 }
 
 class AppTextStyles {

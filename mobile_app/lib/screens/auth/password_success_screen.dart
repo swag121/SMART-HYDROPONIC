@@ -30,7 +30,7 @@ class PasswordSuccessScreen extends StatelessWidget {
           ),
           const DesignAt(
             x: 32,
-            y: 450,
+            y: 454,
             width: 348,
             height: 28,
             child: Center(
