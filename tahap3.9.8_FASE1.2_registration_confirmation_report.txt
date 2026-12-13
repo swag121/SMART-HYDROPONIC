@@ -181,7 +181,11 @@ radius 23 dan hasil terukur cocok (inset baris pertama 20 vs 20).
     ternyata BUKAN crop yang benar: selisih rata-rata 51/255 terhadap bbox
     ilustrasi PNG. Aset lama tidak dihapus; layar baru memakai berkas crop
     baru yang identik piksel dengan sumber.
- 5. `references/design-png-to-flutter-layout.md` masih tidak ada di repo.
+ 5. `references/design-png-to-flutter-layout.md` tidak ada di dalam repo ini
+    (yang Anda minta pada Fase 1.1). Berkas itu ternyata ada di skill
+    flutter-ui-verification (references/design-png-to-flutter-layout.md) dan
+    kini memuat metode OCR + fit radius yang dipakai di fase ini; isinya belum
+    disalin ke repo proyek.
  6. /api/auth/me tanpa token mengembalikan 500 "Route [login] not defined"
     (middleware auth mengarah ke rute web yang tidak ada) alih-alih 401.
     Aplikasi selalu mengirim token sehingga tidak terpengaruh; TIDAK diubah
