@@ -20,11 +20,13 @@ class KontrolTabScreen extends StatefulWidget {
     super.key,
     this.deviceService,
     this.apiClient,
+    this.tokenStore,
     this.onOpenJadwal,
   });
 
   final DeviceService? deviceService;
   final ApiClient? apiClient;
+  final TokenStore? tokenStore;
   final VoidCallback? onOpenJadwal;
 
   @override
@@ -53,7 +55,7 @@ const _actuators = [
 class _KontrolTabScreenState extends State<KontrolTabScreen> {
   late final DeviceService _devices = widget.deviceService ?? DeviceService();
   late final ApiClient _api = widget.apiClient ?? ApiClient();
-  late final TokenStore _store = SecureTokenStore();
+  late final TokenStore _store = widget.tokenStore ?? SecureTokenStore();
 
   List<Device> _list = const [];
   bool _loading = true;

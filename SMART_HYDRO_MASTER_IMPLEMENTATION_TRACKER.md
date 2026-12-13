@@ -10,11 +10,11 @@ Diverifikasi ulang terhadap isi folder desain (55 berkas = 55 nama unik, 0 selis
 
 | Keadaan | Jumlah |
 |---|---|
-| UI selesai (dibangun dari PNG, terverifikasi piksel) | 31 |
-| UI sebagian (dialog generik / varian / butuh tabel baru) | 9 |
-| UI belum dibangun | 15 |
+| UI selesai (dibangun dari PNG, terverifikasi piksel) | 34 |
+| UI sebagian (dialog generik / varian / butuh tabel baru) | 7 |
+| UI belum dibangun | 14 |
 | **Total** | **55** |
-| Terintegrasi API nyata | 19 |
+| Terintegrasi API nyata | 21 |
 
 ### Kategori 55 berkas (bukan jumlah halaman)
 
@@ -73,7 +73,7 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | Buat Pw baru.png | Buat password baru | `/auth/reset-password` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/102_forgot_final.png | audit PNG ulang | 1 |
 | detail perangkat bibit.png | Detail perangkat (mode bibit) | `/devices/:id` | BELUM | sebagian | — | — | — | — | tidak ada data fase tanam | 3 |
 | detail perangkat.png | Detail perangkat | `/devices/:id` | Selesai | ada | nyata | 0 px | lulus | compare_detail_perangkat.png | SSID/RSSI/baterai/firmware belum dilaporkan | 3 |
-| detail peringatan.png | Detail peringatan | `/notifications/:id` | Sebagian | ada (`/notifications/{id}`, `/devices`, `/sensor-readings`, `/devices/{id}/sensor-settings`) | nyata | belum | 4 ukuran | `design_audit/detail_peringatan_emu.png` (baru daftar, belum detail) | UI 1:1 + data nyata; ketuk baris dari daftar belum membuka layar ini | 7 |
+| detail peringatan.png | Detail peringatan | `/notifications/:id` | Selesai | ada (`/notifications/{id}`, `/devices`, `/sensor-readings`, `/devices/{id}/sensor-settings`) | nyata | 3-4 px | 4 ukuran | `design_audit/detail_peringatan_emu.png` | dibuka dari daftar Notifikasi (akar masalah: `_open` memakai dialog generik, sekarang `pushNamed`) | 7 |
 | detail sensor.png | Detail satu sensor | `/sensors/:id` | Selesai | ada (`/sensor-readings`, `/devices/{id}/sensor-settings`) | nyata | 0–1 px | 4 ukuran | `design_audit/detail_sensor_emu.png` | bilah tab y838 tidak digambar (layar dibuka dari Beranda) | 5 |
 | edit foto profile.png | Edit profil | `/profile/edit` | SELESAI | PUT /profile | ya (nama) | terukur x31..391 y128..321 | 4 ukuran | `design_audit/nav5_profil.png` (hub) | unggah foto & nomor HP belum ada di backend | 8 |
 | ganti nama perangkat.png | Dialog ganti nama | `/devices/:id/rename` | Sebagian (dialog generik) | ada | nyata | — | lulus | — | dialog belum mengikuti PNG | 3 |
@@ -104,8 +104,8 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | Pengaturan awal · Kebun siap.png | Onboarding 3 | `/onboarding/done` | BELUM | — | — | — | — | — | — | 3 |
 | Pengaturan awal · Sambungkan Wi-Fi.png | Onboarding 2 | `/onboarding/wifi` | BELUM | belum | — | — | — | — | provisioning belum ada | 3 |
 | pengaturan sensor.png | Pengaturan sensor per perangkat | `/devices/:id/sensor-settings` | Selesai | ada (`GET/PUT /devices/{id}/sensor-settings`) | nyata | 0–1 px | 4 ukuran | `design_audit/pengaturan_sensor_emu.png` | label "Reset ke Default Tanaman" mengosongkan ambang (belum ada tabel plants) | 3 |
-| perangkat notifikasi.png | Pengaturan notifikasi per perangkat | `/settings/notifications` | BELUM | sebagian | — | — | — | — | FCM per perangkat belum ada | 7 |
-| peringatan mati pompa iar.png | Dialog peringatan 328x211 | `/ (dialog)` | Sebagian | ada (`POST /devices/{id}/control`) | nyata | 0 px (panel 328x211 diukur) | 4 ukuran | belum ditangkap di emulator | dialog `PumpOffDialogPanel` dipasang sebelum `pompa_off` di tab Kontrol | 7 |
+| perangkat notifikasi.png | Pengaturan Notifikasi (4 sakelar + jam tenang) | `/settings` → Pengaturan Notifikasi | Selesai | ada (`GET/PUT /notification-preferences`) | nyata | 2-8 px | 4 ukuran | `design_audit/pengaturan_notifikasi_emu.png`, `_simpan.png` | FCM tidak diubah; preferensi ini yang dibaca server | 7 |
+| peringatan mati pompa iar.png | Dialog peringatan 328x211 | `/ (dialog)` | Selesai | ada (`POST /devices/{id}/control`) | nyata | 0-2 px (panel 328x211) | 4 ukuran | `design_audit/dialog_pompa_emu.png`, `dialog_batal.png` | Batal tidak mengirim apa pun (log server), konfirmasi mengirim `pompa_off`; relay belum diverifikasi | 7 |
 | Pw berhasil diganti.png | Password berhasil diganti | `/auth/password-success` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
 | register.png | Registrasi | `/auth/register` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/101_register_final.png | — | 1 |
 | riwayat aktifitas.png | Riwayat aktivitas | `/activity` | SELESAI | GET /device-status-logs | ya | kartu x31..380 h92 | 4 ukuran | tes `settings_screens_test` | filter memakai `initiated_by` | 7 |
@@ -146,6 +146,26 @@ dengan UI `BELUM`/`Sebagian`.
   PUT /devices/6/sensor-settings 200 (3 baris), GET 200
 
 ## Riwayat tahap
+
+### Tahap B6 lanjutan — verifikasi + Perangkat Notifikasi · 13 Des 2026
+- Akar masalah detail peringatan: `notifikasi_screen._open()` menampilkan
+  `AlertDialog` generik, bukan navigasi. Diganti `pushNamed(AppRoutes.notificationDetail,
+  arguments: {'id': n.id})`; status baca ditandai di layar detail.
+- Dialog pompa diverifikasi di emulator: Batal → **tidak ada** request
+  (`/api/devices/8/control` kosong di log), "Ya, Matikan" → satu `pompa_off`.
+  Tes widget `test/pump_off_dialog_test.dart` (spy ApiClient + fake TokenStore)
+  menjaga perilaku ini; relay tetap belum diverifikasi (hardware).
+- Backend baru: `notification_preferences` (migrasi `2026_12_13_200000`,
+  unik per user), model `NotificationPreference` (default sensor aktif),
+  `NotificationPreferenceController@show/update`, rute
+  `GET/PUT /api/notification-preferences` (auth:sanctum, user dari token),
+  validasi boolean + `H:i` + jam tenang tidak boleh sama.
+  6 tes Feature / 21 asersi.
+- Flutter baru: `models/notification_preference.dart`,
+  `services/notification_preference_service.dart`,
+  `screens/settings/notification_preference_screen.dart` (1:1 `perangkat
+  notifikasi.png`), pintu masuk di Pengaturan → "Pengaturan Notifikasi".
+  3 tes widget. Di emulator: simpan mengubah `tips` menjadi 1 di DB (user 22).
 
 ### Tahap B6 — Notifikasi: Detail Peringatan & Dialog Pompa · 13 Des 2026
 - `PumpOffDialogPanel` + `showPumpOffDialog()` dari `peringatan mati pompa iar.png`

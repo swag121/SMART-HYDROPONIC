@@ -2,6 +2,7 @@ import '../../routes/app_routes.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import 'notification_preference_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, this.onLogout});
@@ -45,13 +46,13 @@ class SettingsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Pengaturan belum tersedia',
+                    'Pengaturan Akun',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'Server belum menyediakan penyimpanan pengaturan akun maupun ambang batas sensor, '
-                    'jadi tidak ada nilai yang bisa disimpan atau ditampilkan di sini.',
+                    'Ambang batas sensor diatur per perangkat (Detail Perangkat → '
+                    'Pengaturan Sensor). Preferensi notifikasi tersimpan di server.',
                     style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
                 ],
@@ -69,7 +70,21 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
             ),
           ),
-          const _ComingSoonTile(icon: Icons.tune, label: 'Ambang batas sensor'),
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            child: ListTile(
+              leading: const Icon(Icons.notifications_active_outlined, color: AppColors.primary),
+              title: const Text('Pengaturan Notifikasi', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+              subtitle: const Text('Jenis notifikasi dan jam tenang', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                    builder: (_) => const NotificationPreferenceScreen()),
+              ),
+            ),
+          ),
           const _ComingSoonTile(icon: Icons.wifi, label: 'Jaringan perangkat'),
           if (onLogout != null)
             Card(

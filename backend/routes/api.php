@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SensorSettingController;
+use App\Http\Controllers\NotificationPreferenceController;
 
 use App\Http\Controllers\ProfileController;
 /*
@@ -89,5 +90,10 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/sensor-types', [SensorTypeController::class, 'index']);
 
 // Setting Endpoints (public?)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/notification-preferences', [NotificationPreferenceController::class, 'show']);
+    Route::put('/notification-preferences', [NotificationPreferenceController::class, 'update']);
+});
+
 Route::get('/settings', [SettingController::class, 'index']);
 Route::get('/settings/{key}', [SettingController::class, 'byKey']);

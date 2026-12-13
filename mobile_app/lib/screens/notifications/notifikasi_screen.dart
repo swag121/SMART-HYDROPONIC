@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/app_notification.dart';
+import '../../routes/app_routes.dart';
 import '../../services/notification_service.dart';
 import '../../widgets/design_canvas.dart';
 import '../../widgets/design_kit.dart';
@@ -84,39 +85,15 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
     _load();
   }
 
+  /// Membuka `detail peringatan.png`. Status baca ditandai di layar detail,
+  /// jadi daftar tidak perlu memanggil `markRead` lebih dulu.
   Future<void> _open(AppNotification n) async {
-    if (!n.isRead) {
-      try {
-        await _service.markRead(n.id);
-      } catch (_) {
-        if (!mounted) return;
-        _toast('Gagal menandai dibaca di server.');
-        return;
-      }
-    }
-    if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(n.title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(n.message),
-            const SizedBox(height: 12),
-            Text('${n.typeLabel} • ${_when(n.createdAt)}',
-                style: const TextStyle(fontSize: 11, color: DColor.body)),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Tutup'),
-          ),
-        ],
-      ),
+    await Navigator.pushNamed(
+      context,
+      AppRoutes.notificationDetail,
+      arguments: {'id': n.id},
     );
+    if (!mounted) return;
     _load();
   }
 

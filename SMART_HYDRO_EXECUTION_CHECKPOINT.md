@@ -87,14 +87,26 @@ Bukti: `design_audit/detail_sensor_emu.png`, `design_audit/pengaturan_sensor_emu
 - Kendala: ketuk baris daftar notifikasi belum membuka layar detail di emulator,
   jadi kedua desain tetap **Sebagian**.
 
+## Tahap B6 selesai (sesi 13 Des 2026, lanjutan)
+
+- `detail peringatan.png` **Selesai**: akar masalah `_open()` di daftar notifikasi
+  (dialog generik, bukan navigasi) diperbaiki; bukti `design_audit/detail_peringatan_emu.png`.
+- `peringatan mati pompa iar.png` **Selesai**: dialog sebelum `pompa_off`, Batal tidak
+  mengirim (log server 21:49:44 → 21:51:15 kosong), konfirmasi mengirim satu request.
+- `perangkat notifikasi.png` **Selesai**: `notification_preferences` + GET/PUT,
+  6 tes backend, layar 1:1, masuk lewat Pengaturan; simpan terbukti di DB.
+- Tes: flutter 221 lulus, paginate 107 lulus (386 asersi), analyze bersih, APK ok.
+- Rincian: `TAHAP_B6_SELESAI_NOTIFIKASI_PREFERENSI_REPORT.md`.
+- **Belum di-commit** (menunggu persetujuan).
+
 ## Status 55 desain
 
 | Status | Jumlah |
 |---|---|
-| Selesai | 31 |
-| Sebagian | 9 |
-| Belum | 15 |
-| Terintegrasi API nyata | 19 |
+| Selesai | 34 |
+| Sebagian | 7 |
+| Belum | 14 |
+| Terintegrasi API nyata | 21 |
 
 ## Status Git
 
