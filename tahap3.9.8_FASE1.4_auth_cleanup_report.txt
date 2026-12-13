@@ -119,9 +119,15 @@ subjudul login, teks isi layar sukses) tetap dipertahankan.
 --------------------------------------------------------------------
  Sebelum : HEAD 757a33d, origin 795ee04, ahead 2, working tree bersih
            (hanya dua berkas laporan lama yang belum dilacak).
- Setelah : commit Fase 1.4 (hash di ringkasan akhir pesan).
- PUSH: lihat hasil di ringkasan akhir. Bila masih gagal karena kredensial,
- jalankan di terminal Anda:
+ Setelah : commit 61bae1c "feat: add login 'atau' divider and fix registration
+           title contrast" (10 file, +186/-1) — LOKAL.
+ PUSH: GAGAL lagi. `GIT_TERMINAL_PROMPT=0 git push origin master` ->
+        "fatal: could not read Username for 'https://github.com': terminal
+        prompts disabled". credential.helper = helper-selector tanpa
+        kredensial; `gh auth status` belum login.
+        Kondisi: HEAD 61bae1c, origin/master 795ee04, master ahead 3
+        (73fa67f, 757a33d, 61bae1c menunggu dikirim).
+ Jalankan di terminal Anda:
         gh auth login
         git push origin master
  Tidak ada force push, tidak ada git reset --hard, tidak ada commit lama yang
