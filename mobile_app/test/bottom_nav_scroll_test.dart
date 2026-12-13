@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/models/device.dart';
+import 'package:mobile_app/models/harvest.dart';
 import 'package:mobile_app/models/schedule.dart';
-import 'package:mobile_app/models/sensor_data.dart';
 import 'package:mobile_app/screens/tabs/jadwal_tab_screen.dart';
 import 'package:mobile_app/screens/tabs/kontrol_tab_screen.dart';
 import 'package:mobile_app/screens/tabs/statistik_tab_screen.dart';
 import 'package:mobile_app/services/device_service.dart';
+import 'package:mobile_app/services/plant_service.dart';
 import 'package:mobile_app/services/schedule_service.dart';
-import 'package:mobile_app/services/sensor_service.dart';
 import 'package:mobile_app/widgets/design_kit.dart';
 
 /// Regresi bug "konten tertutup bottom navigation": kanvas desain yang lebih
@@ -19,9 +19,12 @@ const double _screenW = 412;
 const double _screenH = 914;
 const double _navH = 84;
 
-class _SensorKosong extends SensorService {
+class _PanenKosong extends PlantService {
   @override
-  Future<List<SensorData>> getHistory({int? deviceId, int limit = 50}) async =>
+  Future<List<Harvest>> history({
+    required DateTime from,
+    required DateTime to,
+  }) async =>
       const [];
 }
 
@@ -78,7 +81,7 @@ void main() {
 
   testWidgets('Statistik: tombol Ekspor PDF utuh di atas bilah tab',
       (tester) async {
-    await pumpTab(tester, StatistikTabScreen(sensorService: _SensorKosong()));
+    await pumpTab(tester, StatistikTabScreen(plantService: _PanenKosong()));
 
     final rect = await scrollToEndAndMeasure(tester, find.byType(DButton));
 

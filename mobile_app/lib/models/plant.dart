@@ -14,6 +14,8 @@ class Plant {
     this.progressPercent = 0,
     this.notes,
     this.harvestDays,
+    this.deviceId,
+    this.harvestedAt,
   });
 
   final int? id;
@@ -32,6 +34,10 @@ class Plant {
 
   /// Estimasi total hari sampai panen untuk jenis ini.
   final int? harvestDays;
+  final int? deviceId;
+  final DateTime? harvestedAt;
+
+  bool get isHarvested => harvestedAt != null;
 
   int get ageInDays {
     final days = DateTime.now().difference(plantedAt).inDays;
@@ -53,13 +59,19 @@ class Plant {
         .add(Duration(days: total));
   }
 
+  static String _label(Object? raw, String fallback) {
+    final text = raw?.toString() ?? '';
+    if (text.isEmpty) return fallback;
+    return text[0].toUpperCase() + text.substring(1);
+  }
+
   factory Plant.fromJson(Map<String, dynamic> json) {
     final planted = DateTime.tryParse(json['planted_at']?.toString() ?? '');
     return Plant(
       id: json['id'] is int ? json['id'] as int : int.tryParse('${json['id']}'),
       name: json['name']?.toString() ?? '',
       variety: json['variety']?.toString() ?? '',
-      stage: json['stage']?.toString() ?? 'Semai',
+      stage: _label(json['stage'], 'Semai'),
       plantedAt: planted ?? DateTime.now(),
       slotCount: json['slot_count'] == null
           ? null
@@ -71,6 +83,10 @@ class Plant {
       harvestDays: json['harvest_days'] == null
           ? null
           : int.tryParse('${json['harvest_days']}'),
+      deviceId: json['device_id'] == null
+          ? null
+          : int.tryParse('${json['device_id']}'),
+      harvestedAt: DateTime.tryParse(json['harvested_at']?.toString() ?? ''),
     );
   }
 }

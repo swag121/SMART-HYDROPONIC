@@ -1,8 +1,7 @@
 # KONTRAK API — TANAMAN (`/plants`)
 
-Status: **rancangan, belum dijalankan**. Migrasi belum dibuat dan belum
-dijalankan; tabel `plants` tidak ada di database. Dokumen ini yang harus
-disetujui dulu sebelum migrasi.
+Status: **dijalankan 14 Desember 2026**. Migrasi `plants` dan `harvests` sudah
+ada di database; endpoint sudah hidup dan diuji (114 tes backend).
 
 Pemakai: `mobile_app/lib/screens/garden/` (`KebunSayaScreen`,
 `TambahTanamanScreen`, `DetailTanamanScreen`) lewat
@@ -32,12 +31,17 @@ Turunan (tidak disimpan, dihitung di resource): `age_days`,
 `days_to_harvest`, `progress_percent`
 (`age_days / harvest_days * 100`, dibatasi 0..100).
 
-## 2. Tabel pendukung `plant_care_logs` (opsional, tahap berikutnya)
+## 2. Tabel pendukung `harvests` (dijalankan)
 
-`id`, `plant_id` FK, `user_id`, `kind` enum
-(`nutrisi,penggantian_air,pengecekan,panen`), `note` text, `logged_at`
-timestamp, `created_at`. Dipakai untuk "Riwayat Perawatan" dan
-"Tambah foto / catatan" di `smarthydro_detail_tanaman 1.png`.
+`id`, `user_id` FK, `plant_id` FK cascade, `weight_kg` decimal(8,2) nullable,
+`note` text nullable, `harvested_at` timestamp, `created_at`, `updated_at`.
+
+Satu baris dibuat saat `POST /plants/{id}/harvest`. `weight_kg` null berarti
+belum ditimbang dan tidak pernah diganti angka contoh.
+
+`plant_care_logs` (riwayat perawatan) **sudah dibuat** sebagai `care_logs`:
+`id`, `plant_id` FK cascade, `user_id`, `kind`
+(`nutrisi,penggantian_air,pengecekan,panen`), `note`, `logged_at`, timestamps.
 
 ## 3. Endpoint
 
@@ -50,9 +54,10 @@ Semua di bawah `auth:sanctum`; setiap query dibatasi `user_id` pemilik token.
 | GET | `/api/plants/{id}` | — | 200 / 404 |
 | PUT | `/api/plants/{id}` | field yang boleh diubah (tanpa `id`, `user_id`) | 200 |
 | DELETE | `/api/plants/{id}` | — | 204 |
-| POST | `/api/plants/{id}/harvest` | `harvested_at?` (default sekarang) | 200, objek tanaman |
-| GET | `/api/plants/{id}/care-logs` | — | 200, array log |
-| POST | `/api/plants/{id}/care-logs` | `kind`, `note?`, `logged_at?` | 201 |
+| POST | `/api/plants/{id}/harvest` | `weight_kg?`, `note?`, `harvested_at?` (default sekarang) | 200, objek tanaman (stage `panen`) |
+| GET | `/api/harvests` | `?from=`, `?to=` (default 30 hari) | 200, array catatan + `plant_name`, `duration_days` |
+| GET | `/api/plants/{id}/care-logs` | — | 200, array catatan (terbaru dulu) |
+| POST | `/api/plants/{id}/care-logs` | `kind`, `note?`, `logged_at?` | 201, catatan |
 
 ### Validasi `POST /plants`
 
@@ -93,18 +98,19 @@ harvest_days  nullable|integer|min:1|max:365
 | `kebun saya 1.png` (Kebun Saya isi) | `GET /plants` → kartu: nama, varietas, stage, umur, sisa hari |
 | `kebun saya 2.png` (kosong) | `GET /plants` mengembalikan `[]` |
 | `smarthydro_tambah_tanaman 1.png` | `POST /plants`; estimasi panen dihitung lokal dari `harvest_days` |
-| `smarthydro_detail_tanaman 1.png` | `GET /plants/{id}` + `GET /sensor-readings` (sudah ada) + `POST /plants/{id}/harvest` |
+| `smarthydro_detail_tanaman 1.png` | `GET /plants/{id}` + `GET /sensor-readings?device_id=` (perangkat tanaman) + `POST /plants/{id}/harvest` + `GET/POST /plants/{id}/care-logs` |
 
-## 5. Rencana migrasi (menunggu persetujuan)
+## 5. Migrasi yang sudah dijalankan
 
-1. `database/migrations/2026_12_14_000000_create_plants_table.php`
-2. `database/migrations/2026_12_14_000100_create_plant_care_logs_table.php`
-   (opsional, boleh ditunda)
-3. `app/Models/Plant.php`, `app/Http/Controllers/PlantController.php`,
-   `app/Http/Resources/PlantResource.php`
-4. Rute baru di `routes/api.php` di dalam grup `auth:sanctum`
-5. Tes fitur: buat, daftar (hanya milik sendiri), ubah, panen, hapus,
-   404 untuk tanaman milik pengguna lain
+1. `2026_12_14_000000_create_plants_table.php`
+2. `2026_12_14_000100_create_harvests_table.php`
+3. `app/Models/Plant.php`, `app/Models/Harvest.php`,
+   `app/Http/Controllers/PlantController.php`, `HarvestController.php`,
+   `app/Http/Resources/PlantResource.php`, `HarvestResource.php`
+4. Rute di `routes/api.php` dalam grup `auth:sanctum`
+5. `tests/Feature/PlantHarvestTest.php` (7 tes, 42 asersi)
+6. `2026_12_14_000200_create_care_logs_table.php`, `CareLogController`,
+   `tests/Feature/CareLogTest.php` (5 tes)
 
 **Backup sebelum migrasi:** `mysqldump` database `smart_hydroponic` ke
 `D:\SMART-HYDROPONIC\backup\` lalu hitung baris tiap tabel sesudahnya.

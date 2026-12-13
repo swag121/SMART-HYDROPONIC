@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/design_canvas.dart';
 import '../devices/manajemen_perangkat_screen.dart';
+import '../garden/kebun_saya_screen.dart';
 import '../notifications/notifikasi_screen.dart';
 import '../preview/ui_preview_gallery_screen.dart';
 import '../sensors/riwayat_aktivitas_screen.dart';
@@ -55,6 +56,12 @@ class ProfilHubScreen extends StatelessWidget {
             context,
             MaterialPageRoute<void>(
                 builder: (_) => const ManajemenPerangkatScreen()));
+      }),
+      _Entry('Kebun Saya', Icons.yard_outlined, () {
+        Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => const KebunSayaScreen()));
       }),
       _Entry('Notifikasi', Icons.notifications_outlined, () {
         Navigator.push(

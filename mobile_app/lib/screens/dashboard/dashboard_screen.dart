@@ -50,14 +50,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _failed = false;
     });
     try {
-      final results = await Future.wait([
-        _deviceService.list(),
-        _sensorService.getLatestReading(),
-      ]);
+      final devices = await _deviceService.list();
+      // Pembacaan harus dari perangkat pertama yang ditampilkan, bukan
+      // pembacaan terbaru seluruh kebun.
+      final latest = devices.isEmpty
+          ? null
+          : await _sensorService.getLatestReading(deviceId: devices.first.id);
       if (!mounted) return;
       setState(() {
-        _devices = results[0] as List<Device>;
-        _latest = results[1] as SensorData?;
+        _devices = devices;
+        _latest = latest;
         _loading = false;
       });
     } catch (_) {

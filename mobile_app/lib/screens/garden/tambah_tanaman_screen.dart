@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../models/device.dart';
 import '../../services/api_client.dart';
+import '../../services/device_service.dart';
 import '../../services/plant_service.dart';
 import '../../utils/format_tanggal.dart';
 import '../../widgets/design_canvas.dart';
@@ -39,9 +41,10 @@ const daftarRak = ['Rak A - Tingkat 1', 'Rak A - Tingkat 2', 'Rak B - Tingkat 1'
 /// px y444; field rak y524; panel estimasi 349x85 y590; tombol 349x48 y699;
 /// catatan kaki y764.
 class TambahTanamanScreen extends StatefulWidget {
-  const TambahTanamanScreen({super.key, this.plantService});
+  const TambahTanamanScreen({super.key, this.plantService, this.deviceService});
 
   final PlantService? plantService;
+  final DeviceService? deviceService;
 
   @override
   State<TambahTanamanScreen> createState() => _TambahTanamanScreenState();
@@ -49,15 +52,19 @@ class TambahTanamanScreen extends StatefulWidget {
 
 class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
   late final PlantService _plants = widget.plantService ?? PlantService();
+  late final DeviceService _devices = widget.deviceService ?? DeviceService();
 
   final _nama = TextEditingController();
   final _lubang = TextEditingController(text: '24');
   final _tanggal = TextEditingController();
   final _rak = TextEditingController();
+  final _perangkat = TextEditingController();
 
   JenisTanaman _jenis = daftarJenis.first;
   DateTime _tanggalTanam = DateTime.now();
   String _posisiRak = daftarRak.first;
+  List<Device> _daftarPerangkat = const [];
+  int? _perangkatId;
   bool _menyimpan = false;
   String? _galat;
 
@@ -66,6 +73,89 @@ class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
     super.initState();
     _tanggal.text = TanggalId.panjang(_tanggalTanam);
     _rak.text = _posisiRak;
+    _muatPerangkat();
+  }
+
+  Future<void> _muatPerangkat() async {
+    try {
+      final rows = await _devices.list();
+      if (!mounted) return;
+      setState(() {
+        _daftarPerangkat = rows;
+        if (rows.length == 1) {
+          _perangkatId = rows.first.id;
+          _perangkat.text = rows.first.name;
+        } else if (rows.isEmpty) {
+          _perangkat.text = 'Tanpa perangkat';
+        }
+      });
+    } on ApiException {
+      if (!mounted) return;
+      _perangkat.text = 'Tidak dapat dimuat';
+    }
+  }
+
+  Future<void> _pilihPerangkat() async {
+    if (_daftarPerangkat.isEmpty) {
+      setState(() => _galat = 'Belum ada perangkat. Hubungkan ESP32 lebih '
+          'dulu, atau simpan tanpa perangkat.');
+      return;
+    }
+    final hasil = await showModalBottomSheet<int?>(
+      context: context,
+      backgroundColor: DColor.bgGarden,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 18, 20, 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Perangkat tanaman',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: DColor.ink)),
+              ),
+            ),
+            ListTile(
+              title: const Text('Tanpa perangkat',
+                  style: TextStyle(fontSize: 13, color: DColor.ink)),
+              trailing: _perangkatId == null
+                  ? const Icon(Icons.check, size: 18, color: DColor.green)
+                  : null,
+              onTap: () => Navigator.pop(context, -1),
+            ),
+            for (final d in _daftarPerangkat)
+              ListTile(
+                title: Text(d.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        const TextStyle(fontSize: 13, color: DColor.ink)),
+                subtitle: Text(d.isOnline ? 'Online' : 'Offline',
+                    style: const TextStyle(fontSize: 10)),
+                trailing: d.id == _perangkatId
+                    ? const Icon(Icons.check, size: 18, color: DColor.green)
+                    : null,
+                onTap: () => Navigator.pop(context, d.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (hasil == null || !mounted) return;
+    setState(() {
+      if (hasil == -1) {
+        _perangkatId = null;
+        _perangkat.text = 'Tanpa perangkat';
+      } else {
+        _perangkatId = hasil;
+        _perangkat.text =
+            _daftarPerangkat.firstWhere((d) => d.id == hasil).name;
+      }
+    });
   }
 
   @override
@@ -74,6 +164,7 @@ class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
     _lubang.dispose();
     _tanggal.dispose();
     _rak.dispose();
+    _perangkat.dispose();
     super.dispose();
   }
 
@@ -86,7 +177,7 @@ class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
       context: context,
       initialDate: _tanggalTanam,
       firstDate: DateTime(2024),
-      lastDate: DateTime(2100),
+      lastDate: DateTime.now(),
       helpText: 'Tanggal tanam',
     );
     if (hasil == null || !mounted) return;
@@ -143,8 +234,12 @@ class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
       setState(() => _galat = 'Nama tanaman belum diisi.');
       return;
     }
-    if (lubang == null || lubang <= 0) {
-      setState(() => _galat = 'Jumlah lubang harus angka lebih dari 0.');
+    if (lubang == null || lubang <= 0 || lubang > 512) {
+      setState(() => _galat = 'Jumlah lubang harus 1 sampai 512.');
+      return;
+    }
+    if (_tanggalTanam.isAfter(DateTime.now())) {
+      setState(() => _galat = 'Tanggal tanam tidak boleh di masa depan.');
       return;
     }
 
@@ -161,6 +256,7 @@ class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
         slotCount: lubang,
         rack: _posisiRak,
         harvestDays: _jenis.hariPanen,
+        deviceId: _perangkatId,
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -174,12 +270,21 @@ class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
       if (!mounted) return;
       setState(() {
         _menyimpan = false;
-        _galat = e.statusCode == 404
-            ? 'Penyimpanan tanaman belum aktif: endpoint POST /plants belum '
-                'tersedia di backend. Data tidak tersimpan.'
+        _galat = e.statusCode == 422
+            ? _pesanValidasi(e)
             : 'Tanaman gagal disimpan. ${e.message}';
       });
     }
+  }
+
+  String _pesanValidasi(ApiException e) {
+    final body = e.body;
+    final errors = body is Map ? body['errors'] : null;
+    if (errors is Map) {
+      final first = errors.values.first;
+      if (first is List && first.isNotEmpty) return '${first.first}';
+    }
+    return 'Data tanaman belum valid. Periksa kembali isian.';
   }
 
   @override
@@ -318,15 +423,28 @@ class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
             ),
             const DText('Posisi rak',
                 x: 20, y: 508, width: 160, size: 9.5, color: DColor.muted),
+            const DText('Perangkat',
+                x: 202, y: 508, width: 170, size: 9.5, color: DColor.muted),
             DField(
               x: 21,
               y: 524,
-              width: 348,
+              width: 164,
               height: 43,
               controller: _rak,
               hint: 'Pilih rak',
               readOnly: true,
               onTap: _pilihRak,
+              showChevron: true,
+            ),
+            DField(
+              x: 203,
+              y: 524,
+              width: 166,
+              height: 43,
+              controller: _perangkat,
+              hint: 'Pilih perangkat',
+              readOnly: true,
+              onTap: _pilihPerangkat,
               showChevron: true,
             ),
 

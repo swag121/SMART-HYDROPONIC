@@ -13,9 +13,11 @@ class _FakeSensorService extends SensorService {
 
   final SensorData? reading;
   final Object? error;
+  int? askedDeviceId;
 
   @override
   Future<SensorData?> getLatestReading({int? deviceId}) async {
+    askedDeviceId = deviceId;
     if (error != null) throw error!;
     return reading;
   }
@@ -68,11 +70,16 @@ void main() {
   });
 
   testWidgets('dashboard renders real values from the API', (tester) async {
+    final sensor = _FakeSensorService(
+      reading: SensorData(
+          ph: 6.4,
+          tds: 780.5,
+          waterTemp: 27.3,
+          recordedAt: DateTime.now()),
+    );
     await tester.pumpWidget(MaterialApp(
       home: DashboardScreen(
-        sensorService: _FakeSensorService(
-          reading: SensorData(ph: 6.4, tds: 780.5, waterTemp: 27.3, recordedAt: DateTime.now()),
-        ),
+        sensorService: sensor,
         deviceService: _FakeDeviceService(devices: const [
           Device(id: 1, name: 'ESP32-Kebun', status: 'online'),
         ]),
@@ -84,13 +91,17 @@ void main() {
     expect(find.textContaining('781', findRichText: true), findsOneWidget);
     expect(find.textContaining('27.3', findRichText: true), findsOneWidget);
     expect(find.text('Terhubung'), findsOneWidget);
+    expect(sensor.askedDeviceId, 1);
   });
 
   testWidgets('dashboard reports an unreachable server instead of fake data', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: DashboardScreen(
-        sensorService: _FakeSensorService(error: ApiException('Tidak dapat terhubung ke server')),
-        deviceService: _FakeDeviceService(),
+        sensorService: _FakeSensorService(
+            error: ApiException('Tidak dapat terhubung ke server')),
+        deviceService: _FakeDeviceService(devices: const [
+          Device(id: 1, name: 'ESP32-Kebun', status: 'online'),
+        ]),
       ),
     ));
     await tester.pumpAndSettle();

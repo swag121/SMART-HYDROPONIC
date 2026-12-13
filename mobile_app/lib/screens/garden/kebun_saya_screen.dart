@@ -54,7 +54,7 @@ class _KebunSayaScreenState extends State<KebunSayaScreen> {
       _galat = null;
     });
     try {
-      final rows = await _plants.list();
+      final rows = await _plants.list(status: 'aktif');
       if (!mounted) return;
       setState(() {
         _semua = rows;
@@ -65,9 +65,8 @@ class _KebunSayaScreenState extends State<KebunSayaScreen> {
       setState(() {
         _memuat = false;
         _semua = const [];
-        _galat = e.statusCode == 404
-            ? 'Endpoint GET /plants belum tersedia di backend, jadi daftar '
-                'tanaman belum bisa dimuat.'
+        _galat = e.statusCode == 401
+            ? 'Sesi berakhir. Masuk ulang untuk memuat kebunmu.'
             : 'Tidak dapat memuat tanaman. ${e.message}';
       });
     }
@@ -180,7 +179,27 @@ class _KebunSayaScreenState extends State<KebunSayaScreen> {
           if (_memuat)
             const DText('Memuat tanaman…',
                 x: 20, y: 246, width: 350, size: 11, color: DColor.body)
-          else if (kosong) ...[
+          else if (_galat != null) ...[
+            DText(_galat!,
+                x: 24,
+                y: 300,
+                width: 342,
+                align: TextAlign.center,
+                size: 11,
+                maxLines: 3,
+                lineHeight: 1.4,
+                color: DColor.body),
+            DButton(
+              x: 110,
+              y: 380,
+              width: 170,
+              height: 42,
+              radius: 21,
+              fontSize: 11.5,
+              label: 'Coba Lagi',
+              onPressed: _muat,
+            ),
+          ] else if (kosong) ...[
             // Keadaan kosong dari `kebun saya 2.png`.
             Positioned(
               left: 90,
@@ -222,26 +241,24 @@ class _KebunSayaScreenState extends State<KebunSayaScreen> {
               label: 'Tambah Tanaman',
               onPressed: _tambah,
             ),
-            if (_galat != null)
-              DText(_galat!,
-                  x: 24,
-                  y: 660,
-                  width: 342,
-                  align: TextAlign.center,
-                  size: 9,
-                  maxLines: 2,
-                  lineHeight: 1.4,
-                  color: DColor.muted),
           ] else ...[
-            for (var i = 0; i < rows.length && i < 3; i++)
-              _PlantCard(
-                plant: rows[i],
-                y: 232 + i * 156,
-                onTap: () => _bukaDetail(rows[i]),
+            // Kartu digulir di area tetap 462 px supaya desain 3 kartu tetap
+            // sama, tetapi semua tanaman pengguna tetap bisa dijangkau.
+            Positioned(
+              left: 20,
+              top: 232,
+              width: 350,
+              height: 462,
+              child: ListView.separated(
+                padding: EdgeInsets.zero,
+                itemCount: rows.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 15),
+                itemBuilder: (_, i) => _PlantCard(
+                  plant: rows[i],
+                  onTap: () => _bukaDetail(rows[i]),
+                ),
               ),
-            if (rows.length > 3)
-              DText('+${rows.length - 3} tanaman lain belum ditampilkan.',
-                  x: 20, y: 694, width: 350, size: 9, color: DColor.inkSoft),
+            ),
           ],
 
           DButton(
@@ -310,10 +327,9 @@ class _FilterPill extends StatelessWidget {
 }
 
 class _PlantCard extends StatelessWidget {
-  const _PlantCard({required this.plant, required this.y, required this.onTap});
+  const _PlantCard({required this.plant, required this.onTap});
 
   final Plant plant;
-  final double y;
   final VoidCallback onTap;
 
   static const _thumbs = [
@@ -332,9 +348,7 @@ class _PlantCard extends StatelessWidget {
             : _thumbs[0];
     final sisa = plant.daysToHarvest;
 
-    return Positioned(
-      left: 20,
-      top: y,
+    return SizedBox(
       width: 350,
       height: 141,
       child: GestureDetector(

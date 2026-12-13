@@ -1,13 +1,67 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 14 Desember 2026, 01:10 (setelah Tahap B8.1 — state Wi-Fi/Firmware & ilustrasi onboarding)
+Diperbarui: 14 Desember 2026, 04:05 (setelah Tahap B9.1 — perangkat–tanaman, riwayat, PDF)
 
 ## Tahap terakhir
 
-**Tahap B8.1: SELESAI & terverifikasi di emulator (belum di-commit).**
-Laporan: `TAHAP_B8_1_STATE_WIFI_FIRMWARE_ONBOARDING_REPORT.md`.
+**Tahap B9.1: SELESAI & terverifikasi di emulator (belum di-commit).**
+Laporan: `TAHAP_B9_1_DEVICE_SENSOR_CARE_PDF_REPORT.md`.
 
-## Tahap B8.1 — enam state + ilustrasi onboarding
+## Tahap B9.1 — isolasi perangkat, riwayat perawatan, PDF
+
+- Form Tambah punya pilihan **Perangkat** (field sebaris dengan rak); satu
+  perangkat otomatis terpilih, dua perangkat memaksa pilih; `device_id`
+  dikirim dan divalidasi `exists` + milik pengguna di backend.
+- Detail Tanaman memakai `GET /sensor-readings?device_id=<plant.device_id>`.
+  Tanpa perangkat/data → `--` dan "Belum ada data sensor"; tidak ada angka
+  dari perangkat lain. Dashboard juga diperbaiki membaca perangkat yang
+  ditampilkan, bukan pembacaan terbaru seluruh pengguna.
+- Riwayat Perawatan: migrasi `care_logs`, endpoint GET/POST
+  `/api/plants/{id}/care-logs`, kartu menampilkan catatan terbaru, ketuk untuk
+  daftar + tambah catatan; empty state jujur.
+- Ekspor PDF: `pdf` + `printing`, data dari `GET /harvests` sesuai filter.
+  Berkas uji 1 halaman 4,3 KB dibagikan lewat lembar Android
+  (`laporan-panen-20261214.pdf`).
+- Bukti isolasi dua perangkat user yang sama: Alpha pH 6,4 / TDS 800 /
+  26,5 °C; Beta pH 5,6 / TDS 600 / 29,0 °C di layar Detail masing-masing.
+- Tes: PHP 122 lulus (458 asersi), Flutter 239 lulus, analyze 0 error/0
+  warning (82 info deprecation), APK debug sukses.
+- Data uji (user 26, device 12–13, 2 tanaman, 1 panen, 2 catatan) dihapus;
+  DB users=4, devices=1 (device 9 verifikasi lama), plants=0, harvests=0,
+  care_logs=0, readings=0.
+- Status 55 desain: **39 Selesai / 15 Sebagian / 1 Belum**.
+- **Belum di-commit** (menunggu persetujuan).
+
+## Tahap B9 — kebun, tanaman, panen (belum di-commit)
+
+- Backend baru: migrasi `plants` + `harvests`, `Plant`, `Harvest`,
+  `PlantResource`, `HarvestResource`, `PlantController` (index/store/show/
+  update/destroy/harvest), `HarvestController@index`.
+- Rute `auth:sanctum`: `GET/POST /plants`, `GET/PUT/DELETE /plants/{id}`,
+  `POST /plants/{id}/harvest`, `GET /harvests?from&to`. Semua difilter
+  `user_id`; milik pengguna lain → 404.
+- Aturan: tanggal tanam ≤ hari ini **WIB**, lubang 1..512, `device_id` harus
+  milik sendiri, panen ganda → 422, berat panen opsional (null tetap null).
+- Flutter: `Plant`/`Harvest`, `PlantService` (list/get/create/harvest/history);
+  Kebun memuat tanaman aktif dengan daftar bergulir + loading/empty/error;
+  Tambah menyimpan 201; Detail menandai panen lewat dialog berat opsional;
+  tab Statistik menjadi **Laporan Panen** (total kg, jumlah tanaman, rata-rata
+  durasi, grafik harian) dari `/harvests`.
+- Navigasi: Profil → Kebun Saya; Beranda → Tambahkan tanaman; tab Statistik
+  memuat ulang data setiap dibuka.
+- Emulator: simpan `Pakcoy B9` 201, detail umur 4 hari, panen berat 1,5 kg,
+  laporan `3,25 kg / 2 catatan / 2 tanaman / 12 hari`.
+- Temuan diperbaiki: `planted_at` hari ini ditolak karena server UTC →
+  validasi + umur memakai `Asia/Jakarta`.
+- Tes: `php artisan test` 114 lulus (428 asersi); `flutter test` 236 lulus;
+  analyze 0 error/0 warning (81 info deprecation).
+- Data uji B9 (user 25, device 11, 3 tanaman, 2 panen) sudah dihapus; DB
+  kembali users=4 (user 23 & device 9 adalah data verifikasi lama), plants=0,
+  harvests=0, readings=0.
+- Status 55 desain: **37 Selesai / 17 Sebagian / 1 Belum**.
+- **Belum di-commit** (menunggu persetujuan).
+
+## Tahap B8.1 — enam state + ilustrasi onboarding (sudah di-push `8f8f978`)
 
 - Baru `lib/screens/devices/device_update_state_screen.dart`: satu layar untuk
   `Ganti Wi-Fi · Menghubungkan/Berhasil/Gagal` dan `Update Firmware ·
@@ -23,8 +77,8 @@ Laporan: `TAHAP_B8_1_STATE_WIFI_FIRMWARE_ONBOARDING_REPORT.md`.
 - Bukti: `design_audit/b8_*_emu.png` (6 state, 3 onboarding, berhasil diganti).
 - `flutter analyze lib test` 0 error/0 warning; `flutter test` 230 lulus;
   APK debug terpasang. Data uji (user 24, device 10) sudah dihapus.
-- Status 55 desain: **35 Selesai / 19 Sebagian / 1 Belum**.
-- **Belum di-commit** (menunggu persetujuan).
+- Status 55 desain: **35 Selesai / 19 Sebagian / 1 Belum** (saat B8.1).
+- Sudah di-push `8f8f978`.
 
 ## Tahap B5 — Detail Sensor & Pengaturan Sensor (arsip)
 
@@ -170,19 +224,20 @@ Bukti: `design_audit/detail_sensor_emu.png`, `design_audit/pengaturan_sensor_emu
 
 | Status | Jumlah |
 |---|---|
-| Selesai | 35 |
-| Sebagian | 19 |
+| Selesai | 39 |
+| Sebagian | 15 |
 | Belum | 1 |
-| Terintegrasi API nyata | 21 |
+| Terintegrasi API nyata | 25 |
 
 ## Status Git
 
-- HEAD `703b442` = `origin/master` (B7 sudah di-push).
-- Perubahan B8/B8.1 di working tree: `device_update_state_screen.dart` (baru),
-  `onboarding_screen.dart` (baru), `ui_preview_catalog.dart`, `app_routes.dart`,
-  `manajemen_perangkat_screen.dart`, `pubspec.yaml`, tes, aset
-  `assets/images/onboarding/`, tracker/checkpoint/laporan.
-- Belum ada commit/push untuk B8; tidak ada `reset --hard`, `clean`, atau force push.
+- HEAD `8f8f978` = `origin/master`; B8/B8.1 sudah di-push.
+- Perubahan B9/B9.1 di working tree: migrasi (`plants`, `harvests`,
+  `care_logs`), model/resource/controller, rute, tes PHP; model `care_log`,
+  `harvest_pdf.dart`, layar garden, dashboard, statistik, katalog,
+  tracker/checkpoint/laporan.
+- Belum ada commit/push untuk B9/B9.1; tidak ada `reset --hard`, `clean`,
+  `add .`, atau force push.
 
 **Catatan penting untuk commit B5:** beberapa berkas B5 mengimpor berkas B4 yang
 belum di-commit (`lib/config/preview_mode.dart`, `lib/screens/garden/*`,

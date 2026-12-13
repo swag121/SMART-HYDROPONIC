@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../models/care_log.dart';
 import '../../models/plant.dart';
 import '../../models/sensor_data.dart';
 import '../../services/api_client.dart';
@@ -42,7 +43,11 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
   late final SensorService _sensors = widget.sensorService ?? SensorService();
 
   SensorData? _reading;
+  Plant? _tanaman;
+  List<CareLog> _careLogs = const [];
   bool _memuatSensor = true;
+  bool _memuatCare = true;
+  bool _tanpaPerangkat = false;
   bool _menandai = false;
   String? _galat;
 
@@ -53,15 +58,50 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
   @override
   void initState() {
     super.initState();
+    _tanaman = widget.plant;
+    _tanpaPerangkat = widget.plant?.deviceId == null;
     _muatSensor();
+    _muatPerawatan();
+  }
+
+  Future<void> _muatPerawatan() async {
+    final id = _tanaman?.id;
+    if (id == null) {
+      setState(() => _memuatCare = false);
+      return;
+    }
+    try {
+      final rows = await _plants.careLogs(id);
+      if (!mounted) return;
+      setState(() {
+        _careLogs = rows;
+        _memuatCare = false;
+      });
+    } on ApiException {
+      if (!mounted) return;
+      setState(() {
+        _careLogs = const [];
+        _memuatCare = false;
+      });
+    }
   }
 
   Future<void> _muatSensor() async {
+    final deviceId = _tanaman?.deviceId;
+    if (deviceId == null) {
+      setState(() {
+        _reading = null;
+        _tanpaPerangkat = true;
+        _memuatSensor = false;
+      });
+      return;
+    }
     try {
-      final data = await _sensors.getLatestReading();
+      final data = await _sensors.getLatestReading(deviceId: deviceId);
       if (!mounted) return;
       setState(() {
         _reading = data;
+        _tanpaPerangkat = false;
         _memuatSensor = false;
       });
     } catch (_) {
@@ -74,21 +114,30 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
   }
 
   Future<void> _tandaiPanen() async {
-    final plant = widget.plant;
+    final plant = _tanaman;
     if (plant?.id == null) {
       setState(() => _galat =
           'Tanaman ini belum tersimpan di backend, jadi belum bisa ditandai '
           'panen.');
       return;
     }
+    if (plant!.isHarvested) {
+      setState(() => _galat = 'Tanaman ini sudah ditandai panen.');
+      return;
+    }
+
+    final data = await _dialogPanen();
+    if (data == null || !mounted) return;
+
     setState(() {
       _menandai = true;
       _galat = null;
     });
     try {
-      await _plants.markHarvested(plant!.id!);
+      await _plants.markHarvested(plant.id!,
+          weightKg: data.berat, note: data.catatan);
       if (!mounted) return;
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
     } on PreviewWriteBlocked catch (e) {
       if (!mounted) return;
       setState(() {
@@ -99,26 +148,218 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
       if (!mounted) return;
       setState(() {
         _menandai = false;
-        _galat = e.statusCode == 404
-            ? 'Endpoint panen belum tersedia di backend. Status tanaman tidak '
-                'berubah.'
+        _galat = e.statusCode == 422
+            ? (e.body is Map && e.body['message'] is String
+                ? e.body['message']
+                : 'Panen tidak dapat dicatat. Periksa kembali.')
             : 'Gagal menandai panen. ${e.message}';
       });
     }
   }
 
+  /// Berat opsional: kalau belum ditimbang, biarkan kosong (jangan dikarang).
+  Future<_DataPanen?> _dialogPanen() async {
+    final berat = TextEditingController();
+    final catatan = TextEditingController();
+    final hasil = await showDialog<_DataPanen>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tandai Panen'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Berat panen (kg, opsional)',
+                style: TextStyle(fontSize: 12)),
+            TextField(
+              controller: berat,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(hintText: 'mis. 1,25'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: catatan,
+              maxLength: 500,
+              decoration: const InputDecoration(
+                  hintText: 'Catatan panen (opsional)', counterText: ''),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Batal')),
+          FilledButton(
+            onPressed: () {
+              final teks = berat.text.trim().replaceAll(',', '.');
+              if (teks.isEmpty) {
+                Navigator.pop(context, _DataPanen(null, catatan.text));
+                return;
+              }
+              final nilai = double.tryParse(teks);
+              if (nilai == null || nilai < 0) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Berat harus angka 0 atau lebih.')));
+                return;
+              }
+              Navigator.pop(context, _DataPanen(nilai, catatan.text));
+            },
+            child: const Text('Tandai'),
+          ),
+        ],
+      ),
+    );
+    return hasil;
+  }
+
   String _nilai(double? value, {String satuan = '', int desimal = 0}) {
     if (_memuatSensor) return '…';
-    if (value == null) return 'Belum dilaporkan';
+    if (value == null || _tanpaPerangkat) return '--';
     final text = desimal == 0
         ? value.toStringAsFixed(0)
         : value.toStringAsFixed(desimal).replaceAll('.', ',');
     return satuan.isEmpty ? text : '$text $satuan';
   }
 
+  Future<void> _bukaRiwayat() async {
+    if (_tanaman?.id == null) {
+      setState(() => _galat =
+          'Tanaman ini belum tersimpan, jadi riwayat perawatan belum ada.');
+      return;
+    }
+    final tambah = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DColor.bgGarden,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Riwayat Perawatan',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: DColor.ink)),
+              const SizedBox(height: 8),
+              if (_careLogs.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 18),
+                  child: Text('Belum ada catatan perawatan untuk tanaman ini.',
+                      style: TextStyle(fontSize: 12, color: DColor.body)),
+                )
+              else
+                SizedBox(
+                  height: 260,
+                  child: ListView.separated(
+                    itemCount: _careLogs.length,
+                    separatorBuilder: (_, __) =>
+                        const Divider(height: 16, color: Color(0xFFE6EBE4)),
+                    itemBuilder: (_, i) {
+                      final log = _careLogs[i];
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(log.label,
+                              style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: DColor.ink)),
+                          if (log.note?.trim().isNotEmpty == true)
+                            Text(log.note!.trim(),
+                                style: const TextStyle(
+                                    fontSize: 11, color: DColor.body)),
+                          Text(TanggalId.panjang(log.loggedAt),
+                              style: const TextStyle(
+                                  fontSize: 10, color: DColor.muted)),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Tambah catatan'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (tambah == true && mounted) await _dialogCatatan();
+  }
+
+  Future<void> _dialogCatatan() async {
+    final plant = _tanaman;
+    if (plant?.id == null) return;
+    final plantId = plant!.id!;
+    var kind = 'nutrisi';
+    final catatan = TextEditingController();
+    final hasil = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Tambah Catatan Perawatan'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: kind,
+                decoration: const InputDecoration(labelText: 'Jenis'),
+                items: CareLog.labels.entries
+                    .map((e) => DropdownMenuItem(
+                        value: e.key, child: Text(e.value)))
+                    .toList(),
+                onChanged: (v) => setDialogState(() => kind = v ?? 'nutrisi'),
+              ),
+              TextField(
+                controller: catatan,
+                maxLength: 1000,
+                decoration: const InputDecoration(
+                    labelText: 'Catatan (opsional)', counterText: ''),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Batal')),
+            FilledButton(
+              onPressed: () async {
+                try {
+                  await _plants.addCareLog(plantId,
+                      kind: kind, note: catatan.text);
+                  if (context.mounted) Navigator.pop(context, true);
+                } on ApiException catch (e) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text('Catatan gagal disimpan. ${e.message}')));
+                }
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (hasil == true) {
+      await _muatPerawatan();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Catatan perawatan tersimpan.')));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final plant = widget.plant;
+    final plant = _tanaman;
     final judul = plant == null ? 'Belum ada tanaman' : plant.name;
     final varietas = plant?.variety ?? '';
 
@@ -309,9 +550,11 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
           DText(
             _memuatSensor
                 ? 'Memuat…'
-                : _reading?.recordedAt == null
-                    ? 'Belum ada pembacaan'
-                    : 'Diperbarui ${TanggalId.jam(_reading!.recordedAt!)}',
+                : _tanpaPerangkat
+                    ? 'Belum ada data sensor'
+                    : _reading?.recordedAt == null
+                        ? 'Belum ada data sensor'
+                        : 'Diperbarui ${TanggalId.jam(_reading!.recordedAt!)}',
             x: 220,
             y: 381,
             width: 150,
@@ -402,56 +645,105 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
               x: 20, y: 664, width: 220, size: 11, weight: FontWeight.w700,
               color: DColor.inkDeep),
 
-          // Kartu riwayat: belum ada endpoint riwayat perawatan, jadi isinya
-          // menyatakan ketiadaan data, bukan contoh.
+          // Kartu riwayat perawatan: data nyata; ketuk untuk daftar + tambah.
           DBox(
             x: 20,
             y: 686,
             width: 350,
             height: 72,
             radius: 18,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 14,
-                  top: 14,
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: DColor.panelSoft,
-                      borderRadius: BorderRadius.circular(9),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _bukaRiwayat,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 14,
+                    top: 14,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: DColor.panelSoft,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: const Icon(Icons.history,
+                          size: 15, color: DColor.green),
                     ),
-                    child: const Icon(Icons.history,
-                        size: 15, color: DColor.green),
                   ),
-                ),
-                const Positioned(
-                  left: 50,
-                  top: 14,
-                  width: 250,
-                  child: Text('Belum ada riwayat perawatan',
-                      style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: DColor.inkDeep)),
-                ),
-                const Positioned(
-                  left: 50,
-                  top: 31,
-                  width: 280,
-                  child: Text(
-                      'Catatan pemupukan dan pengecekan belum tersimpan.',
-                      style: TextStyle(fontSize: 9, color: DColor.inkSoft)),
-                ),
-                const Positioned(
-                  left: 50,
-                  top: 48,
-                  child: Text('Riwayat butuh endpoint baru',
-                      style: TextStyle(
-                          fontSize: 9, color: DColor.greenPale)),
-                ),
-              ],
+                  if (_memuatCare)
+                    const Positioned(
+                      left: 50,
+                      top: 25,
+                      child: Text('Memuat riwayat…',
+                          style:
+                              TextStyle(fontSize: 10.5, color: DColor.muted)),
+                    )
+                  else if (_careLogs.isEmpty) ...[
+                    const Positioned(
+                      left: 50,
+                      top: 14,
+                      width: 250,
+                      child: Text('Belum ada riwayat perawatan',
+                          style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: DColor.inkDeep)),
+                    ),
+                    const Positioned(
+                      left: 50,
+                      top: 31,
+                      width: 280,
+                      child: Text(
+                          'Ketuk untuk menambah catatan pemupukan atau '
+                          'pengecekan.',
+                          style:
+                              TextStyle(fontSize: 9, color: DColor.inkSoft)),
+                    ),
+                  ] else ...[
+                    Positioned(
+                      left: 50,
+                      top: 12,
+                      width: 260,
+                      child: Text(_careLogs.first.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: DColor.inkDeep)),
+                    ),
+                    Positioned(
+                      left: 50,
+                      top: 29,
+                      width: 280,
+                      child: Text(
+                          _careLogs.first.note?.trim().isNotEmpty == true
+                              ? _careLogs.first.note!.trim()
+                              : 'Tanpa catatan tambahan',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 9, color: DColor.inkSoft)),
+                    ),
+                    Positioned(
+                      left: 50,
+                      top: 47,
+                      child: Text(
+                          '${TanggalId.panjang(_careLogs.first.loggedAt)} · '
+                          '${_careLogs.length} catatan',
+                          style: const TextStyle(
+                              fontSize: 9, color: DColor.greenPale)),
+                    ),
+                  ],
+                  const Positioned(
+                    right: 14,
+                    top: 26,
+                    child: Icon(Icons.chevron_right,
+                        size: 18, color: DColor.muted),
+                  ),
+                ],
+              ),
             ),
           ),
 
@@ -471,8 +763,13 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
             height: 43,
             radius: 22,
             fontSize: 13,
-            label: _menandai ? 'Menandai…' : 'Tandai Panen',
-            onPressed: _menandai ? null : _tandaiPanen,
+            label: _menandai
+                ? 'Menandai…'
+                : (plant?.isHarvested == true
+                    ? 'Sudah Dipanen'
+                    : 'Tandai Panen'),
+            onPressed:
+                _menandai || plant?.isHarvested == true ? null : _tandaiPanen,
           ),
 
           const DBox(x: 0, y: 826, width: 390, height: 18, radius: 0),
@@ -482,7 +779,7 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
   }
 
   int _tahapAktif() {
-    final stage = widget.plant?.stage.toLowerCase() ?? '';
+    final stage = _tanaman?.stage.toLowerCase() ?? '';
     if (stage.contains('panen')) return 2;
     if (stage.contains('vegetatif')) return 1;
     return 0;
@@ -519,4 +816,11 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
           ),
         ],
       );
+}
+
+class _DataPanen {
+  const _DataPanen(this.berat, this.catatan);
+
+  final double? berat;
+  final String? catatan;
 }

@@ -2,7 +2,7 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 14 Desember 2026 · Tahap B8.1 (state Wi-Fi/Firmware + ilustrasi onboarding) · **Git: HEAD = origin/master = `703b442`** · perubahan B8 **belum di-commit**
+Diperbarui: 14 Desember 2026 · Tahap B9.1 (perangkat–tanaman, riwayat perawatan, PDF) · **Git: HEAD = origin/master = `8f8f978`** · perubahan B9/B9.1 **belum di-commit**
 
 ## Ringkasan status
 
@@ -10,11 +10,11 @@ Diverifikasi ulang terhadap isi folder desain (55 berkas = 55 nama unik, 0 selis
 
 | Keadaan | Jumlah |
 |---|---|
-| UI selesai (dibangun dari PNG, terverifikasi piksel) | 35 |
-| UI sebagian (state UI / dialog generik / varian / butuh tabel baru) | 19 |
+| UI selesai (dibangun dari PNG, terverifikasi piksel) | 39 |
+| UI sebagian (state UI / dialog generik / varian / butuh tabel baru) | 15 |
 | UI belum dibangun | 1 |
 | **Total** | **55** |
-| Terintegrasi API nyata | 21 |
+| Terintegrasi API nyata | 25 |
 
 ### Kategori 55 berkas (bukan jumlah halaman)
 
@@ -84,10 +84,10 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | hapus perangkat.png | Dialog hapus perangkat | `/devices/:id (dialog)` | Sebagian (dialog generik) | ada | nyata | — | lulus | — | dialog belum mengikuti PNG | 3 |
 | jadwal perangkat.png | Daftar jadwal | `/ (tab 3)` | Selesai | ada | nyata | 0 px | lulus | compare_jadwal.png | FAB 19 px lebih tinggi (PNG tanpa nav 84) | 4 |
 | kebun marry.png | Beranda terisi | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | compare_beranda_filled.png | — | 2 |
-| kebun saya 1.png | Kebun Saya (isi) | `/kebun` | Sebagian | belum | — | 4 ukuran | `b4_03` | — | kartu & filter selesai; isi menunggu tabel plants | 6 |
-| kebun saya 2.png | Kebun Saya (kosong) | `/kebun` | SELESAI | belum | — | 4 ukuran | `b4_03` | — | keadaan kosong sesuai PNG, ilustrasi hasil potong | 6 |
+| kebun saya 1.png | Kebun Saya (isi) | `/kebun` | Selesai | ada (`GET /plants?status=aktif`) | nyata | 4 ukuran | `design_audit/b9_kebun_isi_emu.png` | daftar 3 kartu + scroll untuk tanaman lain | 6 |
+| kebun saya 2.png | Kebun Saya (kosong) | `/kebun` | SELESAI | ada (`GET /plants` → `[]`) | nyata | 4 ukuran | `b4_03` | — | keadaan kosong sesuai PNG, ilustrasi hasil potong | 6 |
 | kontrol perangkat.png | Tab Kontrol | `/ (tab 2)` | Selesai | sebagian | nyata (pompa air) | 0 px | lulus | compare_kontrol.png | 3 aktuator belum punya perintah | 3 |
-| laporan panen.png | Kerangka Statistik | `/ (tab 4)` | Sebagian | ada | nyata (sensor) | 0 px | lulus | compare_statistik.png | angka panen butuh tabel harvests | 5 |
+| laporan panen.png | Laporan Panen | `/ (tab 4)` | Selesai | ada (`GET /harvests`) | nyata (panen) | 12,5% beda (data & grafik nyata) | 4 ukuran | `design_audit/b91_laporan.png`, `b91_pdf_share.png` | total kg/tanaman/durasi nyata; Ekspor PDF nyata (1 halaman, 4,3 KB) | 5 |
 | login 1.png | Login | `/auth/login` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/100_login_final.png | audit PNG ulang | 1 |
 | login.png | Login | `/auth/login` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/100_login_final.png | — | 1 |
 | login-1.png | Login (varian) | `/auth/login` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
@@ -109,8 +109,8 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | Pw berhasil diganti.png | Password berhasil diganti | `/auth/password-success` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
 | register.png | Registrasi | `/auth/register` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/101_register_final.png | — | 1 |
 | riwayat aktifitas.png | Riwayat aktivitas | `/activity` | SELESAI | GET /device-status-logs | ya | kartu x31..380 h92 | 4 ukuran | tes `settings_screens_test` | filter memakai `initiated_by` | 7 |
-| smarthydro_detail_tanaman 1.png | Detail tanaman | `/plants/:id` | Sebagian | belum | `/sensor-readings` nyata | 4 ukuran | `b4_04` | — | tabel nutrisi dari sensor nyata; identitas tanaman menunggu tabel plants | 6 |
-| smarthydro_tambah_tanaman 1.png | Tambah tanaman | `/plants/new` | Sebagian | belum | belum | 4 ukuran | `b4_06` | — | form & estimasi selesai; simpan menunggu `POST /plants` | 6 |
+| smarthydro_detail_tanaman 1.png | Detail tanaman | `/plants/:id` | Selesai | ada (`GET /plants/{id}`, `/sensor-readings?device_id=`, `POST harvest`, `care-logs`) | nyata | 4 ukuran | `design_audit/b91_detail_alpha.png`, `b91_detail_care.png` | sensor mengikuti perangkat tanaman; riwayat perawatan + tambah catatan | 6 |
+| smarthydro_tambah_tanaman 1.png | Tambah tanaman | `/plants/new` | Selesai | ada (`POST /plants`, `GET /devices`) | nyata | 4 ukuran | `design_audit/b91_tambah_perangkat.png` | dua field sebaris: rak + perangkat milik pengguna | 6 |
 | tambah jadwal.png | Tambah jadwal | `/schedules/new` | Selesai | ada | nyata | 0 px | lulus | compare_tambah_jadwal.png | — | 4 |
 | ubah pw keamanan akun.png | Ubah password | `/profile/password` | SELESAI | PUT /profile/password | ya (nyata) | kartu x21..390 y248..608, tombol x39..372 y688..735 | 4 ukuran | tes `settings_screens_test` | — | 8 |
 | update fimware.png | Form update firmware | `/devices/:id/firmware` | Sebagian | belum (endpoint firmware) | belum | 2-3 px pada kartu | 4 ukuran (widget) | `design_audit/firmware_emu2.png` | UI 1:1 + masuk dari Detail Perangkat → Update firmware; versi "--" | 9 |
@@ -122,8 +122,7 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 
 | Fitur | Tabel/endpoint yang dibutuhkan | Dipakai oleh |
 |---|---|---|
-| Kebun & tanaman | `plants` (+ CRUD, panen, riwayat perawatan) — kontrak lengkap di `docs/API_CONTRACT_PLANTS.md` | kebun saya 1, tambah/detail tanaman |
-| Panen | `harvests` (+ ringkasan per hari) | laporan panen (angka 12,4 kg dsb) |
+| Kebun, tanaman & panen | `plants` + `harvests` + `care_logs` — **selesai** | kebun saya, tambah/detail tanaman, laporan panen |
 | Telemetri perangkat | `device_telemetry` (ssid, rssi, baterai, firmware) | detail perangkat, pengaturan sensor |
 | Firmware | `GET/POST /devices/{id}/firmware` + progres | update fimware + 3 state |
 | Wi-Fi provisioning | `POST /devices/{id}/wifi` + status | ganti wifi, Ganti Wi-Fi x3, onboarding |
@@ -138,14 +137,50 @@ tahap untuk persetujuan commit. Aplikasi tidak dinyatakan selesai selama masih a
 dengan UI `BELUM`/`Sebagian`.
 
 ## Status pengujian terakhir
-- `flutter analyze lib test`: 0 error, 0 warning (75 info deprecation lama)
-- `flutter test`: 230 lulus
-- `php artisan test`: 101 lulus (backend tidak diubah di B8)
+- `flutter analyze lib test`: 82 info deprecation, 0 error, 0 warning
+- `flutter test`: 239 lulus
+- `php artisan test`: 122 lulus (458 asersi)
 - `flutter build apk --debug`: sukses, terpasang di emulator 1080x2400 @420
 - `curl`: POST /devices 201, PUT 200, DELETE 200, GET /schedules 200, POST /schedules 201,
   PUT /devices/6/sensor-settings 200 (3 baris), GET 200
 
 ## Riwayat tahap
+
+### Tahap B9.1 — perangkat–tanaman, riwayat perawatan, PDF · 14 Des 2026
+- Form Tambah: pilih perangkat milik pengguna (satu perangkat otomatis
+  terpilih); `device_id` tersimpan dan divalidasi `exists` + `user_id`.
+- Detail: `GET /sensor-readings?device_id=<plant.device_id>`; tanpa perangkat
+  atau tanpa data → `--` + "Belum ada data sensor"; dashboard juga membaca
+  perangkat yang ditampilkan, bukan pembacaan global.
+- Riwayat: migrasi `care_logs`, `CareLog`, `CareLogController`
+  (GET/POST `/plants/{id}/care-logs`), 5 tes; kartu + bottom sheet + dialog
+  tambah catatan.
+- PDF: `pdf` + `printing`; laporan nyata 1 halaman, dibagikan lewat lembar
+  Android; nama berkas `laporan-panen-YYYYMMDD.pdf`.
+- Bukti dua perangkat: Alpha pH 6,4/TDS 800/26,5 °C; Beta 5,6/600/29,0 °C,
+  keduanya milik user yang sama.
+- Tes: PHP 122 lulus (458 asersi), Flutter 239 lulus, analyze 0 error/0 warning.
+- Data uji (user 26, device 12–13, 2 tanaman, 1 panen, 2 catatan) dihapus.
+
+### Tahap B9 — Kebun, tanaman, panen · 14 Des 2026
+- Backend: migrasi `plants` + `harvests`; model, resource, `PlantController`
+  (CRUD + harvest), `HarvestController` (rentang tanggal); rute di dalam
+  `auth:sanctum`, semua query `user_id`, milik orang lain → 404.
+- Validasi: nama 80, varietas 40, tanggal tanam ≤ hari ini WIB, 1..512 lubang,
+  rak 40, `device_id` harus milik pengguna, `harvest_days` 1..365; panen ganda
+  → 422; berat opsional (null tetap null).
+- Flutter: `Plant`/`Harvest` + `PlantService` (list filter, get, create,
+  harvest, history); Kebun memuat `status=aktif` dengan daftar bergulir,
+  loading/empty/error; Tambah menyimpan nyata; Detail menandai panen dengan
+  dialog berat opsional; tab Statistik menjadi Laporan Panen dari `/harvests`.
+- Navigasi: Profil → Kebun Saya; Beranda → Tambahkan tanaman; tab Statistik
+  memuat ulang laporan tiap dibuka.
+- Diuji di emulator: simpan tanaman (201), kartu tampil, detail, panen dengan
+  berat 1,5 kg, laporan `3,25 kg / 2 catatan / 2 tanaman / 12 hari`.
+- Temuan diperbaiki: tanggal `planted_at` ditolak karena server UTC → validasi
+  dan umur memakai Asia/Jakarta.
+- `php artisan test` 114 lulus; `flutter test` 236 lulus; analyze 0 error.
+- Rincian: `TAHAP_B9_PLANTS_HARVESTS_REPORT.md`. Belum di-commit.
 
 ### Tahap B8.1 — 6 state Wi-Fi/Firmware + ilustrasi onboarding · 14 Des 2026
 - Baru: `lib/screens/devices/device_update_state_screen.dart` — satu layar untuk

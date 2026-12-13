@@ -102,7 +102,7 @@ final List<PreviewGroup> previewCatalog = [
   ]),
   PreviewGroup('Statistik', [
     PreviewEntry(png: 'Analisis AI · Kebun Mary.png', title: "Analisis AI", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'layanan AI/PID belum ada'),
-    PreviewEntry(png: 'laporan panen.png', title: "Statistik dan Laporan", status: PreviewStatus.sebagian, builder: () => const StatistikTabScreen(), writeAction: false, note: 'angka panen butuh tabel harvests'),
+    PreviewEntry(png: 'laporan panen.png', title: "Laporan Panen", status: PreviewStatus.selesai, builder: () => const StatistikTabScreen(), writeAction: false, note: 'Angka nyata dari GET /harvests; Ekspor PDF nyata'),
     PreviewEntry(png: 'riwayat aktifitas.png', title: "Riwayat Aktivitas", status: PreviewStatus.selesai, builder: () => const RiwayatAktivitasScreen(), writeAction: false, note: 'Data nyata dari GET /device-status-logs; filter memakai initiated_by'),
   ]),
   PreviewGroup('Perangkat', [
@@ -121,12 +121,12 @@ final List<PreviewGroup> previewCatalog = [
     PreviewEntry(png: 'detail sensor.png', title: "Detail Sensor", status: PreviewStatus.selesai, builder: () => const SensorDetailScreen(), writeAction: false, note: 'Nilai & grafik dari GET /sensor-readings; ambang dari sensor-settings'),
   ]),
   PreviewGroup('Kebun', [
-    PreviewEntry(png: 'kebun saya 1.png', title: "Kebun Saya (isi)", status: PreviewStatus.sebagian, builder: () => const KebunSayaScreen(), writeAction: false, note: 'Kartu tanaman siap dipakai; isinya menunggu tabel plants (GET /plants)'),
+    PreviewEntry(png: 'kebun saya 1.png', title: "Kebun Saya (isi)", status: PreviewStatus.selesai, builder: () => const KebunSayaScreen(), writeAction: false, note: 'GET /plants?status=aktif nyata; daftar bisa digulir'),
     PreviewEntry(png: 'kebun saya 2.png', title: "Kebun Saya (kosong)", status: PreviewStatus.selesai, builder: () => const KebunSayaScreen(), writeAction: false, note: ''),
   ]),
   PreviewGroup('Tanaman', [
-    PreviewEntry(png: 'smarthydro_detail_tanaman 1.png', title: "Detail Tanaman", status: PreviewStatus.sebagian, builder: () => const DetailTanamanScreen(), writeAction: true, note: 'Tabel nutrisi memakai /sensor-readings nyata; identitas tanaman menunggu tabel plants'),
-    PreviewEntry(png: 'smarthydro_tambah_tanaman 1.png', title: "Tambah Tanaman", status: PreviewStatus.sebagian, builder: () => const TambahTanamanScreen(), writeAction: true, note: 'Form lengkap; tombol Simpan menunggu endpoint POST /plants'),
+    PreviewEntry(png: 'smarthydro_detail_tanaman 1.png', title: "Detail Tanaman", status: PreviewStatus.selesai, builder: () => const DetailTanamanScreen(), writeAction: true, note: 'Sensor per device_id, panen, dan riwayat perawatan nyata'),
+    PreviewEntry(png: 'smarthydro_tambah_tanaman 1.png', title: "Tambah Tanaman", status: PreviewStatus.selesai, builder: () => const TambahTanamanScreen(), writeAction: true, note: 'POST /plants nyata; pilih rak + perangkat milik pengguna'),
   ]),
   PreviewGroup('Notifikasi', [
     PreviewEntry(png: 'detail peringatan.png', title: "Detail Peringatan", status: PreviewStatus.selesai, builder: () => const NotificationDetailScreen(), writeAction: false, note: 'dibuka dari daftar Notifikasi; data nyata (uji emulator 13 Des)'),

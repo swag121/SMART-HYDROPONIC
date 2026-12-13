@@ -12,6 +12,9 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SensorSettingController;
 use App\Http\Controllers\NotificationPreferenceController;
+use App\Http\Controllers\PlantController;
+use App\Http\Controllers\HarvestController;
+use App\Http\Controllers\CareLogController;
 
 use App\Http\Controllers\ProfileController;
 /*
@@ -97,3 +100,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::get('/settings', [SettingController::class, 'index']);
 Route::get('/settings/{key}', [SettingController::class, 'byKey']);
+
+// Tanaman & panen milik pengguna (auth:sanctum)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/plants', [PlantController::class, 'index']);
+    Route::post('/plants', [PlantController::class, 'store']);
+    Route::get('/plants/{id}', [PlantController::class, 'show']);
+    Route::put('/plants/{id}', [PlantController::class, 'update']);
+    Route::delete('/plants/{id}', [PlantController::class, 'destroy']);
+    Route::post('/plants/{id}/harvest', [PlantController::class, 'harvest']);
+    Route::get('/plants/{id}/care-logs', [CareLogController::class, 'index']);
+    Route::post('/plants/{id}/care-logs', [CareLogController::class, 'store']);
+    Route::get('/harvests', [HarvestController::class, 'index']);
+});

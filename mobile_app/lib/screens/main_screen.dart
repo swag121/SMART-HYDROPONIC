@@ -20,6 +20,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
+  int _statsTick = 0;
   late final AuthService _authService = widget.authService ?? AuthService();
 
   Future<void> _logout() async {
@@ -41,6 +42,7 @@ class _MainScreenState extends State<MainScreen> {
         onOpenBeranda: () => setState(() => _currentIndex = 0),
       ),
       StatistikTabScreen(
+        key: ValueKey(_statsTick),
         onOpenBeranda: () => setState(() => _currentIndex = 0),
       ),
       ProfilHubScreen(onLogout: _logout),
@@ -57,6 +59,8 @@ class _MainScreenState extends State<MainScreen> {
         onTap: (index) {
           setState(() {
             _currentIndex = index;
+            // Laporan panen dimuat ulang tiap dibuka agar catatan baru muncul.
+            if (index == 3) _statsTick++;
           });
         },
       ),

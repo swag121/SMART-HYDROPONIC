@@ -12,8 +12,8 @@ void main() {
     });
 
     test('status sesuai tracker induk', () {
-      expect(previewCount(PreviewStatus.selesai), 35);
-      expect(previewCount(PreviewStatus.sebagian), 19);
+      expect(previewCount(PreviewStatus.selesai), 39);
+      expect(previewCount(PreviewStatus.sebagian), 15);
       expect(previewCount(PreviewStatus.belum), 1);
     });
 
@@ -60,7 +60,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('UI Preview'), findsOneWidget);
-      expect(find.text('35 selesai, 19 sebagian, 1 belum'), findsOneWidget);
+      expect(find.text('39 selesai, 15 sebagian, 1 belum'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // ListView membangun item secara malas, jadi hanya kelompok pertama yang
