@@ -45,7 +45,11 @@ class AppColors {
   // teks besar). 0xFF2F8872 = hue & saturasi sama, digelapkan sampai 3,74:1.
   static const Color authTitleRegister = Color(0xFF2F8872);
   static const Color authTitleRegisterPng = Color(0xFF38A388); // warna PNG asli
-  static const Color authSubtitle = Color(0xFF61B49D); // subjudul login
+  // Subjudul login: PNG memakai 0xFF61B49D (kontras 2,14:1 = gagal WCAG AA
+  // 4,5:1). 0xFF387765 = hue 163,4 deg & saturasi 0,356 sama dengan warna PNG,
+  // lightness diturunkan sampai 4,57:1. Warna PNG asli disimpan di bawah.
+  static const Color authSubtitle = Color(0xFF387765);
+  static const Color authSubtitlePng = Color(0xFF61B49D);
   static const Color authDividerText = Color(0xFF23876C); // teks "atau" login
 }
 

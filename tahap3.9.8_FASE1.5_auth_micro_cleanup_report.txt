@@ -1,0 +1,138 @@
+LAPORAN FASE 1.5 — FINAL AUTHENTICATION MICRO-CLEANUP
+SMART HYDROPONIC SYSTEM
+====================================================================
+Tanggal     : 13 Desember 2026
+Lingkup      : tiga keputusan A.1-A.3 saja (subjudul Login, garis pemisah
+              Login, hint Login) + pengujian dan verifikasi ulang.
+              Backend, database, kontrak API, alur autentikasi, dan layar lain
+              tidak disentuh.
+
+1. PERUBAHAN YANG DILAKUKAN
+--------------------------------------------------------------------
+ a. mobile_app/lib/theme/app_theme.dart
+    authSubtitle  #61B49D -> #387765   (kontras 2,14:1 -> 4,57:1)
+    + token baru authSubtitlePng = Color(0xFF61B49D) untuk kembali ke PNG.
+ b. mobile_app/lib/screens/auth/login_screen.dart
+    hint kolom pertama  'Email atau Username' -> 'Email'
+    pesan validasi      'Email atau username tidak boleh kosong'
+                        -> 'Email tidak boleh kosong'
+ c. mobile_app/test/ui_foundation_test.dart, test/widget_test.dart
+    ekspektasi teks validasi disesuaikan dengan b. (2 baris).
+ d. Garis pemisah Login: TIDAK diubah (sesuai A.2). Tetap kiri y=694,
+    x=46..157; kanan y=692, x=254..365; beda 2 px dibiarkan.
+ Tidak ada perubahan radius, ukuran, posisi, teks lain, atau layar lain.
+
+2. PERHITUNGAN KONTRAK (WCAG 2.x, latar #F1EFE8 = AppColors.background)
+--------------------------------------------------------------------
+ Luminance relatif latar #F1EFE8 = 0,8626.
+ Subjudul Login: fontSize 16,5 regular = teks kecil -> ambang AA 4,5:1.
+
+ SEBELUM
+   #61B49D  (PNG asli)   hue 163,4 deg  light 0,543  sat 0,356   2,14:1  GAGAL
+
+ Kandidat dihitung (hue & saturasi SAMA, hanya lightness diturunkan 0,005
+ per langkah — jadi tetap satu keluarga warna dengan desain). Hasil terukur:
+   langkah 0  #61B49D 0,543  2,14   langkah 21 #489881 0,438  3,00
+   langkah 5  #58B098 0,518  2,26   langkah 26 #448F7A 0,413  3,35
+   langkah 10 #51AB92 0,493  2,40   langkah 31 #408673 0,388  3,74
+   langkah 15 #4DA28A 0,468  2,66   langkah 35 #3C7F6D 0,368  4,10
+   langkah 20 #499983 0,443  2,96   langkah 39 #397867 0,348  4,50
+                                    langkah 40 #387765 0,343  4,57 <- DIPAKAI
+                                    langkah 42 #377362 0,333  4,81
+                                    langkah 44 #35705F 0,323  5,02
+ Palet yang sudah ada, semuanya tidak memenuhi 4,5:1:
+   #398580 3,77   #2F8872 3,74   #23876C 3,84   #239A7D 3,05
+
+ SESUDAH
+   #387765  hue tetap 163,4 deg, saturasi tetap 0,356, lightness 0,343
+            4,57:1  LULUS AA (margin 1,6% di atas ambang)
+   Terverifikasi di layar: piksel dominan area subjudul pada 51_login.png
+   = #387765 (3.052 px), bukan lagi #61B49D.
+ Catatan: #387765 lebih gelap dari warna judul (#2F8872, 3,74:1). Itu
+ konsekuensi langsung dari syarat 4,5:1 untuk teks kecil; hierarki visual
+ judul-vs-subjudul sekarang dibentuk oleh ukuran/ketebalan, bukan kecerahan.
+
+3. GEOMETRI ULANG SETELAH PERUBAHAN (screenshot 1080x2400, skala 2,6214)
+--------------------------------------------------------------------
+ Subjudul  APP x116,4 y343,7 178,9x11,8  | DESAIN 181x14 @y346
+           (identik dengan hasil Fase 1.3: 178,9 — hanya warna berubah,
+            tata letak tidak bergeser)
+ Garis kiri  APP y693,9 x46,2..157,6 (111,8)  | DES  y694 x46..157 (112)
+ Garis kanan APP y692,0 x254,1..365,5 (111,8) | DES  y692 x254..365 (112)
+ Teks "atau" APP x188,1 y687,8 38,5x13,4       | DES  x189 y687 38x13
+ Hint       APP OCR "Email" (y=1068) — tidak ada lagi "Username"/"nomor HP".
+
+4. SCREENSHOT
+--------------------------------------------------------------------
+ visual_check/51_login.png           Login sesudah perubahan (subjudul
+                                     #387765, pemisah utuh, hint "Email")
+ visual_check/52_login_berhasil.png  Halaman utama sesudah login nyata
+ visual_check/banding_15_login.png   pembanding desain vs layar
+                                     (histogram 0,141; abu-abu 8,8/255 — angka
+                                     kasar, bukan bukti kesesuaian; bukti ada
+                                     di angka bagian 3)
+
+5. HASIL PENGUJIAN
+--------------------------------------------------------------------
+ flutter analyze : 38 issue, semua "info" deprecation; error 0, warning 0.
+ flutter test    : 145 lulus, "All tests passed!" (0 gagal).
+                   Dua tes validasi sempat gagal karena masih mengharapkan
+                   teks lama; sudah disesuaikan, lalu hijau.
+ flutter build apk --debug : sukses.
+ Instal + pm clear di emulator-5554 (1080x2400) : sukses.
+ LOGIN NYATA: akun uji uji16.fase@contoh.id dibuat lewat
+   POST /api/auth/register, lalu login dari aplikasi (email + kata sandi
+   diketik manual di emulator) -> masuk ke halaman utama: OCR membaca
+   "Monitoring Sensor", "Suhu Air", "Suhu Udara", dan "Belum ada data sensor".
+   Artinya: login berfungsi, dan halaman utama tetap jujur tidak menampilkan
+   data sensor palsu.
+ Akun uji langsung dihapus setelah pengujian; total user kembali 3.
+ Tidak ada DEMO, tidak ada OTP/reset palsu, tidak ada endpoint baru.
+
+6. STATUS GIT
+--------------------------------------------------------------------
+ Sebelum : HEAD 6d1ccea (Fase 1.4) — BELUM ter-push, origin 795ee04,
+           master ahead 4 (73fa67f, 757a33d, 61bae1c, 6d1ccea).
+ Percobaan push sebelum bekerja: GAGAL lagi —
+   "fatal: could not read Username for 'https://github.com':
+    terminal prompts disabled"
+   (credential.helper=helper-selector tanpa kredensial, gh belum login).
+ Sejak itu TIDAK ada commit baru. Sesuai instruksi D, saya tidak menumpuk
+ commit Fase 1.5 di atas commit yang belum terkirim, dan tidak melakukan
+ rebase/amend/force/reset. Perubahan Fase 1.5 masih di working tree:
+   M mobile_app/lib/theme/app_theme.dart
+   M mobile_app/lib/screens/auth/login_screen.dart
+   M mobile_app/test/ui_foundation_test.dart
+   M mobile_app/test/widget_test.dart
+   + tahap3.9.8_FASE1.5_auth_micro_cleanup_report.txt
+   + visual_check/{51_login.png, 52_login_berhasil.png, banding_15_login.png}
+ Tidak ada .env/token/kredensial di antara file yang berubah.
+
+ YANG PERLU ANDA JALANKAN (supaya semua tertunda terkirim):
+    gh auth login
+    git push origin master
+ Lalu untuk Fase 1.5 (setelah Anda setujui laporan ini):
+    git add mobile_app/lib/theme/app_theme.dart \
+            mobile_app/lib/screens/auth/login_screen.dart \
+            mobile_app/test/ui_foundation_test.dart mobile_app/test/widget_test.dart \
+            tahap3.9.8_FASE1.5_auth_micro_cleanup_report.txt visual_check
+    git commit -m "fix: darken login subtitle to 4.57:1 and simplify login hint"
+    git push origin master
+
+7. KENDALA YANG BELUM SELESAI
+--------------------------------------------------------------------
+ a. Push GitHub masih terhalang kredensial (penyebab tunggal semua commit
+    tertunda). Bukan masalah kode.
+ b. Emulator tidak stabil selama sesi ini: mati sendiri 3x di tengah
+    pengujian (log: "Netsim Wifi ... Stream removed (CANCELLED)"), perlu
+    dinyalakan ulang. Pengujian diulang setelah nyala dan hasilnya seperti
+    bagian 5.
+ c. Judul Login #239A7D hanya 3,05:1 dan judul lain #2F8872 3,74:1 /
+    #398580 3,77:1 — lulus ambang teks besar (3,0:1) tetapi tidak lulus
+    4,5:1. Tidak diubah karena A hanya menugaskan subjudul kecil. Bila Anda
+    ingin semua judul ≥4,5:1, perlu keluarga hijau yang lebih gelap lagi
+    dan itu akan jauh dari PNG — butuh keputusan Anda.
+ d. Lebar subjudul 178,9 px vs desain 181 px (selisih 1,2%) karena font
+    desain tidak tersedia; tidak ada perubahan sejak Fase 1.3.
+ e. OTP, Password Baru, Password Berhasil Diubah tetap tanpa screenshot
+    (backend tanpa endpoint). Status "belum terverifikasi visual" tetap.

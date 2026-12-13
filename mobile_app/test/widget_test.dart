@@ -20,7 +20,7 @@ void main() {
     await tester.tap(find.text('Masuk'));
     await tester.pump();
 
-    expect(find.text('Email atau username tidak boleh kosong'), findsOneWidget);
+    expect(find.text('Email tidak boleh kosong'), findsOneWidget);
     expect(find.text('Kata sandi tidak boleh kosong'), findsOneWidget);
   });
 }

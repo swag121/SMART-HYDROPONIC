@@ -83,7 +83,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('MAIN_STUB'), findsNothing);
-      expect(find.text('Email atau username tidak boleh kosong'), findsOneWidget);
+      expect(find.text('Email tidak boleh kosong'), findsOneWidget);
     });
   });
 

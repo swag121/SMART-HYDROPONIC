@@ -147,7 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 textAlignVertical: TextAlignVertical.center,
                 style: AppTextStyles.bodyLarge,
                 decoration: designInputDecoration(
-                  hint: 'Email atau Username',
+                  hint: 'Email',
                   height: 60,
                   radius: 9,
                   hintColor: AppColors.fieldHint,
@@ -156,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Email atau username tidak boleh kosong';
+                    return 'Email tidak boleh kosong';
                   }
                   return null;
                 },
