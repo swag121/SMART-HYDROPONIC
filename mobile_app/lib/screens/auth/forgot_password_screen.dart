@@ -57,17 +57,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
             const DesignAt(
               x: 40,
-              y: 380,
+              y: 377,
               width: 332,
-              height: 32,
+              height: 34,
               child: Center(
                 child: Text(
-                  'Lupa Kata Sandi?',
+                  'Lupa Password?',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: 28.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: AppColors.authTitle,
                   ),
                 ),
               ),
@@ -100,9 +100,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               width: 350,
               height: 46,
               child: DesignButton(
-                label: 'Kirim Kode OTP',
+                label: 'selanjutnya',
                 fontSize: 15,
-                radius: 17,
+                radius: 22, // pil 349x46 (PNG fit 23,0; h/2 = 23)
                 onPressed: _handleSubmit,
               ),
             ),

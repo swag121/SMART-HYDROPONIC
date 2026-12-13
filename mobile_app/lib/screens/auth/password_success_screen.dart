@@ -35,13 +35,27 @@ class PasswordSuccessScreen extends StatelessWidget {
             height: 28,
             child: Center(
               child: Text(
-                'Kata Sandi Berhasil Diubah',
+                'Password Diubah',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 21,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: AppColors.authTitle,
                 ),
+              ),
+            ),
+          ),
+          // Teks isi desain (band y 501-512, lebar 184).
+          const DesignAt(
+            x: 0,
+            y: 499,
+            width: 412,
+            height: 18,
+            child: Center(
+              child: Text(
+                'Password anda telah sukses diubah.',
+                maxLines: 1,
+                style: TextStyle(fontSize: 12, color: AppColors.fieldHintAlt),
               ),
             ),
           ),
@@ -51,8 +65,9 @@ class PasswordSuccessScreen extends StatelessWidget {
             width: 348,
             height: 46,
             child: DesignButton(
-              label: 'Masuk Kembali',
+              label: 'Kembali ke Halaman Login',
               fontSize: 15,
+              radius: 22,
               onPressed: () => Navigator.pushNamedAndRemoveUntil(
                 context,
                 AppRoutes.login,

@@ -37,6 +37,12 @@ class AppColors {
   static const Color fieldHint = Color(0xFF999A9C); // placeholder login
   static const Color fieldHintDark = Color(0xFF7F7F7F); // placeholder registrasi
   static const Color fieldHintAlt = Color(0xFF8391A1); // placeholder lupa/reset sandi
+
+  // Warna judul/subjudul auth, diukur dari piksel solid PNG resmi (Fase 1.3)
+  static const Color authTitle = Color(0xFF398580); // lupa/OTP/reset/sukses
+  static const Color authTitleLogin = Color(0xFF239A7D); // login
+  static const Color authTitleRegister = Color(0xFF38A388); // registrasi
+  static const Color authSubtitle = Color(0xFF61B49D); // subjudul login
 }
 
 class AppTextStyles {

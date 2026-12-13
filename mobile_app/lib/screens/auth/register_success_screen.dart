@@ -9,17 +9,18 @@ import '../../widgets/design_canvas.dart';
 /// (en-US), bukan disalin dari layar lain:
 ///   judul  "Akun berhasil di buat"              band y 461-481, lebar 248
 ///   sub    "selamat datang di aplikasi kami"    band y 500-515, lebar 209
-///   tombol "Kembali ke Halaman Login"           label y 566-579, lebar 175
+///   tombol "Lanjut ke Beranda"                  (label PNG diganti atas
+///                                                persetujuan Fase 1.3 B1)
 /// Ilustrasi = crop apa adanya dari bbox 129,210 156x162.
 ///
 /// Layar ini HANYA dibuka oleh RegisterScreen setelah POST /auth/register
 /// benar-benar mengembalikan 2xx. Token sudah tersimpan oleh AuthService
 /// sebelum layar tampil, jadi tidak ada login kedua.
 ///
-/// Catatan konflik (dilaporkan di Fase 1.2 bagian 5): label tombol pada PNG
-/// berbunyi "Kembali ke Halaman Login", sedangkan alur yang diminta adalah
-/// lanjut ke halaman utama tanpa login ulang. Aksi mengikuti alur yang
-/// diminta (mainNavigation); label dibiarkan persis seperti desain.
+/// Label tombol diganti dari teks PNG "Kembali ke Halaman Login" menjadi
+/// "Lanjut ke Beranda" agar sesuai aksinya: layar hanya muncul setelah
+/// registrasi nyata dan token sudah tersimpan, jadi pengguna tidak diminta
+/// login ulang (Fase 1.3 B1).
 class RegisterSuccessScreen extends StatelessWidget {
   const RegisterSuccessScreen({super.key});
 
@@ -54,7 +55,7 @@ class RegisterSuccessScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 25.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: AppColors.authTitle,
                 ),
               ),
             ),
@@ -70,7 +71,7 @@ class RegisterSuccessScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 // 14,4 = 14 x (208/202): lebar band subjudul PNG 208 px.
-                style: TextStyle(fontSize: 14.4, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 14.4, color: AppColors.fieldHintAlt),
               ),
             ),
           ),
@@ -80,10 +81,9 @@ class RegisterSuccessScreen extends StatelessWidget {
             width: 349,
             height: 46,
             child: DesignButton(
-              label: 'Kembali ke Halaman Login',
-              // 14,6 sesuai lebar label PNG 175 px (14 -> 167,5 px).
+              label: 'Lanjut ke Beranda',
               fontSize: 14.6,
-              radius: 23,
+              radius: 22,
               // Token hasil registrasi sudah tersimpan: langsung ke halaman
               // utama, tanpa login ulang dan tidak bisa kembali ke formulir.
               onPressed: () => Navigator.pushReplacementNamed(

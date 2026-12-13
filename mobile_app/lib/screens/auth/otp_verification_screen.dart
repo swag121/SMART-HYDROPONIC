@@ -64,9 +64,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 'Verifikasi OTP',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: AppColors.authTitle,
                 ),
               ),
             ),
@@ -88,7 +88,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               child: GestureDetector(
                 onTap: () => _notice('Pengiriman ulang kode belum tersedia di server.'),
                 child: Text(
-                  'Kirim ulang',
+                  'kirim ulang (00.30)',
                   style: AppTextStyles.caption.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
@@ -105,7 +105,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             child: DesignButton(
               label: 'Verifikasi',
               fontSize: 15,
-              radius: 16,
+              radius: 22,
               onPressed: _handleVerify,
             ),
           ),

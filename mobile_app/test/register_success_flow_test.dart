@@ -91,7 +91,7 @@ void main() {
 
     expect(find.text('Akun berhasil di buat'), findsOneWidget);
     expect(find.text('selamat datang di aplikasi kami'), findsOneWidget);
-    expect(find.text('Kembali ke Halaman Login'), findsOneWidget);
+    expect(find.text('Lanjut ke Beranda'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
     // Teks layar penggantian password tidak boleh muncul di sini.
     expect(find.text('Password Diubah'), findsNothing);
@@ -110,8 +110,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Kembali ke Halaman Login'));
-    await tester.tap(find.text('Kembali ke Halaman Login'));
+    await tester.ensureVisible(find.text('Lanjut ke Beranda'));
+    await tester.tap(find.text('Lanjut ke Beranda'));
     await tester.pumpAndSettle();
 
     expect(find.text('HALAMAN UTAMA'), findsOneWidget);

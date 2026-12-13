@@ -113,16 +113,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const DesignAt(
               x: 40,
               y: 222,
-              width: 332,
+              width: 312,
               height: 26,
               child: Center(
                 child: Text(
-                  'Buat Akun Baru',
+                  'Selamat Bergabung',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 25,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: AppColors.authTitleRegister,
                   ),
                 ),
               ),
@@ -189,7 +189,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 validator: validateNewPassword,
               ),
             ),
-            _label('Konfirmasi Kata Sandi', 595),
+            _label('Ulangi Kata Sandi', 595),
             DesignAt(
               x: 28,
               y: 618,
@@ -201,7 +201,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 textAlignVertical: TextAlignVertical.center,
                 style: AppTextStyles.bodyLarge,
                 decoration: _passwordDecoration(
-                  hint: 'Konfirmasi Kata Sandi',
+                  hint: 'Ulangi Kata Sandi',
                   obscure: _obscureConfirm,
                   toggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
                 ),
@@ -217,7 +217,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: DesignButton(
                 label: 'Daftar',
                 busy: _submitting,
-                radius: 19,
+                radius: 24, // fit kurva PNG: 25,0 dikurangi bias fitter 0,9
                 onPressed: _handleRegister,
               ),
             ),

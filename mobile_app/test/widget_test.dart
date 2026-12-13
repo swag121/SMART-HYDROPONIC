@@ -13,7 +13,7 @@ void main() {
     await tester.pumpWidget(SmartHydroponicApp(authService: _NoSessionAuth()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Selamat Datang di Smart Hydroponic'), findsOneWidget);
+    expect(find.text('Masuk ke SmartHydro'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Masuk'));

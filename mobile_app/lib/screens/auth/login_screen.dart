@@ -104,21 +104,35 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const DesignAt(
               x: 40,
-              y: 316,
-              width: 332,
-              height: 26,
+              y: 314,
+              width: 312,
+              height: 34,
               child: Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'Selamat Datang di Smart Hydroponic',
+                    'Masuk ke SmartHydro',
                     maxLines: 1,
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 27,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: AppColors.authTitleLogin,
                     ),
                   ),
+                ),
+              ),
+            ),
+            // Desain punya subjudul (band y 342-360, lebar 181) yang belum ada.
+            const DesignAt(
+              x: 40,
+              y: 335,
+              width: 332,
+              height: 24,
+              child: Center(
+                child: Text(
+                  'selamat datang kembali',
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 16.5, color: AppColors.authSubtitle),
                 ),
               ),
             ),
@@ -256,7 +270,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: DesignButton(
                 label: 'Masuk',
                 busy: _submitting,
-                radius: 10,
+                radius: 14, // fit kurva PNG: 15,0 dikurangi bias fitter 0,9
                 onPressed: _handleLogin,
               ),
             ),
@@ -322,7 +336,7 @@ class _SocialButton extends StatelessWidget {
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         padding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)), // PNG 11,3
       ),
       child: Text(label, style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600)),
     );

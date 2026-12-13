@@ -1,0 +1,215 @@
+LAPORAN FASE 1.3 — FINAL DESIGN ALIGNMENT AUTHENTICATION
+SMART HYDROPONIC SYSTEM
+====================================================================
+Tanggal     : 13 Desember 2026
+Desain acuan: D:\SMARTHYDROPONIK\hydroponik_design\iot\ (PNG resmi, tidak diubah)
+Lingkup      : 7 layar Authentication — teks, warna teks, ukuran judul, radius.
+              Backend, database, kontrak API, dan alur yang sudah diuji TIDAK
+              diubah.
+
+1. TEKS: SEBELUM -> SESUDAH
+--------------------------------------------------------------------
+Sumber teks: OCR Windows (tools/ocr_winrt.ps1) pada PNG utuh + crop 6x.
+
+ LOGIN
+   judul          "Selamat Datang di Smart Hydroponic" -> "Masuk ke SmartHydro"
+   subjudul       (tidak ada)                          -> "selamat datang kembali"
+                  Desain punya subjudul di band y 342-360 (lebar 181) yang
+                  sebelumnya tidak dibangun sama sekali.
+
+ REGISTRASI
+   judul          "Buat Akun Baru"          -> "Selamat Bergabung"
+   label ke-4     "Konfirmasi Kata Sandi"   -> "Ulangi Kata Sandi"
+   hint ke-4      "Konfirmasi Kata Sandi"   -> "Ulangi Kata Sandi"
+   (label 1-3 & urutan kolom sudah sesuai: Nama Lengkap, Email, Kata Sandi,
+    Ulangi Kata Sandi)
+
+ LUPA PASSWORD
+   judul          "Lupa Kata Sandi?"        -> "Lupa Password?"
+   tombol         "Kirim Kode OTP"          -> "selanjutnya"  (huruf kecil, persis desain)
+
+ OTP
+   tombol         "Verifikasi"              -> "Verifikasi"  (sudah sesuai)
+   kirim ulang    "Kirim ulang"             -> "kirim ulang (00.30)"
+   Catatan jujur tetap ada: "Belum tersedia di server: belum ada endpoint
+   pengiriman maupun verifikasi OTP." Tidak ada OTP palsu.
+
+ PASSWORD BARU
+   judul          "Buat Kata Sandi Baru"    -> "Buat Password Baru"
+   label 1        "Kata Sandi Baru"         -> "New Password"
+   label 2        "Konfirmasi Kata Sandi Baru" -> "Confirm Password"
+   tombol         "Simpan Kata Sandi"       -> "Reset Password"
+   Penyimpanan tetap tidak diaktifkan: tombol hanya memvalidasi lalu
+   menyatakan "Penyimpanan kata sandi baru belum tersedia di server."
+
+ PASSWORD BERHASIL DIUBAH
+   judul          "Kata Sandi Berhasil Diubah" -> "Password Diubah"
+   tombol         "Masuk Kembali"           -> "Kembali ke Halaman Login"
+   teks isi       (tidak ada)               -> "Password anda telah sukses diubah."
+
+ KONFIRMASI REGISTRASI
+   tombol         "Kembali ke Halaman Login" -> "Lanjut ke Beranda"
+   Navigasi TIDAK diubah: tetap pushReplacementNamed(AppRoutes.mainNavigation),
+   dan mekanisme penyimpanan token tidak disentuh.
+
+2. WARNA TEKS (BARU; sebelumnya semua judul memakai textPrimary #1A1C1E)
+--------------------------------------------------------------------
+Diambil dari piksel solid di dalam stroke huruf pada PNG, jadi bukan tebakan:
+
+ judul login              #239A7D   (token baru authTitleLogin)
+ judul registrasi         #38A388   (token baru authTitleRegister)
+ judul lupa/OTP/reset/
+   password-berhasil/
+   konfirmasi             #398580   (token baru authTitle)
+ subjudul login           #61B49D   (token baru authSubtitle)
+ subjudul konfirmasi      #8391A1   (sebelumnya #73777F / textSecondary)
+ body lupa/OTP/reset      #8391A1   (sudah sesuai: fieldHintAlt)
+
+Catatan kontras: #38A388 di atas #F1EFE8 hanya ~2,7:1 dan #61B49D ~2,1:1 —
+di bawah WCAG AA bahkan untuk teks besar. Itu warna desain, dipakai apa
+adanya; saya tidak "memperbaiki" tanpa persetujuan Anda.
+
+3. RADIUS: SEBELUM -> SESUDAH
+--------------------------------------------------------------------
+Metode: fit kurva `inset(dy) = r - sqrt(r^2 - (r-dy-0.5)^2)` pada tepi piksel
+subpiksel (alpha 0,5) dari PNG — bukan lagi "inset baris pertama" yang
+sistematis meleset. Fitter divalidasi pada bentuk sintetis (r=9->10,0;
+16->16,9; 23->23,6; 26->26,5), jadi hasil PNG dikurangi bias +0,9.
+
+ elemen                    PNG (fit)   app sebelum   app sesudah
+ tombol Masuk login        15,0 (h57)      10            14
+ tombol Google/Apple       11,2 (h54)      10            11
+ tombol Daftar registrasi  25,0 (h60)      19            24
+ tombol lupa password      23,0 (h46)      17            22
+ tombol OTP                23,0 (h46)      16            22
+ tombol Reset Password     23,0 (h46)      17            22
+ tombol pw berhasil        23,0 (h46)      16            22
+ tombol konfirmasi reg.    23,0 (h46)      23            22
+ tombol kembali (44x44)    13,0            9             12
+
+Tombol 349x46 dengan r=23 = bentuk pil (h/2), bukan rounded 16.
+
+Bukti balik dari screenshot emulator, inset(dy) px desain:
+  login    desain 11,0 9 7 5 4 3 3 2 1 1 1 0 | app 11,4 8,8 7,2 5,3 4,2 3,4 2,7 1,9 1,5 1,1 0,8 0,4 0  (delta maks 0,9)
+  register desain 20 17 14 12 11 9 8 7 6 5 5 4 3 3     | app 21,0 17,5 15,3 13,0 10,7 9,9 8,4 7,2 6,5 5,3 5,0 4,2 3,4 3,1 (delta maks 1,3)
+  lupa     desain 18 15 13 11 9 8 7 6 5 4 4 3 2 2       | app 18,3 15,3 13,0 10,7 9,2 8,0 6,9 5,7 5,0 4,2 3,4 2,7 2,3 1,9 (delta maks 0,7)
+
+4. UKURAN & POSISI JUDUL (px desain; band teks diukur dari screenshot)
+--------------------------------------------------------------------
+ layar        desain (x, y, w, h)      aplikasi (x, y, w, h)        delta
+ login        67,0 321,0 259,0 22,0    77,8 321,6 236,9 22,1        lebar -22,1 (tengah sama)
+ lupa         100,0 386,0 211,0 29,0   101,5 386,1 209,8 24,8      1,5 / 0,1 / 1,2
+ konfirmasi   84,0 462,0 246,0 19,0    82,8 462,0 246,1 17,9       1,2 / 0 / 0,1
+ subjudul
+ login        106,0 346,0 181,0 15,0   116,4 345,6 178,9 9,9       2,0 / 0,4 / 2,1
+ konfirmasi   101,0 501,0 209,0 15,0   101,9 501,3 207,9 13,7      0,9 / 0,3 / 1,1
+
+Yang diperbaiki di sini:
+ - Judul login dulu dikecilkan FittedBox (kotak 26 px < tinggi baris 27 px)
+   sehingga tampil 184 px, bukan 259. Kotak dinaikkan ke 34 px + fontSize 20->27.
+   Sekarang 236,9 vs 259: sisa selisih LEBAR karena font desain tidak ada
+   (Roboto lebih sempit); tinggi dan titik tengah sudah sama (196,3 vs 196,5).
+ - Kotak judul login & registrasi diubah lebar 332->312 karena titik tengah
+   judul di PNG ada di x=196, bukan 206.
+ - Subjudul login dibuat (y 335) sehingga band mendarat di 345,6 (desain 346).
+ - Judul lupa/OTP/reset/pw-berhasil: fontSize 22->28,5 / 20 / 20 / 21,
+   kotak lupa y 380->377 supaya band 386,1 (desain 386).
+
+5. FILE YANG BERUBAH
+--------------------------------------------------------------------
+ mobile_app/lib/theme/app_theme.dart        +4 token warna judul/subjudul
+ mobile_app/lib/screens/auth/login_screen.dart
+        judul + subjudul baru, warna, fontSize 27, radius 14, sosial 11
+ mobile_app/lib/screens/auth/register_screen.dart
+        judul, label ke-4, warna, fontSize 25, kotak judul 312, radius 24
+ mobile_app/lib/screens/auth/forgot_password_screen.dart
+        judul, tombol "selanjutnya", warna, fontSize 28,5, y 377, radius 22
+ mobile_app/lib/screens/auth/otp_verification_screen.dart
+        "kirim ulang (00.30)", warna judul, fontSize 20, radius 22
+ mobile_app/lib/screens/auth/reset_password_screen.dart
+        judul, label Inggris, tombol "Reset Password", warna, radius 22
+ mobile_app/lib/screens/auth/password_success_screen.dart
+        judul, tombol, teks isi baru, warna, radius 22
+ mobile_app/lib/screens/auth/register_success_screen.dart
+        label "Lanjut ke Beranda", warna judul/subjudul, radius 22
+ mobile_app/lib/widgets/auth_design.dart    radius tombol kembali 9->12
+ mobile_app/test/widget_test.dart           ekspektasi judul login baru
+ mobile_app/test/register_success_flow_test.dart  ekspektasi label baru
+ visual_check/31_login.png, 32_register.png, 33_forgot.png,
+              34_konfirmasi.png, 35_utama.png
+ visual_check/banding_13_{login,register,forgot,konfirmasi}.png
+
+6. SCREENSHOT PEMBANDING
+--------------------------------------------------------------------
+ visual_check/banding_13_login.png        histogram 0,148  abu-abu 8,8/255
+ visual_check/banding_13_register.png     histogram 0,064  abu-abu 4,0/255
+ visual_check/banding_13_forgot.png       histogram 0,075  abu-abu 4,7/255
+ visual_check/banding_13_konfirmasi.png   histogram 0,034  abu-abu 2,5/255
+Histogram BUKAN bukti kesesuaian; angka per elemen di bagian 3-4 itu buktinya.
+
+7. HASIL PENGUJIAN
+--------------------------------------------------------------------
+ flutter analyze : 38 issue, semua "info" deprecation; error 0, warning 0
+                   (grep "error -"/"warning -" = 0 baris).
+ flutter test    : 145 lulus, 0 gagal (termasuk 4 test alur registrasi dan
+                   2 test "Ingat saya").
+ flutter build apk --debug : sukses; dipasang di emulator-5554 (1080x2400).
+ Uji nyata dengan backend Laravel lokal:
+   - registrasi email baru uji6.fase12@contoh.id -> layar konfirmasi tampil
+     dengan teks "Akun berhasil di buat" / "selamat datang di aplikasi kami" /
+     "Lanjut ke Beranda" (bukti OCR: visual_check/34_konfirmasi.png).
+   - tombol "Lanjut ke Beranda" -> halaman utama terbuka, tanpa login ulang
+     (bukti OCR: visual_check/35_utama.png berisi tab "Beranda").
+   - akun uji dihapus setelah pengujian; total user di DB kembali 3
+     (akun yang memang sudah ada sebelumnya).
+ Alur gagal (email duplikat) tidak diubah sejak Fase 1.2; kodenya sama dan
+ test-nya tetap lulus (registrasi gagal tidak membuka layar konfirmasi).
+
+8. FITUR YANG MASIH BELUM TERSEDIA
+--------------------------------------------------------------------
+ - Login Google & Apple: tombol sesuai desain, status "belum tersedia".
+ - Lupa Password / kirim email: belum ada endpoint; tombol hanya memberi
+   pesan jujur, tidak mengaku mengirim email.
+ - OTP: belum ada endpoint kirim/verifikasi; "kirim ulang (00.30)" hanya
+   menampilkan pesan belum tersedia.
+ - Password Baru & Password Berhasil Diubah: belum ada endpoint reset,
+   layar tidak bisa dicapai dari alur mana pun.
+ - Konfirmasi Registrasi: sekarang nyata (hanya setelah POST register 2xx).
+
+9. STATUS GIT
+--------------------------------------------------------------------
+ Sebelum : HEAD 795ee04 == origin/master, working tree terlacak bersih.
+ Setelah : commit Fase 1.3 (hash di ringkasan akhir), push tanpa force.
+          Tidak ada .env/token/kredensial di commit; PNG resmi utuh.
+
+10. KENDALA
+--------------------------------------------------------------------
+ a. Font desain tidak tersedia (folder desain tanpa .ttf/.otf). Aplikasi
+    memakai Roboto, sehingga LEBAR kata tidak bisa sama persis: judul login
+    sisa 8,5% lebih sempit (236,9 vs 259) walau tinggi & tengah sama.
+    Layar lain selisih lebar 1-2 px.
+ b. OTP, Password Baru, Password Berhasil Diubah TIDAK dapat dicapai dari UI
+    (backend tanpa endpoint), jadi tidak ada screenshot emulator untuk tiga
+    layar itu. Perubahan teks/radius/warna di sana diukur dari PNG dan dari
+    kode, bukan dari render; statusnya "belum terverifikasi visual".
+ c. OCR en-US salah membaca beberapa kata (mis. "Selamat Bergabung" ->
+    "Selamat Beraabuna", "Ulangi" -> "Ulanai"). Yang dipakai adalah hasil
+    baca yang konsisten di dua pembacaan (PNG utuh + crop 6x).
+ d. vision_analyze tetap tidak berfungsi ("Connection error").
+
+11. REKOMENDASI / BUTUH KEPUTUSAN ANDA
+--------------------------------------------------------------------
+ 1. Subjudul registrasi di PNG berbunyi "Kami siap membantu menyelesaikan
+    arget / olahraga & diet Anda" — teks template kebugaran, ada salah ketik
+    ("arget"), tidak relevan untuk hidroponik. Saya TIDAK memasangnya.
+    Putuskan: pakai apa adanya sesuai desain, atau ganti teks sendiri?
+ 2. Placeholder registrasi di PNG adalah data contoh "Mary Elliot" dan
+    "mary.elliot@mail.com". Belum saya pasang; aplikasi memakai label kolom.
+ 3. Login punya pemisah "atau" (y 687 desain) antara tombol Masuk dan dua
+    tombol sosial; belum dibuat karena tidak ada di daftar B.
+ 4. Body OTP di PNG menyebut email contoh "yamut123@gmail.com" — tidak
+    dipasang (tidak ada email nyata di aplikasi).
+ 5. Kontras judul registrasi (#38A388) hanya ~2,7:1; kalau aksesibilitas
+    diutamakan, judul perlu digelapkan (menyimpang dari PNG).
+ 6. Kalau font resmi desain bisa diberikan (.ttf), lebar judul bisa
+    disamakan persis dalam satu putaran pengukuran.

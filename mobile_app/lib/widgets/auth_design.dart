@@ -87,9 +87,9 @@ class DesignBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.primary,
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.circular(12), // fit kurva PNG 13,0 (bias 0,9)
       child: InkWell(
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(12),
         onTap: () => Navigator.pop(context),
         child: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
       ),

@@ -78,12 +78,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             height: 32,
             child: Center(
               child: Text(
-                'Buat Kata Sandi Baru',
+                'Buat Password Baru',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: AppColors.authTitle,
                 ),
               ),
             ),
@@ -99,7 +99,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               textAlignVertical: TextAlignVertical.center,
               style: AppTextStyles.bodyLarge,
               decoration: designInputDecoration(
-                hint: 'Kata Sandi Baru',
+                hint: 'New Password',
                 fill: AppColors.fieldFillAlt,
                 height: 44,
                 radius: 4,
@@ -128,7 +128,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               textAlignVertical: TextAlignVertical.center,
               style: AppTextStyles.bodyLarge,
               decoration: designInputDecoration(
-                hint: 'Konfirmasi Kata Sandi Baru',
+                hint: 'Confirm Password',
                 fill: AppColors.fieldFillAlt,
                 height: 44,
                 radius: 4,
@@ -143,9 +143,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             width: 350,
             height: 46,
             child: DesignButton(
-              label: 'Simpan Kata Sandi',
+              label: 'Reset Password',
               fontSize: 15,
-              radius: 17,
+              radius: 22,
               onPressed: _handleReset,
             ),
           ),
