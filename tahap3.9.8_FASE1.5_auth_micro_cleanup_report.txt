@@ -97,32 +97,35 @@ Lingkup      : tiga keputusan A.1-A.3 saja (subjudul Login, garis pemisah
    "fatal: could not read Username for 'https://github.com':
     terminal prompts disabled"
    (credential.helper=helper-selector tanpa kredensial, gh belum login).
- Sejak itu TIDAK ada commit baru. Sesuai instruksi D, saya tidak menumpuk
- commit Fase 1.5 di atas commit yang belum terkirim, dan tidak melakukan
- rebase/amend/force/reset. Perubahan Fase 1.5 masih di working tree:
-   M mobile_app/lib/theme/app_theme.dart
-   M mobile_app/lib/screens/auth/login_screen.dart
-   M mobile_app/test/ui_foundation_test.dart
-   M mobile_app/test/widget_test.dart
-   + tahap3.9.8_FASE1.5_auth_micro_cleanup_report.txt
-   + visual_check/{51_login.png, 52_login_berhasil.png, banding_15_login.png}
- Tidak ada .env/token/kredensial di antara file yang berubah.
+ Sejak itu TIDAK ada commit baru sampai audit disetujui dan kredensial
+ tersedia. Tidak ada rebase/amend/force/reset.
 
- YANG PERLU ANDA JALANKAN (supaya semua tertunda terkirim):
-    gh auth login
-    git push origin master
- Lalu untuk Fase 1.5 (setelah Anda setujui laporan ini):
-    git add mobile_app/lib/theme/app_theme.dart \
-            mobile_app/lib/screens/auth/login_screen.dart \
-            mobile_app/test/ui_foundation_test.dart mobile_app/test/widget_test.dart \
-            tahap3.9.8_FASE1.5_auth_micro_cleanup_report.txt visual_check
-    git commit -m "fix: darken login subtitle to 4.57:1 and simplify login hint"
-    git push origin master
+ HASIL COMMIT DAN PUSH (sesudah audit disetujui):
+   commit : 97b2f26 "fix(auth): finalize login micro cleanup and contrast"
+            8 file, +147/-5 (4 kode/test + laporan ini + 3 screenshot)
+   push   : 6d1ccea..97b2f26  master -> master  (BERHASIL)
+   HEAD == origin/master == 97b2f26 (diverifikasi lewat git fetch + ls-remote:
+   refs/heads/master = 97b2f26c3d4ce0f5ecc1c66156a2af86344e3268)
+   Detail: mobile_app/lib/theme/app_theme.dart,
+   mobile_app/lib/screens/auth/login_screen.dart,
+   mobile_app/test/ui_foundation_test.dart, mobile_app/test/widget_test.dart,
+   tahap3.9.8_FASE1.5_auth_micro_cleanup_report.txt,
+   visual_check/{51_login.png, 52_login_berhasil.png, banding_15_login.png}
+   Tidak ada .env/token/kredensial di antara file yang di-commit.
+
+ SESUAI KEPUTUSAN ANDA, tetap di lokal dan TIDAK di-commit:
+   - 17 laporan fase lama (3.9.7 + deret A/B + FASE0 + 4 dokumen analisis)
+   - backend/app/Models/SensorSetting.php + migration sensor_settings
+   - visual_check/61_live_run.png dan visual_check/crop/*.png
+   - tahap3.9.8_FASE1.5_precommit_audit.txt (laporan audit, tak diminta masuk)
+   DIHAPUS (0 byte, artefak salah ketik): backend/ipconfig,
+   backend/ipconfigipconfig, backend/php
 
 7. KENDALA YANG BELUM SELESAI
 --------------------------------------------------------------------
- a. Push GitHub masih terhalang kredensial (penyebab tunggal semua commit
-    tertunda). Bukan masalah kode.
+ a. Push GitHub sempat terhalang kredensial selama Fase 1.3-1.5; sudah
+    beres (autentikasi dipulihkan pengguna) dan seluruh commit tertunda
+    terkirim. Bukan masalah kode.
  b. Emulator tidak stabil selama sesi ini: mati sendiri 3x di tengah
     pengujian (log: "Netsim Wifi ... Stream removed (CANCELLED)"), perlu
     dinyalakan ulang. Pengujian diulang setelah nyala dan hasilnya seperti
