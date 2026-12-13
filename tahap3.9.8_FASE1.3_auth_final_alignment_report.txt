@@ -179,7 +179,18 @@ Histogram BUKAN bukti kesesuaian; angka per elemen di bagian 3-4 itu buktinya.
 9. STATUS GIT
 --------------------------------------------------------------------
  Sebelum : HEAD 795ee04 == origin/master, working tree terlacak bersih.
- Setelah : commit Fase 1.3 (hash di ringkasan akhir), push tanpa force.
+ Setelah : commit 73fa67f "feat: align auth texts, title colors and radii with
+          official PNGs" (21 file, +303/-53) — LOKAL.
+          PUSH GAGAL: kredensial Git tidak tersedia.
+            - git remote: https://github.com/swag121/SMART-HYDROPONIC.git
+            - credential.helper = helper-selector; tidak ada kredensial
+              tersimpan, dan `git ls-remote origin` -> "could not read
+              Username for 'https://github.com': terminal prompts disabled".
+            - `gh auth status` -> belum login pada host GitHub mana pun.
+          Kondisi: HEAD 73fa67f, origin/master 795ee04, master ahead 1.
+          Push TIDAK dipaksa, tidak ada reset/force. Setelah Anda menjalankan
+          `gh auth login` (atau menyimpan kredensial), `git push origin master`
+          akan mengirim commit ini tanpa perubahan lain.
           Tidak ada .env/token/kredensial di commit; PNG resmi utuh.
 
 10. KENDALA
