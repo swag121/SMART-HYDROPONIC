@@ -2,7 +2,7 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 14 Desember 2026 · Tahap B9.1 (perangkat–tanaman, riwayat perawatan, PDF) · **Git: HEAD = origin/master = `8f8f978`** · perubahan B9/B9.1 **belum di-commit**
+Diperbarui: 14 Desember 2026 · Tahap B10 (Analisis AI) · **Git: HEAD = origin/master = `3625c1f`** (B9/B9.1 sudah di-push) · perubahan B10 **belum di-commit**
 
 ## Ringkasan status
 
@@ -11,8 +11,8 @@ Diverifikasi ulang terhadap isi folder desain (55 berkas = 55 nama unik, 0 selis
 | Keadaan | Jumlah |
 |---|---|
 | UI selesai (dibangun dari PNG, terverifikasi piksel) | 39 |
-| UI sebagian (state UI / dialog generik / varian / butuh tabel baru) | 15 |
-| UI belum dibangun | 1 |
+| UI sebagian (state UI / dialog generik / varian / butuh layanan AI) | 16 |
+| UI belum dibangun | 0 |
 | **Total** | **55** |
 | Terintegrasi API nyata | 25 |
 
@@ -62,7 +62,7 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 
 | PNG | Tujuan | Rute | UI | Backend | Integrasi | Visual | Responsif | Bukti | Blocker | Tahap |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Analisis AI · Kebun Mary.png | Tab/lembar Analisis AI (2258 px) | `/ai-analysis` | BELUM | belum | — | — | — | — | layanan AI/PID belum ada | 5 |
+| Analisis AI · Kebun Mary.png | Tab/lembar Analisis AI (2258 px) | `/ai-analysis` | Sebagian | kontrak `GET /ai-analysis` (available:false) | sensor nyata per perangkat | belum (model AI) | 4 ukuran | `design_audit/b10_analisis_ai.png`, `b10_analisis_ai_bawah.png` | UI + kondisi/tren sensor nyata; tidak ada temuan/rekomendasi karangan | 5 |
 | Beranda · Kebun Mary.png | Beranda terisi | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | compare_beranda_filled.png | — | 2 |
 | Beranda · Kebun Mary-1.png | Beranda terisi (varian) | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | shot_beranda_final.png | — | 2 |
 | Beranda · Kebun Mary-2.png | Beranda terisi (varian) | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | shot_beranda_final.png | — | 2 |
@@ -137,14 +137,27 @@ tahap untuk persetujuan commit. Aplikasi tidak dinyatakan selesai selama masih a
 dengan UI `BELUM`/`Sebagian`.
 
 ## Status pengujian terakhir
-- `flutter analyze lib test`: 82 info deprecation, 0 error, 0 warning
-- `flutter test`: 239 lulus
-- `php artisan test`: 122 lulus (458 asersi)
+- `flutter analyze lib test`: 84 info deprecation, 0 error, 0 warning
+- `flutter test`: 243 lulus
+- `php artisan test`: 125 lulus (467 asersi)
 - `flutter build apk --debug`: sukses, terpasang di emulator 1080x2400 @420
+- Emulator 14 Des 06:06: state memuat/kosong/offline/galat AI/401, ganti
+  perangkat, dan tombol kembali lulus (bukti `design_audit/b10_verify/`)
 - `curl`: POST /devices 201, PUT 200, DELETE 200, GET /schedules 200, POST /schedules 201,
   PUT /devices/6/sensor-settings 200 (3 baris), GET 200
 
 ## Riwayat tahap
+
+### Tahap B10 — Analisis AI · 14 Des 2026
+- UI `AnalisisAiScreen` dari PNG 412x2258: ringkasan AI, kondisi 4 sensor,
+  tren 7 hari, mengapa/rekomendasi/prediksi, tombol analisis ulang.
+- Kontrak `GET /api/ai-analysis` menjawab `available:false` dengan alasan;
+  tidak ada provider, temuan, rekomendasi, atau prediksi karangan.
+- Data kondisi/tren dari `sensor-readings` perangkat terpilih; dashboard dan
+  riwayat tidak diubah.
+- Navigasi Profil → Analisis AI; UI Preview membuka layar yang sama.
+- Tes: PHP 125 lulus, Flutter 243 lulus, analyze 0 error/0 warning.
+- Data uji user 27/device 14/6 pembacaan dihapus.
 
 ### Tahap B9.1 — perangkat–tanaman, riwayat perawatan, PDF · 14 Des 2026
 - Form Tambah: pilih perangkat milik pengguna (satu perangkat otomatis

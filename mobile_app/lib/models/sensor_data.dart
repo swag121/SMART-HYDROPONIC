@@ -3,6 +3,7 @@ class SensorData {
   final double? tds;
   final double? waterTemp;
   final double? airTemp;
+  final double? humidity;
   final DateTime? recordedAt;
 
   SensorData({
@@ -10,6 +11,7 @@ class SensorData {
     this.tds,
     this.waterTemp,
     this.airTemp,
+    this.humidity,
     this.recordedAt,
   });
 
@@ -20,6 +22,7 @@ class SensorData {
       tds: _toDouble(json['tds_value']),
       waterTemp: _toDouble(json['temperature']),
       airTemp: _toDouble(json['air_temp']),
+      humidity: _toDouble(json['humidity']),
       recordedAt: DateTime.tryParse(json['recorded_at']?.toString() ?? ''),
     );
   }
@@ -27,5 +30,10 @@ class SensorData {
   static double? _toDouble(dynamic value) =>
       value == null ? null : double.tryParse(value.toString());
 
-  bool get isEmpty => ph == null && tds == null && waterTemp == null && airTemp == null;
+  bool get isEmpty =>
+      ph == null &&
+      tds == null &&
+      waterTemp == null &&
+      airTemp == null &&
+      humidity == null;
 }

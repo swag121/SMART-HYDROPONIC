@@ -1,11 +1,32 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 14 Desember 2026, 04:05 (setelah Tahap B9.1 — perangkat–tanaman, riwayat, PDF)
+Diperbarui: 14 Desember 2026, 05:05 (setelah Tahap B10 — Analisis AI)
 
 ## Tahap terakhir
 
-**Tahap B9.1: SELESAI & terverifikasi di emulator (belum di-commit).**
-Laporan: `TAHAP_B9_1_DEVICE_SENSOR_CARE_PDF_REPORT.md`.
+**Tahap B10: UI + kontrak API selesai; model AI belum tersedia (belum di-commit).**
+Laporan: `TAHAP_B10_ANALISIS_AI_REPORT.md`.
+B9/B9.1 sudah di-push: `3625c1f` (`feat(plants): ...`).
+
+## Tahap B10 — Analisis AI
+
+- `AnalisisAiScreen` dibangun dari PNG 412x2258: header, pilih perangkat,
+  ringkasan AI, kondisi 4 sensor, tren 7 hari, mengapa/rekomendasi/prediksi,
+  tombol analisis ulang.
+- Kontrak `GET /api/ai-analysis?device_id=` (auth:sanctum) menjawab
+  `available:false` + alasan; tidak ada provider/temuan/rekomendasi/prediksi.
+- Kondisi dan tren memakai `GET /sensor-readings?device_id=` perangkat
+  terpilih. Tanpa perangkat/data → empty state / `--`.
+- Loading, empty, error, offline, dan status AI gagal tersedia.
+- Navigasi Profil → Analisis AI; UI Preview membuka layar yang sama.
+- Tes: PHP 125 lulus (467 asersi), Flutter 243 lulus, analyze 0 error/0
+  warning (84 info), APK debug sukses.
+- Verifikasi ulang emulator 14 Des 06:06: memuat, kosong, offline, galat AI,
+  401, ganti perangkat, kembali — semua lulus; bukti
+  `design_audit/b10_verify/` (unduhan APK di-build ulang setelah uji).
+- Data uji user 27, device 14, 6 pembacaan dihapus; DB bersih.
+- Status 55 desain: **39 Selesai / 16 Sebagian / 0 Belum**.
+- **Belum di-commit** (menunggu persetujuan).
 
 ## Tahap B9.1 — isolasi perangkat, riwayat perawatan, PDF
 
@@ -30,9 +51,9 @@ Laporan: `TAHAP_B9_1_DEVICE_SENSOR_CARE_PDF_REPORT.md`.
   DB users=4, devices=1 (device 9 verifikasi lama), plants=0, harvests=0,
   care_logs=0, readings=0.
 - Status 55 desain: **39 Selesai / 15 Sebagian / 1 Belum**.
-- **Belum di-commit** (menunggu persetujuan).
+- Sudah di-push dalam `3625c1f`.
 
-## Tahap B9 — kebun, tanaman, panen (belum di-commit)
+## Tahap B9 — kebun, tanaman, panen (sudah di-push `3625c1f`)
 
 - Backend baru: migrasi `plants` + `harvests`, `Plant`, `Harvest`,
   `PlantResource`, `HarvestResource`, `PlantController` (index/store/show/
@@ -59,7 +80,7 @@ Laporan: `TAHAP_B9_1_DEVICE_SENSOR_CARE_PDF_REPORT.md`.
   kembali users=4 (user 23 & device 9 adalah data verifikasi lama), plants=0,
   harvests=0, readings=0.
 - Status 55 desain: **37 Selesai / 17 Sebagian / 1 Belum**.
-- **Belum di-commit** (menunggu persetujuan).
+- Sudah di-push dalam `3625c1f`.
 
 ## Tahap B8.1 — enam state + ilustrasi onboarding (sudah di-push `8f8f978`)
 
@@ -225,18 +246,17 @@ Bukti: `design_audit/detail_sensor_emu.png`, `design_audit/pengaturan_sensor_emu
 | Status | Jumlah |
 |---|---|
 | Selesai | 39 |
-| Sebagian | 15 |
-| Belum | 1 |
+| Sebagian | 16 |
+| Belum | 0 |
 | Terintegrasi API nyata | 25 |
 
 ## Status Git
 
-- HEAD `8f8f978` = `origin/master`; B8/B8.1 sudah di-push.
-- Perubahan B9/B9.1 di working tree: migrasi (`plants`, `harvests`,
-  `care_logs`), model/resource/controller, rute, tes PHP; model `care_log`,
-  `harvest_pdf.dart`, layar garden, dashboard, statistik, katalog,
-  tracker/checkpoint/laporan.
-- Belum ada commit/push untuk B9/B9.1; tidak ada `reset --hard`, `clean`,
+- HEAD `3625c1f` = `origin/master`; B9/B9.1 sudah di-push.
+- Perubahan B10 di working tree: `AiAnalysisController`, `AiAnalysisTest`,
+  rute `/ai-analysis`, model/service/screen AI, tes Flutter, tracker,
+  checkpoint, laporan.
+- Belum ada commit/push untuk B10; tidak ada `reset --hard`, `clean`,
   `add .`, atau force push.
 
 **Catatan penting untuk commit B5:** beberapa berkas B5 mengimpor berkas B4 yang

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 import '../../widgets/design_canvas.dart';
+import '../ai/analisis_ai_screen.dart';
 import '../devices/manajemen_perangkat_screen.dart';
 import '../garden/kebun_saya_screen.dart';
 import '../notifications/notifikasi_screen.dart';
@@ -62,6 +63,12 @@ class ProfilHubScreen extends StatelessWidget {
             context,
             MaterialPageRoute<void>(
                 builder: (_) => const KebunSayaScreen()));
+      }),
+      _Entry('Analisis AI', Icons.auto_awesome_outlined, () {
+        Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => const AnalisisAiScreen()));
       }),
       _Entry('Notifikasi', Icons.notifications_outlined, () {
         Navigator.push(

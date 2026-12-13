@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../screens/auth/forgot_password_screen.dart';
+import '../screens/ai/analisis_ai_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/otp_verification_screen.dart';
 import '../screens/auth/password_success_screen.dart';
@@ -101,7 +102,7 @@ final List<PreviewGroup> previewCatalog = [
     PreviewEntry(png: 'tambah jadwal.png', title: "Tambah Jadwal", status: PreviewStatus.selesai, builder: () => TambahJadwalScreen(devices: const []), writeAction: true, note: ''),
   ]),
   PreviewGroup('Statistik', [
-    PreviewEntry(png: 'Analisis AI · Kebun Mary.png', title: "Analisis AI", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'layanan AI/PID belum ada'),
+    PreviewEntry(png: 'Analisis AI · Kebun Mary.png', title: "Analisis AI", status: PreviewStatus.sebagian, builder: () => const AnalisisAiScreen(), writeAction: false, note: 'UI + kontrak GET /ai-analysis; model AI belum tersedia, tanpa hasil karangan'),
     PreviewEntry(png: 'laporan panen.png', title: "Laporan Panen", status: PreviewStatus.selesai, builder: () => const StatistikTabScreen(), writeAction: false, note: 'Angka nyata dari GET /harvests; Ekspor PDF nyata'),
     PreviewEntry(png: 'riwayat aktifitas.png', title: "Riwayat Aktivitas", status: PreviewStatus.selesai, builder: () => const RiwayatAktivitasScreen(), writeAction: false, note: 'Data nyata dari GET /device-status-logs; filter memakai initiated_by'),
   ]),

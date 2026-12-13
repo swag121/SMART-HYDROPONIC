@@ -15,6 +15,7 @@ use App\Http\Controllers\NotificationPreferenceController;
 use App\Http\Controllers\PlantController;
 use App\Http\Controllers\HarvestController;
 use App\Http\Controllers\CareLogController;
+use App\Http\Controllers\AiAnalysisController;
 
 use App\Http\Controllers\ProfileController;
 /*
@@ -112,4 +113,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/plants/{id}/care-logs', [CareLogController::class, 'index']);
     Route::post('/plants/{id}/care-logs', [CareLogController::class, 'store']);
     Route::get('/harvests', [HarvestController::class, 'index']);
+    Route::get('/ai-analysis', [AiAnalysisController::class, 'show']);
 });

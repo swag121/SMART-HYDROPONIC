@@ -13,8 +13,8 @@ void main() {
 
     test('status sesuai tracker induk', () {
       expect(previewCount(PreviewStatus.selesai), 39);
-      expect(previewCount(PreviewStatus.sebagian), 15);
-      expect(previewCount(PreviewStatus.belum), 1);
+      expect(previewCount(PreviewStatus.sebagian), 16);
+      expect(previewCount(PreviewStatus.belum), 0);
     });
 
     test('layar yang bisa dibuka tidak berstatus belum', () {
@@ -60,7 +60,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('UI Preview'), findsOneWidget);
-      expect(find.text('39 selesai, 15 sebagian, 1 belum'), findsOneWidget);
+      expect(find.text('39 selesai, 16 sebagian, 0 belum'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // ListView membangun item secara malas, jadi hanya kelompok pertama yang
@@ -73,29 +73,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('desain yang belum selesai menjelaskan statusnya',
-        (tester) async {
-      await tester.pumpWidget(const MaterialApp(
-        home: UiPreviewGalleryScreen(),
-      ));
-      await tester.pumpAndSettle();
-
-      final belum = previewCatalog
-          .expand((g) => g.entries)
-          .firstWhere((e) => e.status == PreviewStatus.belum);
-      await tester.scrollUntilVisible(find.text(belum.title), 300);
-      await tester.tap(find.text(belum.title).first);
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Belum diimplementasikan'), findsOneWidget);
-      expect(find.textContaining(belum.png), findsWidgets);
-      expect(tester.takeException(), isNull);
-    });
-
     test('setiap layar yang bisa dibuka dapat dibangun', () {
       final entries =
           previewCatalog.expand((g) => g.entries).where((e) => e.builder != null);
-      expect(entries.length, 49);
+      expect(entries.length, 50);
       for (final e in entries) {
         expect(e.builder!(), isNotNull, reason: e.png);
       }
