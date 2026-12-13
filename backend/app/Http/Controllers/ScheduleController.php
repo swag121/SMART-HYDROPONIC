@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Validator;
 class ScheduleController extends Controller
 {
     /** Display a listing of the resource. */
-    public function index()
+    public function index(Request $request)
     {
         $user = $request->user();
         $schedules = Schedule::with('device')->whereHas('device', function ($query) use ($user) {
@@ -28,6 +28,7 @@ class ScheduleController extends Controller
             'device_id' => 'required|integer|exists:devices,id',
             'name' => 'required|string|max:255',
             'cron_expression' => 'required|string',
+            'duration_minutes' => 'sometimes|integer|min:1|max:1440',
             'is_active' => 'boolean',
         ]);
 
@@ -46,7 +47,7 @@ class ScheduleController extends Controller
     }
 
     /** Display the specified resource. */
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $user = $request->user();
         $schedule = Schedule::with('device')->findOrFail($id);
@@ -73,6 +74,7 @@ class ScheduleController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
             'cron_expression' => 'sometimes|required|string',
+            'duration_minutes' => 'sometimes|integer|min:1|max:1440',
             'is_active' => 'sometimes|boolean',
         ]);
 
@@ -85,7 +87,7 @@ class ScheduleController extends Controller
     }
 
     /** Remove the specified resource from storage. */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $user = $request->user();
         $schedule = Schedule::findOrFail($id);

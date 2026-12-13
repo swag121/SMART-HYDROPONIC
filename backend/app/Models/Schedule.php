@@ -13,12 +13,14 @@ class Schedule extends Model
         'device_id',
         'name',
         'cron_expression',
+        'duration_minutes',
         'is_active',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'device_id' => 'integer',
+        'duration_minutes' => 'integer',
     ];
 
     public function device()

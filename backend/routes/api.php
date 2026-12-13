@@ -46,12 +46,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/devices', [DeviceController::class, 'index']);
     Route::get('/devices/{id}', [DeviceController::class, 'show']);
     Route::get('/device-status-logs', [DeviceStatusLogController::class, 'index']);
+    // Tanpa auth:sanctum controller selalu 401 karena memakai $request->user().
+    Route::post('/devices', [DeviceController::class, 'store']);
+    Route::put('/devices/{id}', [DeviceController::class, 'update']);
+    Route::delete('/devices/{id}', [DeviceController::class, 'destroy']);
 });
-
-// Device Endpoints (original behavior - no auth, ownership checked in controller)
-Route::post('/devices', [DeviceController::class, 'store']);
-Route::put('/devices/{id}', [DeviceController::class, 'update']);
-Route::delete('/devices/{id}', [DeviceController::class, 'destroy']);
 
 // Device Control Endpoint (NEW - requires auth)
 Route::post('/devices/{id}/control', [DeviceController::class, 'control'])->middleware('auth:sanctum');

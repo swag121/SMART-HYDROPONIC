@@ -1,0 +1,360 @@
+import 'package:flutter/material.dart';
+
+/// Palet & primitif terukur dari PNG resmi (kontrol perangkat.png,
+/// jadwal perangkat.png, tambah jadwal.png). Semua angka = piksel desain.
+class DColor {
+  const DColor._();
+
+  static const bg = Color(0xFFF1EFE8);
+  static const ink = Color(0xFF183D30); // judul halaman
+  static const inkSoft = Color(0xFFA6B0A7); // subjudul halaman
+  static const cardTitle = Color(0xFF294438);
+  static const body = Color(0xFF63766F);
+  static const label = Color(0xFF50675C); // label huruf besar
+  static const green = Color(0xFF168D68); // isi tombol, track switch
+  static const greenText = Color(0xFF167B5B);
+  static const greenSoft = Color(0xFFE8F4ED); // kotak ikon
+  static const banner = Color(0xFFE7F3EA); // pita info (3 PNG diukur)
+  static const greenMuted = Color(0xFF236348);
+  static const greenLink = Color(0xFF50A78D);
+  static const greenPale = Color(0xFF7E9A8B);
+  static const trackOff = Color(0xFFD3DCD6);
+  static const trackDisabled = Color(0xFFE4E7E3);
+  static const danger = Color(0xFFB14B42); // "Hapus Perangkat" diukur
+}
+
+/// Teks pada koordinat desain. [y] = tepi atas tinta huruf di PNG; kotak teks
+/// Flutter duduk ~0,22 em lebih tinggi, jadi digeser naik agar baris teks
+/// mendarat di baris piksel yang sama dengan desain.
+class DText extends StatelessWidget {
+  const DText(
+    this.text, {
+    super.key,
+    required this.x,
+    required this.y,
+    this.width = 320,
+    this.size = 13,
+    this.color = DColor.ink,
+    this.weight = FontWeight.w500,
+    this.align = TextAlign.left,
+    this.maxLines = 1,
+    this.lineHeight = 1.15,
+    this.letterSpacing,
+  });
+
+  final String text;
+  final double x;
+  final double y;
+  final double width;
+  final double size;
+  final Color color;
+  final FontWeight weight;
+  final TextAlign align;
+  final int maxLines;
+  final double lineHeight;
+  final double? letterSpacing;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: x,
+        top: y - size * 0.22,
+        width: width,
+        child: Text(
+          text,
+          textAlign: align,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: size,
+            height: lineHeight,
+            color: color,
+            fontWeight: weight,
+            letterSpacing: letterSpacing,
+          ),
+        ),
+      );
+}
+
+/// Kotak/kartu pada koordinat desain.
+class DBox extends StatelessWidget {
+  const DBox({
+    super.key,
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+    this.color = Colors.white,
+    this.radius = 18,
+    this.borderColor,
+    this.borderWidth = 1,
+    this.child,
+  });
+
+  final double x;
+  final double y;
+  final double width;
+  final double height;
+  final Color color;
+  final double radius;
+  final Color? borderColor;
+  final double borderWidth;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: x,
+        top: y,
+        width: width,
+        height: height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(radius),
+            border: borderColor == null
+                ? null
+                : Border.all(color: borderColor!, width: borderWidth),
+          ),
+          child: child,
+        ),
+      );
+}
+
+/// Tombol pil. [onPressed] null = nonaktif (bukan tombol palsu).
+class DButton extends StatelessWidget {
+  const DButton({
+    super.key,
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.label,
+    this.height = 49,
+    this.filled = true,
+    this.radius = 25,
+    this.fontSize = 15,
+    this.onPressed,
+  });
+
+  final double x;
+  final double y;
+  final double width;
+  final String label;
+  final double height;
+  final bool filled;
+  final double radius;
+  final double fontSize;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final bg = filled
+        ? (enabled ? DColor.green : const Color(0xFFB7C3BA))
+        : Colors.white;
+    final fg = filled
+        ? Colors.white
+        : (enabled ? DColor.greenText : DColor.inkSoft);
+    return Positioned(
+      left: x,
+      top: y,
+      width: width,
+      height: height,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(radius),
+            border: filled ? null : Border.all(color: DColor.greenLink),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: fontSize,
+                height: 1,
+                fontWeight: FontWeight.w600,
+                color: fg,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sakelar 44x26. Nonaktif bila [onChanged] null — dipakai saat status
+/// aktuator belum dilaporkan perangkat (tidak menampilkan ON palsu).
+class DSwitch extends StatelessWidget {
+  const DSwitch({
+    super.key,
+    required this.x,
+    required this.y,
+    this.value = false,
+    this.width = 44,
+    this.height = 26,
+    this.onChanged,
+  });
+
+  final double x;
+  final double y;
+  final bool value;
+  final double width;
+  final double height;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onChanged != null;
+    final track = !enabled
+        ? DColor.trackDisabled
+        : (value ? DColor.green : DColor.trackOff);
+    final knob = width * 0.45;
+    return Positioned(
+      left: x,
+      top: y,
+      width: width,
+      height: height,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? () => onChanged!(!value) : null,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: track,
+            borderRadius: BorderRadius.circular(height / 2),
+          ),
+          child: AnimatedAlign(
+            duration: const Duration(milliseconds: 150),
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              width: knob,
+              height: knob,
+              margin: EdgeInsets.all((height - knob) / 2),
+              decoration: BoxDecoration(
+                color: enabled ? Colors.white : const Color(0xFFF5F6F4),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kotak ikon hijau muda 48x48 (aset resmi hasil potong PNG).
+class DIconBox extends StatelessWidget {
+  const DIconBox({
+    super.key,
+    required this.x,
+    required this.y,
+    required this.asset,
+    this.size = 48,
+    this.radius = 14,
+  });
+
+  final double x;
+  final double y;
+  final String asset;
+  final double size;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: x,
+        top: y,
+        width: size,
+        height: size,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: Image.asset(asset, fit: BoxFit.cover),
+        ),
+      );
+}
+
+/// Tombol kembali (chevron tipis sesuai PNG).
+class DBack extends StatelessWidget {
+  const DBack({super.key, required this.x, required this.y, this.onTap});
+
+  final double x;
+  final double y;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: x,
+        top: y,
+        width: 28,
+        height: 28,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap ?? () => Navigator.of(context).maybePop(),
+          child: const Center(
+            child: Icon(Icons.arrow_back_ios_new, size: 17, color: DColor.ink),
+          ),
+        ),
+      );
+}
+
+/// Baris "belum ada data" di dalam kanvas desain.
+class DEmptyRow extends StatelessWidget {
+  const DEmptyRow({
+    super.key,
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.title,
+    required this.body,
+    this.height = 112,
+  });
+
+  final double x;
+  final double y;
+  final double width;
+  final String title;
+  final String body;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: x,
+        top: y,
+        width: width,
+        height: height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1,
+                    fontWeight: FontWeight.w600,
+                    color: DColor.cardTitle,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  body,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    height: 1.3,
+                    color: DColor.body,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}

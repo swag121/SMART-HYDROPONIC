@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 import '../../widgets/design_canvas.dart';
-import '../devices/device_list_screen.dart';
+import '../devices/manajemen_perangkat_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -24,7 +24,7 @@ class ProfilHubScreen extends StatelessWidget {
         Navigator.push(
             context,
             MaterialPageRoute<void>(
-                builder: (_) => const DeviceListScreen()));
+                builder: (_) => const ManajemenPerangkatScreen()));
       }),
       _Entry('Notifikasi', Icons.notifications_outlined, () {
         Navigator.push(

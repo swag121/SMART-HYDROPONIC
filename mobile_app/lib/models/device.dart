@@ -6,6 +6,7 @@ class Device {
     required this.status,
     this.lastSeen,
     this.ipAddress,
+    this.port,
   });
 
   final int id;
@@ -14,6 +15,7 @@ class Device {
   final String status;
   final DateTime? lastSeen;
   final String? ipAddress;
+  final int? port;
 
   bool get isOnline => status == 'online';
 
@@ -25,6 +27,7 @@ class Device {
       status: json['status'] as String? ?? 'offline',
       lastSeen: DateTime.tryParse(json['last_seen']?.toString() ?? ''),
       ipAddress: json['ip_address'] as String?,
+      port: json['port'] as int?,
     );
   }
 }

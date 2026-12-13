@@ -100,6 +100,29 @@ class ApiClient {
     }
   }
 
+  Future<dynamic> delete(String path, {String? token}) async {
+    final uri = Uri.parse('$baseUrl$path');
+    try {
+      final response = await _client
+          .delete(uri, headers: _headers(token))
+          .timeout(const Duration(seconds: 10));
+
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw ApiException(
+          'Server menolak permintaan (${response.statusCode})',
+          response.statusCode,
+          _decode(response.body),
+        );
+      }
+
+      return response.body.isEmpty ? null : jsonDecode(response.body);
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException('Tidak dapat terhubung ke server');
+    }
+  }
+
   dynamic _decode(String body) {
     if (body.isEmpty) return null;
     try {

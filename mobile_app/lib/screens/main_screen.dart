@@ -5,7 +5,9 @@ import '../theme/app_theme.dart';
 import '../widgets/bottom_nav_bar.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'settings/profil_hub_screen.dart';
-import 'tabs/coming_soon_screen.dart';
+import 'tabs/jadwal_tab_screen.dart';
+import 'tabs/kontrol_tab_screen.dart';
+import 'tabs/statistik_tab_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key, this.authService});
@@ -32,17 +34,14 @@ class _MainScreenState extends State<MainScreen> {
     // Pengaturan tetap dapat diakses lewat tab Profil.
     final screens = [
       const DashboardScreen(),
-      const ComingSoonScreen(
-        title: 'Kontrol',
-        note: 'Kontrol perangkat belum tersedia.\nDesain resminya dipetakan pada tahap berikutnya.',
+      KontrolTabScreen(
+        onOpenJadwal: () => setState(() => _currentIndex = 2),
       ),
-      const ComingSoonScreen(
-        title: 'Jadwal',
-        note: 'Jadwal perangkat belum tersedia.\nDesain resminya dipetakan pada tahap berikutnya.',
+      JadwalTabScreen(
+        onOpenBeranda: () => setState(() => _currentIndex = 0),
       ),
-      const ComingSoonScreen(
-        title: 'Statistik',
-        note: 'Statistik kebun belum tersedia.\nDesain resminya dipetakan pada tahap berikutnya.',
+      StatistikTabScreen(
+        onOpenBeranda: () => setState(() => _currentIndex = 0),
       ),
       ProfilHubScreen(onLogout: _logout),
     ];

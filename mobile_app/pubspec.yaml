@@ -69,6 +69,8 @@ flutter:
     - assets/images/
     - assets/images/auth/
     - assets/images/nav/
+    - assets/images/kontrol/
+    - assets/images/jadwal/
     - assets/images/dashboard/
 
   # An image asset can refer to one or more resolution-specific "variants", see
