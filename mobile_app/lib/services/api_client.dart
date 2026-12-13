@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
@@ -63,7 +65,9 @@ class ApiClient {
       return jsonDecode(response.body);
     } on ApiException {
       rethrow;
-    } catch (_) {
+    } catch (error) {
+      // Tanpa log ini, kegagalan jaringan/jaringan salah URL jadi tidak terlihat.
+      debugPrint('API ${uri.path} gagal: $error');
       throw ApiException('Tidak dapat terhubung ke server');
     }
   }
@@ -87,7 +91,9 @@ class ApiClient {
       return response.body.isEmpty ? null : jsonDecode(response.body);
     } on ApiException {
       rethrow;
-    } catch (_) {
+    } catch (error) {
+      // Tanpa log ini, kegagalan jaringan/jaringan salah URL jadi tidak terlihat.
+      debugPrint('API ${uri.path} gagal: $error');
       throw ApiException('Tidak dapat terhubung ke server');
     }
   }
@@ -112,7 +118,9 @@ class ApiClient {
       return response.body.isEmpty ? null : jsonDecode(response.body);
     } on ApiException {
       rethrow;
-    } catch (_) {
+    } catch (error) {
+      // Tanpa log ini, kegagalan jaringan/jaringan salah URL jadi tidak terlihat.
+      debugPrint('API ${uri.path} gagal: $error');
       throw ApiException('Tidak dapat terhubung ke server');
     }
   }
@@ -136,7 +144,9 @@ class ApiClient {
       return response.body.isEmpty ? null : jsonDecode(response.body);
     } on ApiException {
       rethrow;
-    } catch (_) {
+    } catch (error) {
+      // Tanpa log ini, kegagalan jaringan/jaringan salah URL jadi tidak terlihat.
+      debugPrint('API ${uri.path} gagal: $error');
       throw ApiException('Tidak dapat terhubung ke server');
     }
   }
