@@ -228,8 +228,11 @@ Angka histogram BUKAN bukti kesesuaian; lihat bagian 7.
 --------------------------------------------------------------------
  Sebelum perubahan : HEAD 0f2f23c == origin/master (push Fase 1 berhasil
                      saat audit dimulai: c66de3c..0f2f23c).
- Setelah perubahan : commit terpisah dibuat hanya setelah analyze, test,
-                     dan build lulus; detail hash ada di ringkasan akhir.
+ Setelah perubahan : commit 2cdbb68 "fix: align auth screens with measured
+                     PNG geometry" (17 file: 9 lib, 2 test, 6 visual_check,
+                     laporan ini). Push berhasil: 0f2f23c..2cdbb68.
+                     HEAD == origin/master == 2cdbb68. Working tree terlacak
+                     bersih.
  Tidak ada force push, tidak ada git reset --hard, tidak ada .env atau
  kredensial di dalam commit; PNG resmi tidak diubah/dihapus.
 
