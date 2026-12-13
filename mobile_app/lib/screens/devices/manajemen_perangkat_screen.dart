@@ -4,7 +4,7 @@ import '../../models/device.dart';
 import '../../services/device_service.dart';
 import '../../widgets/design_canvas.dart';
 import '../../widgets/design_kit.dart';
-import 'device_connect_screen.dart';
+import '../onboarding/onboarding_screen.dart';
 import 'detail_perangkat_screen.dart';
 
 /// `menejemen perangkat.png` (412x921).
@@ -70,7 +70,7 @@ class _ManajemenPerangkatScreenState extends State<ManajemenPerangkatScreen> {
 
   Future<void> _add() async {
     final id = await Navigator.of(context).push<dynamic>(
-      MaterialPageRoute(builder: (_) => const DeviceConnectScreen()),
+      MaterialPageRoute(builder: (_) => const OnboardingScreen()),
     );
     if (id != null) _load();
   }

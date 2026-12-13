@@ -2,7 +2,7 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 13 Desember 2026 · Tahap B5 (sensor) · **Git: HEAD = origin/master = `723ba05`** · perubahan B4/B5/notifikasi **belum di-commit**
+Diperbarui: 14 Desember 2026 · Tahap B8.1 (state Wi-Fi/Firmware + ilustrasi onboarding) · **Git: HEAD = origin/master = `703b442`** · perubahan B8 **belum di-commit**
 
 ## Ringkasan status
 
@@ -10,9 +10,9 @@ Diverifikasi ulang terhadap isi folder desain (55 berkas = 55 nama unik, 0 selis
 
 | Keadaan | Jumlah |
 |---|---|
-| UI selesai (dibangun dari PNG, terverifikasi piksel) | 34 |
-| UI sebagian (dialog generik / varian / butuh tabel baru) | 7 |
-| UI belum dibangun | 14 |
+| UI selesai (dibangun dari PNG, terverifikasi piksel) | 35 |
+| UI sebagian (state UI / dialog generik / varian / butuh tabel baru) | 19 |
+| UI belum dibangun | 1 |
 | **Total** | **55** |
 | Terintegrasi API nyata | 21 |
 
@@ -68,18 +68,18 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | Beranda · Kebun Mary-2.png | Beranda terisi (varian) | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | shot_beranda_final.png | — | 2 |
 | beranda 2.png | Beranda kosong/memuat | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | compare_beranda_empty.png | — | 2 |
 | beranda.png | Beranda utama 4 state | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | compare_beranda_empty.png | — | 2 |
-| berhasil di ganti.png | Hasil ganti Wi-Fi | `/devices/:id/wifi/success` | BELUM | belum | — | — | — | — | provisioning Wi-Fi belum ada | 9 |
+| berhasil di ganti.png | Sukses registrasi ("Akun berhasil di buat") | `/register-success` | Selesai | ada (`/auth/register`) | nyata | Fase 1.3 | lulus | `design_audit/b8_berhasil_diganti_emu.png` | bukan hasil Wi-Fi; judul PNG berbeda dari nama berkas | 1 |
 | Bottom navigation.png | Navigasi 5 tab | `semua tab` | Selesai | — | — | 0 px | lulus | compare_navbar.png | — | 1 |
 | Buat Pw baru.png | Buat password baru | `/auth/reset-password` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/102_forgot_final.png | audit PNG ulang | 1 |
-| detail perangkat bibit.png | Detail perangkat (mode bibit) | `/devices/:id` | BELUM | sebagian | — | — | — | — | tidak ada data fase tanam | 3 |
+| detail perangkat bibit.png | Detail perangkat (mode bibit) | `/devices/:id` | Sebagian | sebagian | — | — | 4,1% beda vs detail perangkat.png | — | `design_audit/b71_11.png` | varian duplikat: layout sama (kartu 130/305/498 vs 128/303/496); tidak ada data fase tanam di server | 3 |
 | detail perangkat.png | Detail perangkat | `/devices/:id` | Selesai | ada | nyata | 0 px | lulus | compare_detail_perangkat.png | SSID/RSSI/baterai/firmware belum dilaporkan | 3 |
 | detail peringatan.png | Detail peringatan | `/notifications/:id` | Selesai | ada (`/notifications/{id}`, `/devices`, `/sensor-readings`, `/devices/{id}/sensor-settings`) | nyata | 3-4 px | 4 ukuran | `design_audit/detail_peringatan_emu.png` | dibuka dari daftar Notifikasi (akar masalah: `_open` memakai dialog generik, sekarang `pushNamed`) | 7 |
 | detail sensor.png | Detail satu sensor | `/sensors/:id` | Selesai | ada (`/sensor-readings`, `/devices/{id}/sensor-settings`) | nyata | 0–1 px | 4 ukuran | `design_audit/detail_sensor_emu.png` | bilah tab y838 tidak digambar (layar dibuka dari Beranda) | 5 |
 | edit foto profile.png | Edit profil | `/profile/edit` | SELESAI | PUT /profile | ya (nama) | terukur x31..391 y128..321 | 4 ukuran | `design_audit/nav5_profil.png` (hub) | unggah foto & nomor HP belum ada di backend | 8 |
 | ganti nama perangkat.png | Dialog ganti nama | `/devices/:id/rename` | Sebagian (dialog generik) | ada | nyata | — | lulus | — | dialog belum mengikuti PNG | 3 |
-| Ganti Wi-Fi · Berhasil.png | State berhasil | `/devices/:id/wifi/success` | BELUM | belum | — | — | — | — | provisioning belum ada | 9 |
-| Ganti Wi-Fi · Gagal.png | State gagal | `/devices/:id/wifi/failed` | BELUM | belum | — | — | — | — | provisioning belum ada | 9 |
-| Ganti Wi-Fi · Menghubungkan.png | State menghubungkan | `/devices/:id/wifi/connecting` | BELUM | belum | — | — | — | — | provisioning belum ada | 9 |
+| Ganti Wi-Fi · Berhasil.png | State berhasil | `/devices/:id/wifi/success` | Sebagian (state UI) | belum (endpoint provisioning) | — | 4,8% beda | widget 4 ukuran | `design_audit/b8_wifi_success_emu.png` | SSID/frekuensi `--`, status "Belum dilaporkan" | 9 |
+| Ganti Wi-Fi · Gagal.png | State gagal | `/devices/:id/wifi/failed` | Sebagian (state UI) | belum (endpoint provisioning) | — | 5,6% beda | widget 4 ukuran | `design_audit/b8_wifi_failed_emu.png` | catatan status terakhir jujur, tanpa SSID contoh | 9 |
+| Ganti Wi-Fi · Menghubungkan.png | State menghubungkan | `/devices/:id/wifi/connecting` | Sebagian (state UI) | belum (endpoint provisioning) | — | 5,6% beda | widget 4 ukuran | `design_audit/b8_wifi_connecting_emu.png` | hanya tercapai setelah provisioning nyata | 9 |
 | ganti wifi.png | Form ganti Wi-Fi | `/devices/:id/wifi` | Sebagian | belum (endpoint provisioning) | belum | 2-3 px pada kartu | 4 ukuran (widget) | `design_audit/wifi_emu2.png` | UI 1:1 + masuk dari Detail Perangkat → Ganti Wi-Fi; daftar jaringan & tombol jujur nonaktif | 9 |
 | hapus perangkat.png | Dialog hapus perangkat | `/devices/:id (dialog)` | Sebagian (dialog generik) | ada | nyata | — | lulus | — | dialog belum mengikuti PNG | 3 |
 | jadwal perangkat.png | Daftar jadwal | `/ (tab 3)` | Selesai | ada | nyata | 0 px | lulus | compare_jadwal.png | FAB 19 px lebih tinggi (PNG tanpa nav 84) | 4 |
@@ -100,9 +100,9 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | OTP Lup Pw.png | OTP lupa password | `/auth/verify-otp` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
 | OTP.png | OTP | `/auth/verify-otp` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
 | panduan & bantuan.png | Panduan & bantuan | `/help` | SELESAI | — | tidak perlu API | terukur pil x32..375 y164..195 | 390x844 | layar statis | kontak WhatsApp/Email belum dikonfigurasi | 9 |
-| Pengaturan awal · Hubungkan perangkat.png | Onboarding 1 | `/onboarding/device` | BELUM | sebagian | — | — | — | — | butuh alur pairing | 3 |
-| Pengaturan awal · Kebun siap.png | Onboarding 3 | `/onboarding/done` | BELUM | — | — | — | — | — | — | 3 |
-| Pengaturan awal · Sambungkan Wi-Fi.png | Onboarding 2 | `/onboarding/wifi` | BELUM | belum | — | — | — | — | provisioning belum ada | 3 |
+| Pengaturan awal · Hubungkan perangkat.png | Onboarding 1 | `/onboarding/device` | Sebagian | belum | belum | ilustrasi 0,6 px; 7,6% beda total | 4 ukuran (widget) | `design_audit/b8_onb1_emu.png` | layar nyata dari + Tambah Perangkat; sapaan dari GET /auth/me | 11 |
+| Pengaturan awal · Kebun siap.png | Onboarding 3 | `/onboarding/done` | Sebagian | belum | belum | ilustrasi 0,6 px; 11,6% (state jujur vs desain sukses) | 4 ukuran (widget) | `design_audit/b8_onb3_emu.png` | menampilkan 'Menunggu perangkat terhubung'; sukses hanya bila connectedSsid nyata | 11 |
+| Pengaturan awal · Sambungkan Wi-Fi.png | Onboarding 2 | `/onboarding/wifi` | Sebagian | belum | belum | kartu 366-549 vs 369-551 (2-3 px) | 4 ukuran (widget) | `design_audit/b8_onb2_realpath.png` | daftar jaringan + tombol Sambungkan menunggu endpoint provisioning | 11 |
 | pengaturan sensor.png | Pengaturan sensor per perangkat | `/devices/:id/sensor-settings` | Selesai | ada (`GET/PUT /devices/{id}/sensor-settings`) | nyata | 0–1 px | 4 ukuran | `design_audit/pengaturan_sensor_emu.png` | label "Reset ke Default Tanaman" mengosongkan ambang (belum ada tabel plants) | 3 |
 | perangkat notifikasi.png | Pengaturan Notifikasi (4 sakelar + jam tenang) | `/settings` → Pengaturan Notifikasi | Selesai | ada (`GET/PUT /notification-preferences`) | nyata | 2-8 px | 4 ukuran | `design_audit/pengaturan_notifikasi_emu.png`, `_simpan.png` | FCM tidak diubah; preferensi ini yang dibaca server | 7 |
 | peringatan mati pompa iar.png | Dialog peringatan 328x211 | `/ (dialog)` | Selesai | ada (`POST /devices/{id}/control`) | nyata | 0-2 px (panel 328x211) | 4 ukuran | `design_audit/dialog_pompa_emu.png`, `dialog_batal.png` | Batal tidak mengirim apa pun (log server), konfirmasi mengirim `pompa_off`; relay belum diverifikasi | 7 |
@@ -114,9 +114,9 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | tambah jadwal.png | Tambah jadwal | `/schedules/new` | Selesai | ada | nyata | 0 px | lulus | compare_tambah_jadwal.png | — | 4 |
 | ubah pw keamanan akun.png | Ubah password | `/profile/password` | SELESAI | PUT /profile/password | ya (nyata) | kartu x21..390 y248..608, tombol x39..372 y688..735 | 4 ukuran | tes `settings_screens_test` | — | 8 |
 | update fimware.png | Form update firmware | `/devices/:id/firmware` | Sebagian | belum (endpoint firmware) | belum | 2-3 px pada kartu | 4 ukuran (widget) | `design_audit/firmware_emu2.png` | UI 1:1 + masuk dari Detail Perangkat → Update firmware; versi "--" | 9 |
-| Update Firmware · Berhasil.png | State berhasil | `/devices/:id/firmware/success` | BELUM | belum | — | — | — | — | endpoint firmware belum ada | 9 |
-| Update Firmware · Gagal.png | State gagal | `/devices/:id/firmware/failed` | BELUM | belum | — | — | — | — | endpoint firmware belum ada | 9 |
-| Update Firmware · Memperbarui.png | State progres | `/devices/:id/firmware/progress` | BELUM | belum | — | — | — | — | endpoint firmware belum ada | 9 |
+| Update Firmware · Berhasil.png | State berhasil | `/devices/:id/firmware/success` | Sebagian (state UI) | belum (endpoint OTA) | — | 5,2% beda | widget 4 ukuran | `design_audit/b8_fw_success_emu.png` | versi `--`; "Berhasil" hanya saat phase success | 9 |
+| Update Firmware · Gagal.png | State gagal | `/devices/:id/firmware/failed` | Sebagian (state UI) | belum (endpoint OTA) | — | 5,9% beda | widget 4 ukuran | `design_audit/b8_fw_failed_emu.png` | versi lama tidak dikarang | 9 |
+| Update Firmware · Memperbarui.png | State progres | `/devices/:id/firmware/progress` | Sebagian (state UI) | belum (endpoint OTA) | — | 5,9% beda | widget 4 ukuran | `design_audit/b8_fw_progress_emu.png` | hanya tercapai setelah OTA nyata | 9 |
 
 ## Kebutuhan backend (kontrak yang belum ada)
 
@@ -138,14 +138,33 @@ tahap untuk persetujuan commit. Aplikasi tidak dinyatakan selesai selama masih a
 dengan UI `BELUM`/`Sebagian`.
 
 ## Status pengujian terakhir
-- `flutter analyze lib`: 0 error, 0 warning (info deprecation lama)
-- `flutter test`: 216 lulus
-- `php artisan test`: 101 lulus
+- `flutter analyze lib test`: 0 error, 0 warning (75 info deprecation lama)
+- `flutter test`: 230 lulus
+- `php artisan test`: 101 lulus (backend tidak diubah di B8)
 - `flutter build apk --debug`: sukses, terpasang di emulator 1080x2400 @420
 - `curl`: POST /devices 201, PUT 200, DELETE 200, GET /schedules 200, POST /schedules 201,
   PUT /devices/6/sensor-settings 200 (3 baris), GET 200
 
 ## Riwayat tahap
+
+### Tahap B8.1 — 6 state Wi-Fi/Firmware + ilustrasi onboarding · 14 Des 2026
+- Baru: `lib/screens/devices/device_update_state_screen.dart` — satu layar untuk
+  `Ganti Wi-Fi · Menghubungkan/Berhasil/Gagal` dan `Update Firmware ·
+  Memperbarui/Berhasil/Gagal`; nilai SSID/versi/frekuensi hanya dari pemanggil,
+  tanpa nilai → `--`/teks jujur. Badge 64x64 dipotong dari PNG state.
+- Ilustrasi onboarding diganti crop 1:1 dari PNG (bbox 140,143 140x191) untuk
+  langkah 1 dan 3; tata letak langkah 1 dikoreksi dari OCR (baris y579/627/674,
+  baris 3 "Dekatkan ponsel").
+- Terukur di emulator: ilustrasi x151,1..268,6 y153,4..324,6 vs PNG
+  x151..268 y153..324 (≤0,6 px); kartu status/kartu progres/tombol state dalam
+  1 px; beda piksel 4,8–5,9% per state (teks nyata + `--`, bukan data contoh).
+- `berhasil di ganti.png` dikoreksi: isinya "Akun berhasil di buat" →
+  `register_success_screen.dart` / `/register-success`, status Selesai.
+- Navigasi diuji: Profil → Manajemen → Detail → Ganti Wi-Fi/Update firmware;
+  Beranda → + Tambah Perangkat → langkah 1 → 2. State hanya bisa dibuka lewat
+  UI Preview sampai endpoint provisioning/OTA ada.
+- `flutter test` 230 lulus (4 tes state baru), analyze bersih, APK debug ok.
+- Rincian: `TAHAP_B8_1_STATE_WIFI_FIRMWARE_ONBOARDING_REPORT.md`. Belum di-commit.
 
 ### Tahap B7 — Wi-Fi & Firmware (UI) · 13 Des 2026
 - `ganti_wifi_screen.dart`: layout 1:1 `ganti wifi.png` (kartu perangkat, bagian

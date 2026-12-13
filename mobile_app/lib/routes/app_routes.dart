@@ -10,7 +10,7 @@ import '../screens/main_screen.dart';
 import '../screens/splash/session_gate.dart';
 import '../services/auth_service.dart';
 import '../screens/devices/wifi_setup_screen.dart';
-import '../screens/devices/device_connect_screen.dart';
+import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/devices/device_detail_screen.dart';
 import '../screens/sensors/sensor_detail_screen.dart';
 import '../screens/sensors/sensor_settings_screen.dart';
@@ -45,7 +45,7 @@ class AppRoutes {
       resetPassword: (context) => const ResetPasswordScreen(),
       mainNavigation: (context) => MainScreen(authService: authService),
       wifiSetup: (context) => WifiSetupScreen(),
-      deviceConnect: (context) => DeviceConnectScreen(),
+      deviceConnect: (context) => const OnboardingScreen(),
       deviceDetail: (context) => const DeviceDetailScreen(),
       sensorDetail: (context) => const SensorDetailScreen(),
       sensorSettings: (context) => const SensorSettingsScreen(),

@@ -25,6 +25,8 @@ if ($null -eq $engine) {
 Write-Output ("ENGINE: " + $engine.RecognizerLanguage.LanguageTag + " maxdim=" + $engine.MaxImageDimension)
 
 foreach ($path in $args) {
+    # WinRT GetFileFromPathAsync menolak path bergaris miring di build Windows ini.
+    $path = $path.Replace('/', '\')
     Write-Output ("--- proses: " + $path)
     try {
       $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($path)) ([Windows.Storage.StorageFile])

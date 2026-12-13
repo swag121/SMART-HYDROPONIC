@@ -1,11 +1,32 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 13 Desember 2026, 21:10 (setelah Tahap B5 — Detail Sensor & Pengaturan Sensor)
+Diperbarui: 14 Desember 2026, 01:10 (setelah Tahap B8.1 — state Wi-Fi/Firmware & ilustrasi onboarding)
 
 ## Tahap terakhir
 
-**Tahap B5 — Detail Sensor & Pengaturan Sensor: SELESAI & terverifikasi.**
-Laporan: `TAHAP_B5_SENSOR_DETAIL_PENGATURAN_REPORT.md`.
+**Tahap B8.1: SELESAI & terverifikasi di emulator (belum di-commit).**
+Laporan: `TAHAP_B8_1_STATE_WIFI_FIRMWARE_ONBOARDING_REPORT.md`.
+
+## Tahap B8.1 — enam state + ilustrasi onboarding
+
+- Baru `lib/screens/devices/device_update_state_screen.dart`: satu layar untuk
+  `Ganti Wi-Fi · Menghubungkan/Berhasil/Gagal` dan `Update Firmware ·
+  Memperbarui/Berhasil/Gagal` (enum kind/phase). SSID/versi/frekuensi hanya
+  dari pemanggil; tanpa nilai → `--` atau teks jujur. Badge dipotong dari PNG.
+- Ilustrasi onboarding = crop 1:1 `onboarding_plant.png`; terukur
+  x151,1..268,6 y153,4..324,6 vs PNG x151..268 y153..324 (≤0,6 px).
+- Langkah 1 onboarding dikoreksi (baris y579/627/674, "Dekatkan ponsel").
+- `berhasil di ganti.png` ternyata layar sukses registrasi ("Akun berhasil di
+  buat") → `/register-success`, bukan Wi-Fi; status Selesai.
+- Navigasi diuji: Profil → Manajemen → Detail → Ganti Wi-Fi / Update firmware;
+  Beranda → + Tambah Perangkat → langkah 1 → 2.
+- Bukti: `design_audit/b8_*_emu.png` (6 state, 3 onboarding, berhasil diganti).
+- `flutter analyze lib test` 0 error/0 warning; `flutter test` 230 lulus;
+  APK debug terpasang. Data uji (user 24, device 10) sudah dihapus.
+- Status 55 desain: **35 Selesai / 19 Sebagian / 1 Belum**.
+- **Belum di-commit** (menunggu persetujuan).
+
+## Tahap B5 — Detail Sensor & Pengaturan Sensor (arsip)
 
 Tahap sebelumnya (masih belum di-commit): Tahap 0 (bug bottom navigation) dan Tahap B4
 (`TAHAP_B4_TANAMAN_KEBUN_REPORT.md`, `UI_PREVIEW_MODE_REPORT.md`).
@@ -99,6 +120,30 @@ Bukti: `design_audit/detail_sensor_emu.png`, `design_audit/pengaturan_sensor_emu
 - Rincian: `TAHAP_B6_SELESAI_NOTIFIKASI_PREFERENSI_REPORT.md`.
 - **Belum di-commit** (menunggu persetujuan).
 
+## Tahap B8 — onboarding & detail bibit (belum di-commit)
+
+- `lib/screens/onboarding/onboarding_screen.dart`: 3 desain Pengaturan Awal dalam
+  satu layar. Langkah 1 → 2 nyata; daftar jaringan/kata sandi/provisioning jujur
+  nonaktif; langkah 3 menampilkan "Menunggu perangkat terhubung" kecuali
+  `connectedSsid` benar-benar ada.
+- Masuk dari Manajemen Perangkat → + Tambah Perangkat dan rute `/onboarding/device`
+  (sebelumnya placeholder "belum tersedia").
+- `detail perangkat bibit.png` = varian duplikat (beda 4,1% vs `detail perangkat.png`),
+  tidak dibuat layar kedua; status Sebagian.
+- Bukti emulator: `design_audit/onb1_emu.png`, `onb2_emu.png`, `onb3_emu.png`.
+- Tes: analyze 0 error/0 warning, `flutter test` 226 lulus, APK debug terpasang.
+- Status 55 desain: **34 Selesai / 12 Sebagian / 9 Belum**.
+- Laporan: `TAHAP_B8_ONBOARDING_DAN_BIBIT_REPORT.md`.
+
+## Commit B7
+
+- `5cfb8f4 fix(api): log network errors in debug mode`
+- `703b442 feat(device): implement Wi-Fi and firmware UI`
+- Push `78cc41f..703b442`; HEAD == origin/master == `703b442aa6f3090e2c0efe958db84bf0569021a3`.
+- Perangkat uji (device 9) dikembalikan ke pemilik aslinya, user 23
+  (`verif.wifi@example.com`, akun verifikasi yang dibuat hari ini) — bukan
+  perangkat pengguna nyata.
+
 ## Tahap B7.1 — layar putih & verifikasi Wi-Fi/Firmware
 
 - Layar putih bukan bug aplikasi: `mCurrentFocus=null` (WindowManager emulator
@@ -125,16 +170,19 @@ Bukti: `design_audit/detail_sensor_emu.png`, `design_audit/pengaturan_sensor_emu
 
 | Status | Jumlah |
 |---|---|
-| Selesai | 34 |
-| Sebagian | 7 |
-| Belum | 14 |
+| Selesai | 35 |
+| Sebagian | 19 |
+| Belum | 1 |
 | Terintegrasi API nyata | 21 |
 
 ## Status Git
 
-- HEAD `723ba05` = `origin/master` (belum ada commit B4/B5).
-- 14 berkas tracked termodifikasi + 116 entri untracked (B4 + B5 + artefak laporan).
-- Belum ada `reset --hard`, `clean`, `add .`, atau force push.
+- HEAD `703b442` = `origin/master` (B7 sudah di-push).
+- Perubahan B8/B8.1 di working tree: `device_update_state_screen.dart` (baru),
+  `onboarding_screen.dart` (baru), `ui_preview_catalog.dart`, `app_routes.dart`,
+  `manajemen_perangkat_screen.dart`, `pubspec.yaml`, tes, aset
+  `assets/images/onboarding/`, tracker/checkpoint/laporan.
+- Belum ada commit/push untuk B8; tidak ada `reset --hard`, `clean`, atau force push.
 
 **Catatan penting untuk commit B5:** beberapa berkas B5 mengimpor berkas B4 yang
 belum di-commit (`lib/config/preview_mode.dart`, `lib/screens/garden/*`,
@@ -158,15 +206,12 @@ bisa dikompilasi.
   berbeda dengan saat registrasi; verifikasi akhir berhasil setelah diisi ulang —
   bukan bug aplikasi.
 
-## 17 desain BELUM (prioritas berikutnya)
+## 1 desain BELUM (prioritas berikutnya)
 
-1. `detail peringatan` - `perangkat notifikasi` - `peringatan mati pompa iar`
-   (prioritas user; memakai `GET /notifications/{id}` yang sudah ada)
-2. `Analisis AI`
-3. `detail perangkat bibit`
-4. 3 layar `Pengaturan awal *`
-5. 5 layar Wi-Fi (`ganti wifi`, 3 state, `berhasil di ganti`)
-6. 4 layar `Update Firmware *`
+1. `Analisis AI` — butuh layanan analisis/PID; tidak ada data karangan.
+
+Sisanya 19 Sebagian: menunggu tabel/endpoint (plants, harvests, telemetri,
+Wi-Fi provisioning, firmware OTA), state UI, atau dialog yang belum 1:1.
 
 ## Cara melanjutkan (perintah yang sudah terbukti)
 
@@ -174,7 +219,8 @@ bisa dikompilasi.
 D:/Laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysqld.exe --datadir=D:/Laragon/data/mysql-8 --console
 cd /d/SMART-HYDROPONIC/backend && php artisan serve --host=0.0.0.0 --port=8000
 cd /d/SMART-HYDROPONIC/mobile_app && flutter build apk --debug && adb install -r build/app/outputs/flutter-apk/app-debug.apk
-# OCR bukti: powershell -NoProfile -File tools/ocr_winrt.ps1 '<path png>'  (path wajib kutip tunggal)
+# OCR bukti: powershell -NoProfile -ExecutionPolicy Bypass -File tools/ocr_winrt.ps1 'D:\path\bukti.png'
+# (WinRT menolak path bergaris miring; skrip sekarang menormalkannya sendiri)
 ```
 
 Catatan sesi: cadangan checkpoint B4 disimpan di
