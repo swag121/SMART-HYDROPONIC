@@ -115,10 +115,11 @@ void main() {
       await tester.tap(find.text('Pompa mati'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Detail Notifikasi'), findsOneWidget);
+      expect(find.text('Detail Peringatan'), findsOneWidget);
       expect(fake.markReadCalls, 1);
 
-      await tester.pageBack();
+      // Layar desain memakai tombol back sendiri (DBack), bukan AppBar.
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
       expect(find.text('Belum ada notifikasi'), findsNothing);
       expect(find.text('Pompa mati'), findsOneWidget);
@@ -135,8 +136,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Pompa mati'), findsWidgets);
-      expect(find.text('Sudah dibaca'), findsOneWidget);
-      expect(find.text('Peringatan'), findsWidgets);
+      expect(find.text('Data sensor'), findsOneWidget);
+      expect(find.text('Saran tindakan'), findsOneWidget);
+      // Tanpa device_id dan ambang, nilai wajib "--" (bukan angka contoh).
+      expect(find.text('--'), findsWidgets);
       expect(fake.markReadCalls, 1);
     });
 
@@ -148,8 +151,10 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Peringatan perangkat'), findsOneWidget);
-      expect(find.textContaining('pompa tidak dapat dinyalakan dari sini'), findsOneWidget);
+      expect(find.text('Aksi cepat'), findsOneWidget);
+      expect(find.text('Matikan pompa'), findsOneWidget);
+      // Tanpa pembacaan/ambang, status bahaya tidak boleh dikarang.
+      expect(find.text('BAHAYA'), findsNothing);
     });
 
     testWidgets('notifikasi info tidak menampilkan kartu peringatan', (tester) async {
@@ -162,8 +167,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Peringatan perangkat'), findsNothing);
-      expect(find.text('Sudah dibaca'), findsOneWidget);
+      expect(find.text('BAHAYA'), findsNothing);
+      expect(find.text('INFORMASI'), findsOneWidget);
     });
 
     testWidgets('galat memuat detail menampilkan tombol coba lagi', (tester) async {
@@ -174,8 +179,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Tidak dapat memuat detail notifikasi'), findsOneWidget);
-      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.text('Peringatan tidak dapat dimuat'), findsOneWidget);
+      expect(find.textContaining('Tidak dapat terhubung ke server'), findsOneWidget);
     });
   });
 

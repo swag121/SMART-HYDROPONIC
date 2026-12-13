@@ -11,8 +11,8 @@ Diverifikasi ulang terhadap isi folder desain (55 berkas = 55 nama unik, 0 selis
 | Keadaan | Jumlah |
 |---|---|
 | UI selesai (dibangun dari PNG, terverifikasi piksel) | 31 |
-| UI sebagian (dialog generik / varian / butuh tabel baru) | 7 |
-| UI belum dibangun | 17 |
+| UI sebagian (dialog generik / varian / butuh tabel baru) | 9 |
+| UI belum dibangun | 15 |
 | **Total** | **55** |
 | Terintegrasi API nyata | 19 |
 
@@ -73,7 +73,7 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | Buat Pw baru.png | Buat password baru | `/auth/reset-password` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/102_forgot_final.png | audit PNG ulang | 1 |
 | detail perangkat bibit.png | Detail perangkat (mode bibit) | `/devices/:id` | BELUM | sebagian | — | — | — | — | tidak ada data fase tanam | 3 |
 | detail perangkat.png | Detail perangkat | `/devices/:id` | Selesai | ada | nyata | 0 px | lulus | compare_detail_perangkat.png | SSID/RSSI/baterai/firmware belum dilaporkan | 3 |
-| detail peringatan.png | Detail peringatan | `/notifications/:id` | BELUM | ada | — | — | — | — | belum diukur | 7 |
+| detail peringatan.png | Detail peringatan | `/notifications/:id` | Sebagian | ada (`/notifications/{id}`, `/devices`, `/sensor-readings`, `/devices/{id}/sensor-settings`) | nyata | belum | 4 ukuran | `design_audit/detail_peringatan_emu.png` (baru daftar, belum detail) | UI 1:1 + data nyata; ketuk baris dari daftar belum membuka layar ini | 7 |
 | detail sensor.png | Detail satu sensor | `/sensors/:id` | Selesai | ada (`/sensor-readings`, `/devices/{id}/sensor-settings`) | nyata | 0–1 px | 4 ukuran | `design_audit/detail_sensor_emu.png` | bilah tab y838 tidak digambar (layar dibuka dari Beranda) | 5 |
 | edit foto profile.png | Edit profil | `/profile/edit` | SELESAI | PUT /profile | ya (nama) | terukur x31..391 y128..321 | 4 ukuran | `design_audit/nav5_profil.png` (hub) | unggah foto & nomor HP belum ada di backend | 8 |
 | ganti nama perangkat.png | Dialog ganti nama | `/devices/:id/rename` | Sebagian (dialog generik) | ada | nyata | — | lulus | — | dialog belum mengikuti PNG | 3 |
@@ -105,7 +105,7 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | Pengaturan awal · Sambungkan Wi-Fi.png | Onboarding 2 | `/onboarding/wifi` | BELUM | belum | — | — | — | — | provisioning belum ada | 3 |
 | pengaturan sensor.png | Pengaturan sensor per perangkat | `/devices/:id/sensor-settings` | Selesai | ada (`GET/PUT /devices/{id}/sensor-settings`) | nyata | 0–1 px | 4 ukuran | `design_audit/pengaturan_sensor_emu.png` | label "Reset ke Default Tanaman" mengosongkan ambang (belum ada tabel plants) | 3 |
 | perangkat notifikasi.png | Pengaturan notifikasi per perangkat | `/settings/notifications` | BELUM | sebagian | — | — | — | — | FCM per perangkat belum ada | 7 |
-| peringatan mati pompa iar.png | Dialog peringatan 328x211 | `/ (dialog)` | BELUM | ada | — | — | — | — | dialog belum diukur | 7 |
+| peringatan mati pompa iar.png | Dialog peringatan 328x211 | `/ (dialog)` | Sebagian | ada (`POST /devices/{id}/control`) | nyata | 0 px (panel 328x211 diukur) | 4 ukuran | belum ditangkap di emulator | dialog `PumpOffDialogPanel` dipasang sebelum `pompa_off` di tab Kontrol | 7 |
 | Pw berhasil diganti.png | Password berhasil diganti | `/auth/password-success` | Selesai | ada | nyata | Fase 1.6 | lulus | — | — | 1 |
 | register.png | Registrasi | `/auth/register` | Selesai | ada | nyata | Fase 1.6 | lulus | visual_check/101_register_final.png | — | 1 |
 | riwayat aktifitas.png | Riwayat aktivitas | `/activity` | SELESAI | GET /device-status-logs | ya | kartu x31..380 h92 | 4 ukuran | tes `settings_screens_test` | filter memakai `initiated_by` | 7 |
@@ -146,6 +146,23 @@ dengan UI `BELUM`/`Sebagian`.
   PUT /devices/6/sensor-settings 200 (3 baris), GET 200
 
 ## Riwayat tahap
+
+### Tahap B6 — Notifikasi: Detail Peringatan & Dialog Pompa · 13 Des 2026
+- `PumpOffDialogPanel` + `showPumpOffDialog()` dari `peringatan mati pompa iar.png`
+  (panel 328x211, Batal #F0F3EF, Ya Matikan #D65E50). Dipasang di tab Kontrol:
+  mematikan pompa wajib konfirmasi, menyalakan tetap langsung.
+- `notification_detail_screen.dart` dibangun ulang 1:1 dari `detail peringatan.png`
+  (kartu hero + badge BAHAYA/INFORMASI, Data sensor NILAI TERDETEKSI vs BATAS IDEAL,
+  Saran tindakan 2 langkah, Aksi cepat: Matikan pompa / Buka Kontrol, Abaikan).
+  Sumber data nyata: notifikasi, perangkat, pembacaan terakhir, ambang per perangkat.
+  Tanpa data -> "--" (tidak ada angka karangan). Membuka layar menandai dibaca.
+- `AppNotification` kini mem-parse `device_id` dan `alert_key` (sensor ditentukan
+  dari kunci, mis. `ph.low`).
+- Tes: `notification_screens_test.dart` disesuaikan ke layar baru (markRead,
+  "--" tanpa data, tanpa badge BAHAYA bila status tidak diketahui).
+- Belum: `perangkat notifikasi.png` (butuh preferensi notifikasi + jam tenang di
+  backend), dan tangkapan emulator layar detail (ketuk baris daftar belum membuka
+  layar ini) — status tetap Sebagian sampai terbukti.
 
 ### Tahap B5 — Detail Sensor & Pengaturan Sensor · 13 Des 2026
 - Backend baru: `sensor_settings` diisi kolom nyata (migrasi

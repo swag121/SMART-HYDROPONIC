@@ -77,13 +77,23 @@ Bukti: `design_audit/detail_sensor_emu.png`, `design_audit/pengaturan_sensor_emu
 - Tidak ada data sensor palsu: layar hanya menampilkan respons API; metrik tanpa
   kolom backend (Kelembapan, Air) tampil "--"
 
+## Tahap B6 (lanjutan sesi ini)
+
+- Commit B5 `8416e65` sudah di-commit dan **di-push** (HEAD = origin/master).
+- B6: dialog `peringatan mati pompa iar.png` (`PumpOffDialogPanel`, dipasang di tab
+  Kontrol sebelum `pompa_off`) dan `notification_detail_screen.dart` 1:1 dari
+  `detail peringatan.png` dengan data nyata. Laporan:
+  `TAHAP_B6_NOTIFIKASI_DETAIL_POMPA_REPORT.md`.
+- Kendala: ketuk baris daftar notifikasi belum membuka layar detail di emulator,
+  jadi kedua desain tetap **Sebagian**.
+
 ## Status 55 desain
 
 | Status | Jumlah |
 |---|---|
 | Selesai | 31 |
-| Sebagian | 7 |
-| Belum | 17 |
+| Sebagian | 9 |
+| Belum | 15 |
 | Terintegrasi API nyata | 19 |
 
 ## Status Git

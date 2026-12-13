@@ -7,6 +7,7 @@ import '../../services/api_client.dart';
 import '../../utils/relative_time.dart';
 import '../../widgets/design_canvas.dart';
 import '../../widgets/design_kit.dart';
+import '../../widgets/pump_off_dialog.dart';
 
 /// Tab Kontrol sesuai `kontrol perangkat.png` (430x921; area konten 412 px,
 /// 18 px sisanya strip putih pada ekspor PNG).
@@ -85,6 +86,14 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
         _loading = false;
       });
     }
+  }
+
+  /// Mematikan pompa wajib lewat konfirmasi (desain
+  /// `peringatan mati pompa iar.png`); menyalakan langsung dikirim.
+  Future<void> _ubahPompa(bool on) async {
+    if (!on && !await showPumpOffDialog(context)) return;
+    if (!mounted) return;
+    await _sendPompa(on);
   }
 
   Future<void> _sendPompa(bool on) async {
@@ -295,7 +304,7 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
         x: 323,
         y: y + 26,
         value: sent == 'pompa_on',
-        onChanged: supported && _busy == null ? (v) => _sendPompa(v) : null,
+        onChanged: supported && _busy == null ? (v) => _ubahPompa(v) : null,
       ),
       DText('Atur Jadwal',
           x: 64, y: y + 73, size: 11.5, color: DColor.greenLink,

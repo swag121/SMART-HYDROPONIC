@@ -13,8 +13,8 @@ void main() {
 
     test('status sesuai tracker induk', () {
       expect(previewCount(PreviewStatus.selesai), 31);
-      expect(previewCount(PreviewStatus.sebagian), 7);
-      expect(previewCount(PreviewStatus.belum), 17);
+      expect(previewCount(PreviewStatus.sebagian), 9);
+      expect(previewCount(PreviewStatus.belum), 15);
     });
 
     test('layar yang bisa dibuka tidak berstatus belum', () {
@@ -60,7 +60,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('UI Preview'), findsOneWidget);
-      expect(find.text('31 selesai, 7 sebagian, 17 belum'), findsOneWidget);
+      expect(find.text('31 selesai, 9 sebagian, 15 belum'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // ListView membangun item secara malas, jadi hanya kelompok pertama yang
@@ -95,7 +95,7 @@ void main() {
     test('setiap layar yang bisa dibuka dapat dibangun', () {
       final entries =
           previewCatalog.expand((g) => g.entries).where((e) => e.builder != null);
-      expect(entries.length, 34);
+      expect(entries.length, 36);
       for (final e in entries) {
         expect(e.builder!(), isNotNull, reason: e.png);
       }

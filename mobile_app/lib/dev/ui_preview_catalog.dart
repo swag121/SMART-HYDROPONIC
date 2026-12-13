@@ -12,7 +12,9 @@ import '../screens/garden/kebun_saya_screen.dart';
 import '../screens/garden/tambah_tanaman_screen.dart';
 import '../screens/devices/manajemen_perangkat_screen.dart';
 import '../screens/sensors/riwayat_aktivitas_screen.dart';
+import '../screens/notifications/notification_detail_screen.dart';
 import '../screens/sensors/sensor_detail_screen.dart';
+import '../widgets/pump_off_dialog.dart';
 import '../screens/sensors/sensor_settings_screen.dart';
 import '../screens/settings/edit_profil_screen.dart';
 import '../screens/settings/panduan_bantuan_screen.dart';
@@ -116,11 +118,11 @@ final List<PreviewGroup> previewCatalog = [
     PreviewEntry(png: 'smarthydro_tambah_tanaman 1.png', title: "Tambah Tanaman", status: PreviewStatus.sebagian, builder: () => const TambahTanamanScreen(), writeAction: true, note: 'Form lengkap; tombol Simpan menunggu endpoint POST /plants'),
   ]),
   PreviewGroup('Notifikasi', [
-    PreviewEntry(png: 'detail peringatan.png', title: "Detail Peringatan", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'belum diukur'),
+    PreviewEntry(png: 'detail peringatan.png', title: "Detail Peringatan", status: PreviewStatus.sebagian, builder: () => const NotificationDetailScreen(), writeAction: false, note: 'UI + API nyata; navigasi dari daftar belum terbukti di emulator'),
     PreviewEntry(png: 'notifikasi peringatan.png', title: "Notifikasi Peringatan", status: PreviewStatus.selesai, builder: () => const NotifikasiScreen(), writeAction: true, note: 'belum diukur'),
     PreviewEntry(png: 'notifikasi.png', title: "Notifikasi", status: PreviewStatus.selesai, builder: () => const NotifikasiScreen(), writeAction: true, note: 'belum diukur'),
     PreviewEntry(png: 'perangkat notifikasi.png', title: "Perangkat Notifikasi", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'FCM per perangkat belum ada'),
-    PreviewEntry(png: 'peringatan mati pompa iar.png', title: "Peringatan Pompa Mati", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'dialog belum diukur'),
+    PreviewEntry(png: 'peringatan mati pompa iar.png', title: "Peringatan Pompa Mati", status: PreviewStatus.sebagian, builder: () => const PumpOffDialogPreview(), writeAction: false, note: 'dialog siap + dipasang di tab Kontrol; belum ditangkap di emulator'),
   ]),
   PreviewGroup('Profil', [
     PreviewEntry(png: 'edit foto profile.png', title: "Edit Profil", status: PreviewStatus.selesai, builder: () => const EditProfilScreen(), writeAction: true, note: 'Nama tersimpan (PUT /profile); unggah foto & nomor HP belum ada di backend'),
