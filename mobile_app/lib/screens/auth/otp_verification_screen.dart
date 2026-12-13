@@ -21,15 +21,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     super.dispose();
   }
 
-  void _notice(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: AppColors.error),
-    );
-  }
+  void _notice(String message, {bool error = false}) =>
+      showAuthNotice(context, message, error: error);
 
   void _handleVerify() {
     if (_otpController.text.length < 6) {
-      _notice('Masukkan 6 digit kode OTP');
+      _notice('Masukkan 6 digit kode OTP', error: true);
       return;
     }
     _notice('Verifikasi OTP belum tersedia. Server belum punya endpoint verifikasi.');
@@ -43,15 +40,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         height: 921,
         children: [
           const DesignAt(x: 18, y: 42, width: 44, height: 44, child: DesignBackButton()),
-          DesignAt(
-            x: 94,
-            y: 104,
-            width: 232,
-            height: 216,
-            child: Image.asset(
-              'assets/images/auth/otp_illustration.png',
+          // Maskot = crop 1:1 dari `OTP.png` bbox (99,105) 226x222.
+          const DesignAt(
+            x: 99,
+            y: 105,
+            width: 226,
+            height: 222,
+            child: Image(
+              image: AssetImage('assets/images/auth/otp_mascot.png'),
               fit: BoxFit.contain,
-              filterQuality: FilterQuality.medium,
+              filterQuality: FilterQuality.high,
             ),
           ),
           const DesignAt(

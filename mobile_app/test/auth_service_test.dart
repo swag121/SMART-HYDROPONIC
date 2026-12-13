@@ -74,9 +74,10 @@ void main() {
   });
 
   test('galat 500 dan server mati menghasilkan pesan yang bisa dibaca', () async {
+    // Tanpa kode status mentah: pengguna tidak perlu melihat "500".
     await expectLater(
       _service(_MemoryStore(), statusCode: 500, body: 'error').login(email: 'a@b.id', password: 'x'),
-      throwsA(isA<AuthException>().having((e) => e.message, 'message', contains('500'))),
+      throwsA(isA<AuthException>().having((e) => e.message, 'message', 'Server sedang bermasalah. Coba lagi beberapa saat lagi.')),
     );
 
     await expectLater(

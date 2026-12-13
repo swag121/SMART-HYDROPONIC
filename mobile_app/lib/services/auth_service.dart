@@ -124,7 +124,8 @@ class AuthService {
       case null:
         return 'Tidak dapat terhubung ke server.';
       default:
-        return 'Server sedang bermasalah (${error.statusCode}). Coba lagi.';
+        // Jangan bocorkan detail teknis server ke pengguna.
+        return 'Server sedang bermasalah. Coba lagi beberapa saat lagi.';
     }
   }
 }

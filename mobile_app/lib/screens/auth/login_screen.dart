@@ -65,21 +65,21 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushReplacementNamed(context, AppRoutes.mainNavigation);
     } on AuthException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message), backgroundColor: AppColors.error),
-      );
+      // Pesan dari AuthService sudah ramah pengguna; tidak ada pesan mentah.
+      showAuthNotice(context, error.message, error: true);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
-  void _unavailable(String provider) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Login dengan $provider belum tersedia di server.'),
-        backgroundColor: AppColors.error,
-      ),
-    );
+  void _unavailable(String provider) => showAuthNotice(
+        context,
+        'Login dengan $provider belum tersedia: server belum mengaktifkan OAuth $provider.',
+      );
+
+  void _goTo(String route) {
+    clearAuthNotices(context);
+    Navigator.pushNamed(context, route);
   }
 
   @override
@@ -91,22 +91,23 @@ class _LoginScreenState extends State<LoginScreen> {
         child: DesignCanvas(
           height: 917,
           children: [
-            DesignAt(
-              x: 166,
-              y: 60,
-              width: 96,
-              height: 172,
-              child: Image.asset(
-                'assets/images/auth/login_illustration.png',
+            // Maskot = crop 1:1 dari `login 1.png` bbox (100,57) 215x246.
+            const DesignAt(
+              x: 100,
+              y: 57,
+              width: 215,
+              height: 246,
+              child: Image(
+                image: AssetImage('assets/images/auth/login_mascot.png'),
                 fit: BoxFit.contain,
-                filterQuality: FilterQuality.medium,
+                filterQuality: FilterQuality.high,
               ),
             ),
             const DesignAt(
-              x: 40,
-              y: 314,
-              width: 312,
-              height: 34,
+              x: 30.5,
+              y: 313,
+              width: 332,
+              height: 33,
               child: Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -114,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     'Masuk ke SmartHydro',
                     maxLines: 1,
                     style: TextStyle(
-                      fontSize: 27,
+                      fontSize: 29.5, // lebar glif 247 px (desain 261, font asli tak tersedia)
                       fontWeight: FontWeight.w700,
                       color: AppColors.authTitleLogin,
                     ),
@@ -122,10 +123,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ),
-            // Desain punya subjudul (band y 342-360, lebar 181) yang belum ada.
+            // Subjudul: band glif desain y345-360 (lebar 183, x105-287).
             const DesignAt(
-              x: 40,
-              y: 335,
+              x: 30.5,
+              y: 341,
               width: 332,
               height: 24,
               child: Center(
@@ -219,15 +220,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (remember) {
                       await _emailStore.save(_emailController.text.trim());
                       if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Email akan diingat di perangkat ini.')),
-                      );
+                      showAuthNotice(context, 'Email akan diingat di perangkat ini.');
                     } else {
                       await _emailStore.clear();
                       if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Email yang diingat telah dihapus.')),
-                      );
+                      showAuthNotice(context, 'Email yang diingat telah dihapus.');
                     }
                   },
                 ),
@@ -251,7 +248,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.forgotPassword),
+                  onTap: () => _goTo(AppRoutes.forgotPassword),
                   child: Text(
                     'Lupa password?',
                     style: AppTextStyles.caption.copyWith(
@@ -305,18 +302,30 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             // K2: dua tombol putih 158x54 = Google & Apple, belum terhubung OAuth.
             DesignAt(
-              x: 42,
+              x: 43,
               y: 720,
-              width: 158,
-              height: 54,
-              child: _SocialButton(label: 'Google', onPressed: () => _unavailable('Google')),
+              width: 157,
+              height: 55,
+              child: SocialLoginButton(
+                label: 'Google',
+                logoAsset: 'assets/images/auth/google_logo.png',
+                logoWidth: 24,
+                logoGap: 9,
+                onPressed: () => _unavailable('Google'),
+              ),
             ),
             DesignAt(
-              x: 212,
+              x: 213,
               y: 720,
-              width: 158,
-              height: 54,
-              child: _SocialButton(label: 'Apple', onPressed: () => _unavailable('Apple')),
+              width: 157,
+              height: 55,
+              child: SocialLoginButton(
+                label: 'Apple',
+                logoAsset: 'assets/images/auth/apple_logo.png',
+                logoWidth: 20,
+                logoGap: 17,
+                onPressed: () => _unavailable('Apple'),
+              ),
             ),
             DesignAt(
               x: 40,
@@ -325,7 +334,7 @@ class _LoginScreenState extends State<LoginScreen> {
               height: 26,
               child: Center(
                 child: GestureDetector(
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.register),
+                  onTap: () => _goTo(AppRoutes.register),
                   child: Text.rich(
                     TextSpan(
                       children: [
@@ -350,24 +359,3 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-class _SocialButton extends StatelessWidget {
-  const _SocialButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-        padding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)), // PNG 11,3
-      ),
-      child: Text(label, style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600)),
-    );
-  }
-}

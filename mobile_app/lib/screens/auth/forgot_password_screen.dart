@@ -26,11 +26,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   void _handleSubmit() {
     if (!_formKey.currentState!.validate()) return;
     // Tidak ada email yang dikirim: endpoint pemulihan belum ada di server.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Fitur lupa kata sandi belum tersedia. Server belum punya endpoint pemulihan.'),
-        backgroundColor: AppColors.error,
-      ),
+    showAuthNotice(
+      context,
+      'Lupa kata sandi belum tersedia: server belum punya endpoint pemulihan.',
     );
   }
 
@@ -44,15 +42,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           height: 921,
           children: [
             const DesignAt(x: 18, y: 42, width: 44, height: 44, child: DesignBackButton()),
-            DesignAt(
-              x: 86,
-              y: 94,
-              width: 208,
-              height: 196,
-              child: Image.asset(
-                'assets/images/auth/forgot_illustration.png',
+            // Maskot = crop 1:1 dari `Lupa Password.png` bbox (90,92) 202x244.
+            const DesignAt(
+              x: 90,
+              y: 92,
+              width: 202,
+              height: 244,
+              child: Image(
+                image: AssetImage('assets/images/auth/forgot_mascot.png'),
                 fit: BoxFit.contain,
-                filterQuality: FilterQuality.medium,
+                filterQuality: FilterQuality.high,
               ),
             ),
             const DesignAt(
@@ -72,6 +71,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
               ),
             ),
+            // Teks badan dari PNG (OCR 2x: y855-945 -> desain 427-472).
+            const DesignAt(
+              x: 27,
+              y: 424,
+              width: 358,
+              height: 56,
+              child: Text(
+                'Jangan khawatir! Hal ini memang terjadi. Silakan masukkan alamat email yang terhubung dengan akun Anda.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, height: 1.45, color: AppColors.textSecondary),
+              ),
+            ),
             DesignAt(
               x: 20,
               y: 498,
@@ -83,7 +94,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 textAlignVertical: TextAlignVertical.center,
                 style: AppTextStyles.bodyLarge,
                 decoration: designInputDecoration(
-                  hint: 'Email',
+                  hint: 'Masukan Email anda',
                   fill: AppColors.fieldFillAlt,
                   height: 52,
                   radius: 4,

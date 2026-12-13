@@ -50,12 +50,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
       // Token sudah tersimpan oleh AuthService.register(); layar konfirmasi
       // hanya dibuka setelah respons API benar-benar berhasil.
+      clearAuthNotices(context);
       Navigator.pushReplacementNamed(context, AppRoutes.registerSuccess);
     } on AuthException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message), backgroundColor: AppColors.error),
-      );
+      showAuthNotice(context, error.message, error: true);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -99,15 +98,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
           height: 917,
           children: [
             const DesignAt(x: 12, y: 38, width: 44, height: 44, child: DesignBackButton()),
-            DesignAt(
-              x: 56,
-              y: 28,
-              width: 202,
-              height: 196,
-              child: Image.asset(
-                'assets/images/auth/register_illustration.png',
+            // Maskot = crop 1:1 dari `register.png` bbox (142,32) 118x172.
+            const DesignAt(
+              x: 142,
+              y: 32,
+              width: 118,
+              height: 172,
+              child: Image(
+                image: AssetImage('assets/images/auth/register_mascot.png'),
                 fit: BoxFit.contain,
-                filterQuality: FilterQuality.medium,
+                filterQuality: FilterQuality.high,
               ),
             ),
             const DesignAt(
@@ -228,7 +228,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               height: 26,
               child: Center(
                 child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
+                  onTap: () {
+                    clearAuthNotices(context);
+                    Navigator.pop(context);
+                  },
                   child: Text.rich(
                     TextSpan(
                       children: [

@@ -17,15 +17,16 @@ class PasswordSuccessScreen extends StatelessWidget {
       body: DesignCanvas(
         height: 921,
         children: [
-          DesignAt(
-            x: 122,
-            y: 258,
-            width: 168,
-            height: 174,
-            child: Image.asset(
-              'assets/images/auth/password_success_illustration.png',
+          // Maskot = crop 1:1 dari `Pw berhasil diganti.png` bbox (129,265) 156x162.
+          const DesignAt(
+            x: 129,
+            y: 265,
+            width: 156,
+            height: 162,
+            child: Image(
+              image: AssetImage('assets/images/auth/pw_success_mascot.png'),
               fit: BoxFit.contain,
-              filterQuality: FilterQuality.medium,
+              filterQuality: FilterQuality.high,
             ),
           ),
           const DesignAt(

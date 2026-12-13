@@ -97,6 +97,109 @@ class DesignBackButton extends StatelessWidget {
   }
 }
 
+/// Pemberitahuan singkat yang konsisten: banner di ATAS layar (tidak menutupi
+/// navigasi Android maupun tautan di bawah kanvas), satu pesan pada satu waktu,
+/// dan dibersihkan saat pindah halaman atau saat banner disentuh.
+/// Sengaja tanpa Timer: umur banner ditentukan oleh aksi pengguna/navigasi,
+/// sehingga tidak ada timer yang tertinggal saat widget dibuang.
+OverlayEntry? _authNoticeEntry;
+
+void clearAuthNotices(BuildContext context) {
+  _authNoticeEntry?.remove();
+  _authNoticeEntry = null;
+  ScaffoldMessenger.of(context).clearSnackBars();
+}
+
+void showAuthNotice(BuildContext context, String message, {bool error = false}) {
+  clearAuthNotices(context);
+  final overlay = Overlay.of(context, rootOverlay: true);
+  final entry = OverlayEntry(
+    builder: (ctx) => Positioned(
+      top: MediaQuery.paddingOf(ctx).top + 12,
+      left: 16,
+      right: 16,
+      child: Material(
+        color: Colors.transparent,
+        child: GestureDetector(
+          onTap: () => clearAuthNotices(ctx),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: error ? AppColors.error : AppColors.primaryDark,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2))],
+            ),
+            child: Row(
+              children: [
+                Icon(error ? Icons.error_outline : Icons.info_outline, color: Colors.white, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  _authNoticeEntry = entry;
+  overlay.insert(entry);
+}
+
+/// Tombol masuk sosial 158x54 sesuai PNG: logo asli hasil crop + label hijau.
+class SocialLoginButton extends StatelessWidget {
+  const SocialLoginButton({
+    super.key,
+    required this.label,
+    required this.logoAsset,
+    required this.logoWidth,
+    this.logoGap = 8,
+    required this.onPressed,
+  });
+
+  final String label;
+  final String logoAsset;
+  final double logoWidth;
+  final double logoGap; // desain: Google 9 px, Apple 17 px
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(11), // PNG 11,3
+      child: InkWell(
+        borderRadius: BorderRadius.circular(11),
+        onTap: onPressed,
+        // FittedBox: saat teks sistem diperbesar, logo + label mengecil
+        // bersama alih-alih meluber keluar tombol 157x55.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(logoAsset, width: logoWidth, height: 24, filterQuality: FilterQuality.high),
+              SizedBox(width: logoGap),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 18, // desain 65 px lebar; Roboto lebih sempit
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.authDividerText,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Keterangan jujur bahwa alur belum didukung server (K1 Fase 1).
 class BackendNotice extends StatelessWidget {
   const BackendNotice({super.key, required this.text});

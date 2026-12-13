@@ -27,28 +27,16 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   void _handleReset() {
     final password = _passController.text;
     if (password.length < 8) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kata sandi minimal 8 karakter'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      showAuthNotice(context, 'Kata sandi minimal 8 karakter', error: true);
       return;
     }
     if (password != _confirmController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Konfirmasi kata sandi tidak sama'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      showAuthNotice(context, 'Konfirmasi kata sandi tidak sama', error: true);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Penyimpanan kata sandi baru belum tersedia di server.'),
-        backgroundColor: AppColors.error,
-      ),
+    showAuthNotice(
+      context,
+      'Penyimpanan kata sandi baru belum tersedia: server belum punya endpoint reset.',
     );
   }
 
@@ -60,15 +48,16 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         height: 921,
         children: [
           const DesignAt(x: 18, y: 42, width: 44, height: 44, child: DesignBackButton()),
-          DesignAt(
-            x: 118,
-            y: 92,
-            width: 186,
-            height: 214,
-            child: Image.asset(
-              'assets/images/auth/new_password_illustration.png',
+          // Maskot = crop 1:1 dari `Buat Pw baru.png` bbox (120,93) 182x265.
+          const DesignAt(
+            x: 120,
+            y: 93,
+            width: 182,
+            height: 265,
+            child: Image(
+              image: AssetImage('assets/images/auth/reset_mascot.png'),
               fit: BoxFit.contain,
-              filterQuality: FilterQuality.medium,
+              filterQuality: FilterQuality.high,
             ),
           ),
           const DesignAt(
@@ -86,6 +75,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   color: AppColors.authTitle,
                 ),
               ),
+            ),
+          ),
+          // Catatan dari PNG (OCR 2x y873-920 -> desain 436-460).
+          const DesignAt(
+            x: 36,
+            y: 434,
+            width: 340,
+            height: 34,
+            child: Text(
+              'Your new password must be unique from those previously used.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.textSecondary),
             ),
           ),
           DesignAt(
