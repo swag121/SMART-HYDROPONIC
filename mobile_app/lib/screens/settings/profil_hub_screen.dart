@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/design_canvas.dart';
 import '../devices/manajemen_perangkat_screen.dart';
-import '../notifications/notifications_screen.dart';
+import '../notifications/notifikasi_screen.dart';
 import '../settings/settings_screen.dart';
 
 /// Tab Profil sementara: menjaga akses ke Perangkat, Notifikasi, dan
@@ -30,7 +30,7 @@ class ProfilHubScreen extends StatelessWidget {
         Navigator.push(
             context,
             MaterialPageRoute<void>(
-                builder: (_) => const NotificationsScreen()));
+                builder: (_) => const NotifikasiScreen()));
       }),
       _Entry(
         'Pengaturan',
