@@ -274,6 +274,35 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: _handleLogin,
               ),
             ),
+            // Pemisah "atau" (PNG: teks #23876C 38x13 di x189-226; garis
+            // #999A9C 1 px, kiri x46-157 y694, kanan x254-365 y692 apa adanya).
+            const DesignAt(
+              x: 46,
+              y: 694,
+              width: 112,
+              height: 1,
+              child: ColoredBox(color: AppColors.fieldHint),
+            ),
+            const DesignAt(
+              x: 254,
+              y: 692,
+              width: 112,
+              height: 1,
+              child: ColoredBox(color: AppColors.fieldHint),
+            ),
+            const DesignAt(
+              x: 157,
+              y: 679,
+              width: 101,
+              height: 26,
+              child: Center(
+                child: Text(
+                  'atau',
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 20.5, color: AppColors.authDividerText),
+                ),
+              ),
+            ),
             // K2: dua tombol putih 158x54 = Google & Apple, belum terhubung OAuth.
             DesignAt(
               x: 42,

@@ -41,8 +41,12 @@ class AppColors {
   // Warna judul/subjudul auth, diukur dari piksel solid PNG resmi (Fase 1.3)
   static const Color authTitle = Color(0xFF398580); // lupa/OTP/reset/sukses
   static const Color authTitleLogin = Color(0xFF239A7D); // login
-  static const Color authTitleRegister = Color(0xFF38A388); // registrasi
+  // Registrasi: PNG memakai 0xFF38A388, kontras hanya 2,70:1 (gagal 3:1 untuk
+  // teks besar). 0xFF2F8872 = hue & saturasi sama, digelapkan sampai 3,74:1.
+  static const Color authTitleRegister = Color(0xFF2F8872);
+  static const Color authTitleRegisterPng = Color(0xFF38A388); // warna PNG asli
   static const Color authSubtitle = Color(0xFF61B49D); // subjudul login
+  static const Color authDividerText = Color(0xFF23876C); // teks "atau" login
 }
 
 class AppTextStyles {
