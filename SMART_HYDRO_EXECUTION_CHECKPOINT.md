@@ -99,6 +99,28 @@ Bukti: `design_audit/detail_sensor_emu.png`, `design_audit/pengaturan_sensor_emu
 - Rincian: `TAHAP_B6_SELESAI_NOTIFIKASI_PREFERENSI_REPORT.md`.
 - **Belum di-commit** (menunggu persetujuan).
 
+## Tahap B7.1 — layar putih & verifikasi Wi-Fi/Firmware
+
+- Layar putih bukan bug aplikasi: `mCurrentFocus=null` (WindowManager emulator
+  kehilangan fokus setelah `pm clear` + sapuan ketukan); pulih dengan `am start`.
+- `ApiClient` sekarang mencatat exception jaringan (`debugPrint`) — sebelumnya
+  semua kegagalan disamarkan jadi "Tidak dapat terhubung ke server".
+- `ganti wifi.png` dan `update fimware.png` diverifikasi di emulator lewat alur
+  nyata (Profil → Manajemen Perangkat → Detail → baris), kartu selisih 2–3 px;
+  nomor perangkat kini 6 digit seperti desain.
+- `flutter analyze` bersih, `flutter test` 223 lulus, APK debug terpasang.
+- Laporan: `TAHAP_B7_1_WHITE_SCREEN_FIX_REPORT.md`. Belum di-commit.
+
+## Tahap B7 (Wi-Fi & Firmware UI)
+
+- B6 sudah di-commit dan di-push: `78cc41f` (HEAD == origin/master).
+- Layar baru: `ganti_wifi_screen.dart`, `update_firmware_screen.dart` (UI 1:1,
+  masuk dari Detail Perangkat). 2 tes widget; `flutter test` 223 lulus.
+- Status desain: **34 Selesai / 9 Sebagian / 12 Belum**. Wi-Fi & Firmware =
+  Sebagian (UI + navigasi, API provisioning/OTA belum ada).
+- Blocker sesi ini: setelah login akun uji baru, emulator menampilkan layar
+  putih kosong (belum ketemu sebabnya) — tangkapan layar Wi-Fi/Firmware belum ada.
+
 ## Status 55 desain
 
 | Status | Jumlah |

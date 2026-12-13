@@ -4,6 +4,8 @@ import '../../models/device.dart';
 import '../../services/device_service.dart';
 import '../../widgets/design_canvas.dart';
 import '../../widgets/design_kit.dart';
+import 'ganti_wifi_screen.dart';
+import 'update_firmware_screen.dart';
 
 /// `detail perangkat.png` (412x921).
 /// Terukur: tombol kembali bundar + judul y65..82 x77; kartu status 364x159
@@ -196,9 +198,11 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
             label: 'Ganti Wi-Fi',
             onTap: _busy
                 ? null
-                : () => _toast(
-                    'Provisioning Wi-Fi belum ada di firmware maupun backend. '
-                    'Layar ganti wifi.png dijadwalkan di tahap jaringan.'),
+                : () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                          builder: (_) => GantiWifiScreen(device: widget.device)),
+                    ),
           ),
           _SettingRow(
             y: 592,
@@ -206,8 +210,11 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
             note: 'Versi firmware belum dilaporkan perangkat',
             onTap: _busy
                 ? null
-                : () => _toast(
-                    'Update firmware menunggu endpoint firmware di backend.'),
+                : () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(builder: (_) =>
+                          UpdateFirmwareScreen(device: widget.device)),
+                    ),
           ),
 
           Positioned(

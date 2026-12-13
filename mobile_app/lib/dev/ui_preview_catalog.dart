@@ -13,6 +13,9 @@ import '../screens/garden/tambah_tanaman_screen.dart';
 import '../screens/devices/manajemen_perangkat_screen.dart';
 import '../screens/sensors/riwayat_aktivitas_screen.dart';
 import '../screens/notifications/notification_detail_screen.dart';
+import '../screens/devices/ganti_wifi_screen.dart';
+import '../screens/devices/update_firmware_screen.dart';
+import '../models/device.dart';
 import '../screens/sensors/sensor_detail_screen.dart';
 import '../widgets/pump_off_dialog.dart';
 import '../screens/sensors/sensor_settings_screen.dart';
@@ -60,6 +63,10 @@ class PreviewGroup {
   final String name;
   final List<PreviewEntry> entries;
 }
+
+/// Perangkat netral untuk pratinjau: id 0 tampil "D. SH-—" agar tidak ada
+/// nomor perangkat karangan.
+const _previewDevice = Device(id: 0, name: 'Perangkat', status: 'offline');
 
 /// Seluruh 55 desain resmi, dikelompokkan per fitur.
 final List<PreviewGroup> previewCatalog = [
@@ -134,10 +141,10 @@ final List<PreviewGroup> previewCatalog = [
     PreviewEntry(png: 'Ganti Wi-Fi · Berhasil.png', title: "Ganti Wi-Fi: Berhasil", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'provisioning belum ada'),
     PreviewEntry(png: 'Ganti Wi-Fi · Gagal.png', title: "Ganti Wi-Fi: Gagal", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'provisioning belum ada'),
     PreviewEntry(png: 'Ganti Wi-Fi · Menghubungkan.png', title: "Ganti Wi-Fi: Menghubungkan", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'provisioning belum ada'),
-    PreviewEntry(png: 'ganti wifi.png', title: "Ganti Wi-Fi", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'butuh kontrak API provisioning'),
+    PreviewEntry(png: 'ganti wifi.png', title: "Ganti Wi-Fi", status: PreviewStatus.sebagian, builder: () => const GantiWifiScreen(device: _previewDevice), writeAction: false, note: 'UI 1:1; daftar jaringan + tombol menunggu endpoint provisioning'),
   ]),
   PreviewGroup('Firmware', [
-    PreviewEntry(png: 'update fimware.png', title: "Update Firmware", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'endpoint firmware belum ada'),
+    PreviewEntry(png: 'update fimware.png', title: "Update Firmware", status: PreviewStatus.sebagian, builder: () => const UpdateFirmwareScreen(device: _previewDevice), writeAction: false, note: 'UI 1:1; versi & tombol menunggu laporan perangkat + endpoint'),
     PreviewEntry(png: 'Update Firmware · Berhasil.png', title: "Firmware: Berhasil", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'endpoint firmware belum ada'),
     PreviewEntry(png: 'Update Firmware · Gagal.png', title: "Firmware: Gagal", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'endpoint firmware belum ada'),
     PreviewEntry(png: 'Update Firmware · Memperbarui.png', title: "Firmware: Memperbarui", status: PreviewStatus.belum, builder: null, writeAction: false, note: 'endpoint firmware belum ada'),

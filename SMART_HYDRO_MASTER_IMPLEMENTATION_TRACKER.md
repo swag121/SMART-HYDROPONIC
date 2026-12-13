@@ -80,7 +80,7 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | Ganti Wi-Fi · Berhasil.png | State berhasil | `/devices/:id/wifi/success` | BELUM | belum | — | — | — | — | provisioning belum ada | 9 |
 | Ganti Wi-Fi · Gagal.png | State gagal | `/devices/:id/wifi/failed` | BELUM | belum | — | — | — | — | provisioning belum ada | 9 |
 | Ganti Wi-Fi · Menghubungkan.png | State menghubungkan | `/devices/:id/wifi/connecting` | BELUM | belum | — | — | — | — | provisioning belum ada | 9 |
-| ganti wifi.png | Form ganti Wi-Fi | `/devices/:id/wifi` | BELUM | belum | — | — | — | — | butuh kontrak API provisioning | 9 |
+| ganti wifi.png | Form ganti Wi-Fi | `/devices/:id/wifi` | Sebagian | belum (endpoint provisioning) | belum | 2-3 px pada kartu | 4 ukuran (widget) | `design_audit/wifi_emu2.png` | UI 1:1 + masuk dari Detail Perangkat → Ganti Wi-Fi; daftar jaringan & tombol jujur nonaktif | 9 |
 | hapus perangkat.png | Dialog hapus perangkat | `/devices/:id (dialog)` | Sebagian (dialog generik) | ada | nyata | — | lulus | — | dialog belum mengikuti PNG | 3 |
 | jadwal perangkat.png | Daftar jadwal | `/ (tab 3)` | Selesai | ada | nyata | 0 px | lulus | compare_jadwal.png | FAB 19 px lebih tinggi (PNG tanpa nav 84) | 4 |
 | kebun marry.png | Beranda terisi | `/ (tab 1)` | Selesai | ada | nyata | 0 px | lulus | compare_beranda_filled.png | — | 2 |
@@ -113,7 +113,7 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | smarthydro_tambah_tanaman 1.png | Tambah tanaman | `/plants/new` | Sebagian | belum | belum | 4 ukuran | `b4_06` | — | form & estimasi selesai; simpan menunggu `POST /plants` | 6 |
 | tambah jadwal.png | Tambah jadwal | `/schedules/new` | Selesai | ada | nyata | 0 px | lulus | compare_tambah_jadwal.png | — | 4 |
 | ubah pw keamanan akun.png | Ubah password | `/profile/password` | SELESAI | PUT /profile/password | ya (nyata) | kartu x21..390 y248..608, tombol x39..372 y688..735 | 4 ukuran | tes `settings_screens_test` | — | 8 |
-| update fimware.png | Layar update firmware | `/devices/:id/firmware` | BELUM | belum | — | — | — | — | endpoint firmware belum ada | 9 |
+| update fimware.png | Form update firmware | `/devices/:id/firmware` | Sebagian | belum (endpoint firmware) | belum | 2-3 px pada kartu | 4 ukuran (widget) | `design_audit/firmware_emu2.png` | UI 1:1 + masuk dari Detail Perangkat → Update firmware; versi "--" | 9 |
 | Update Firmware · Berhasil.png | State berhasil | `/devices/:id/firmware/success` | BELUM | belum | — | — | — | — | endpoint firmware belum ada | 9 |
 | Update Firmware · Gagal.png | State gagal | `/devices/:id/firmware/failed` | BELUM | belum | — | — | — | — | endpoint firmware belum ada | 9 |
 | Update Firmware · Memperbarui.png | State progres | `/devices/:id/firmware/progress` | BELUM | belum | — | — | — | — | endpoint firmware belum ada | 9 |
@@ -146,6 +146,20 @@ dengan UI `BELUM`/`Sebagian`.
   PUT /devices/6/sensor-settings 200 (3 baris), GET 200
 
 ## Riwayat tahap
+
+### Tahap B7 — Wi-Fi & Firmware (UI) · 13 Des 2026
+- `ganti_wifi_screen.dart`: layout 1:1 `ganti wifi.png` (kartu perangkat, bagian
+  "Hubungkan ke jaringan baru", "Jaringan saat ini" = "--", kotak jaringan
+  tersedia dengan penjelasan bahwa pemindaian dilakukan perangkat, tombol
+  "Hubungkan" nonaktif). Tidak ada SSID/jaringan karangan.
+- `update_firmware_screen.dart`: 1:1 `update fimware.png` (versi saat ini/terbaru
+  "--", APA YANG BARU, tombol nonaktif + catatan endpoint belum ada).
+- Keduanya dibuka dari Detail Perangkat (baris Ganti Wi-Fi & Update firmware),
+  bukan hanya galeri. 2 tes widget (`wifi_firmware_test.dart`).
+- `flutter analyze` bersih, `flutter test` 223 lulus. APK debug dibangun.
+- **Belum**: tangkapan emulator (aplikasi menampilkan layar kosong setelah login
+  akun uji baru — diselidiki terpisah), dan state Menghubungkan/Berhasil/Gagal
+  (butuh endpoint provisioning agar bisa dicapai tanpa data palsu).
 
 ### Tahap B6 lanjutan — verifikasi + Perangkat Notifikasi · 13 Des 2026
 - Akar masalah detail peringatan: `notifikasi_screen._open()` menampilkan
