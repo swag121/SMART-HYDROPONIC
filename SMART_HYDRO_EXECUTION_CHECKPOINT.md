@@ -2,6 +2,15 @@
 
 Diperbarui: 14 Desember 2026, 15:10 (B12.2 diverifikasi ulang; belum di-commit)
 
+## Catatan audit UI Auth-1 (15:xx)
+
+- Status UI dipisah dari status fungsi: **UI 44 selesai / 9 sebagian / 2 belum**,
+  **fungsi 30 selesai / 25 sebagian / 0 belum** (dulu 42/13/0 campur).
+- Login: label "Kata Sandi" → "Password" sesuai PNG; "Email" dipertahankan
+  karena backend hanya menerima email (nomor HP tidak diklaim).
+- Tes: Flutter **256 lulus**; analyze 88 info / 0 error / 0 warning. Belum di-commit.
+- Laporan: `TAHAP_UI_AUTH_1_REPORT.md`.
+
 ## Tahap terakhir
 
 **Tahap B12.2: hardening keamanan & penyempurnaan integrasi — selesai di working

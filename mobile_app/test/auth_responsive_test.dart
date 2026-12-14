@@ -115,4 +115,16 @@ void main() {
     expect(find.textContaining('belum tersedia'), findsNothing);
     expect(find.text('Selamat Bergabung'), findsOneWidget);
   });
+
+  testWidgets('Registrasi memakai subjudul SmartHydro, bukan copy fitness', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: RegisterScreen()));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(
+      find.text('Daftar sekarang untuk mulai memantau dan mengelola sistem hidroponik Anda.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('target olahraga'), findsNothing);
+    expect(find.textContaining('& diet'), findsNothing);
+  });
 }

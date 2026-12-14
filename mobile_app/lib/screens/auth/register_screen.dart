@@ -127,6 +127,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
             ),
+            // Subjudul: dua baris glif desain y259-283, x40-352.
+            const DesignAt(
+              x: 40,
+              y: 255,
+              width: 312,
+              height: 44,
+              child: Text(
+                'Daftar sekarang untuk mulai memantau dan mengelola sistem hidroponik Anda.',
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                style: TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.authSubtitle),
+              ),
+            ),
             _label('Nama Lengkap', 347),
             DesignAt(
               x: 28,

@@ -19,6 +19,17 @@ class _MemoryEmailStore extends RememberedEmailStore {
 }
 
 void main() {
+  testWidgets('label kolom mengikuti PNG: Email dan Password', (tester) async {
+    await tester.pumpWidget(
+        MaterialApp(home: LoginScreen(rememberedEmailStore: _MemoryEmailStore())));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    // Backend hanya menerima email; label "Email atau nomor HP" tidak dipakai.
+    expect(find.text('Email atau nomor HP'), findsNothing);
+  });
+
   testWidgets('email yang diingat mengisi kolom dan mencentang "Ingat saya"', (tester) async {
     final store = _MemoryEmailStore('petani@contoh.id');
 

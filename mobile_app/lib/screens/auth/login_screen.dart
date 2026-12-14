@@ -174,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 textAlignVertical: TextAlignVertical.center,
                 style: AppTextStyles.bodyLarge,
                 decoration: designInputDecoration(
-                  hint: 'Kata Sandi',
+                  hint: 'Password',
                   height: 62,
                   radius: 9,
                   hintColor: AppColors.fieldHint,

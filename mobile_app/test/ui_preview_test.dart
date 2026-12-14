@@ -11,16 +11,29 @@ void main() {
       expect(names.toSet().length, 55);
     });
 
-    test('status sesuai tracker induk', () {
-      expect(previewCount(PreviewStatus.selesai), 42);
-            expect(previewCount(PreviewStatus.sebagian), 13);
-      expect(previewCount(PreviewStatus.belum), 0);
+    test('status UI dan fungsi dipisah sesuai audit Auth-1', () {
+      expect(previewCountUi(PreviewStatus.selesai), 45);
+      expect(previewCountUi(PreviewStatus.sebagian), 8);
+      expect(previewCountUi(PreviewStatus.belum), 2);
+      expect(previewCountFungsi(PreviewStatus.selesai), 30);
+      expect(previewCountFungsi(PreviewStatus.sebagian), 25);
+      expect(previewCountFungsi(PreviewStatus.belum), 0);
+    });
+
+    test('UI selesai tidak diturunkan hanya karena fungsi sebagian', () {
+      final tertahan = previewCatalog
+          .expand((g) => g.entries)
+          .where((e) =>
+              e.ui == PreviewStatus.selesai &&
+              e.fungsi == PreviewStatus.sebagian)
+          .length;
+      expect(tertahan, greaterThan(10));
     });
 
     test('layar yang bisa dibuka tidak berstatus belum', () {
       final aneh = previewCatalog
           .expand((g) => g.entries)
-          .where((e) => e.builder != null && e.status == PreviewStatus.belum)
+          .where((e) => e.builder != null && e.ui == PreviewStatus.belum)
           .map((e) => e.png)
           .toList();
       expect(aneh, isEmpty);
@@ -33,7 +46,7 @@ void main() {
       final tanpaPembuka = previewCatalog
           .expand((g) => g.entries)
           .where((e) =>
-              e.status == PreviewStatus.selesai &&
+              e.ui == PreviewStatus.selesai &&
               e.builder == null &&
               !pengecualian.contains(e.png))
           .map((e) => e.png)
@@ -60,7 +73,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('UI Preview'), findsOneWidget);
-      expect(find.text('42 selesai, 13 sebagian, 0 belum'), findsOneWidget);
+      expect(
+          find.text('UI: 45 selesai, 8 sebagian, 2 belum\n'
+              'Fungsi: 30 selesai, 25 sebagian, 0 belum'),
+          findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // ListView membangun item secara malas, jadi hanya kelompok pertama yang
@@ -76,7 +92,7 @@ void main() {
     test('setiap layar yang bisa dibuka dapat dibangun', () {
       final entries =
           previewCatalog.expand((g) => g.entries).where((e) => e.builder != null);
-      expect(entries.length, 52);
+      expect(entries.length, 50);
       for (final e in entries) {
         expect(e.builder!(), isNotNull, reason: e.png);
       }

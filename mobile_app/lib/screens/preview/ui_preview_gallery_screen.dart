@@ -74,9 +74,12 @@ class _UiPreviewGalleryScreenState extends State<UiPreviewGalleryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final selesai = previewCount(PreviewStatus.selesai);
-    final sebagian = previewCount(PreviewStatus.sebagian);
-    final belum = previewCount(PreviewStatus.belum);
+    final uiSelesai = previewCountUi(PreviewStatus.selesai);
+    final uiSebagian = previewCountUi(PreviewStatus.sebagian);
+    final uiBelum = previewCountUi(PreviewStatus.belum);
+    final fnSelesai = previewCountFungsi(PreviewStatus.selesai);
+    final fnSebagian = previewCountFungsi(PreviewStatus.sebagian);
+    final fnBelum = previewCountFungsi(PreviewStatus.belum);
 
     return Scaffold(
       backgroundColor: DColor.bg,
@@ -137,7 +140,8 @@ class _UiPreviewGalleryScreenState extends State<UiPreviewGalleryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$selesai selesai, $sebagian sebagian, $belum belum',
+                    'UI: $uiSelesai selesai, $uiSebagian sebagian, $uiBelum belum\n'
+                    'Fungsi: $fnSelesai selesai, $fnSebagian sebagian, $fnBelum belum',
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -261,7 +265,15 @@ class _EntryRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            _StatusChip(status: entry.status),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _StatusChip(prefix: 'UI', status: entry.ui),
+                const SizedBox(height: 2),
+                _StatusChip(prefix: 'Fungsi', status: entry.fungsi),
+              ],
+            ),
           ],
         ),
       ),
@@ -270,8 +282,9 @@ class _EntryRow extends StatelessWidget {
 }
 
 class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
+  const _StatusChip({required this.prefix, required this.status});
 
+  final String prefix;
   final PreviewStatus status;
 
   @override
@@ -289,9 +302,9 @@ class _StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        label,
+        '$prefix $label',
         style: TextStyle(
-          fontSize: 10,
+          fontSize: 9.5,
           fontWeight: FontWeight.w600,
           color: fg,
         ),

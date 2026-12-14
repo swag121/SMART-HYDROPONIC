@@ -2,22 +2,44 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 14 Desember 2026 · Tahap B12.2 (hardening keamanan + integrasi) · **Git: HEAD = origin/master = `3c507aa`** · perubahan B12/B12.1/B12.2 **belum di-commit**
+Diperbarui: 14 Desember 2026 · Tahap **UI Auth-1** · **Git: HEAD = origin/master = `4c8da8c`** · B12/B12.1/B12.2 sudah di-commit & push; perubahan Auth-1 **belum di-commit**
 
 ## Ringkasan status
 
 Diverifikasi ulang terhadap isi folder desain (55 berkas = 55 nama unik, 0 selisih).
+Sejak audit Auth-1, **status UI dan status fungsi dipisah** (`ui:` dan `fungsi:` di
+`mobile_app/lib/dev/ui_preview_catalog.dart`). Status UI tidak lagi diturunkan
+karena ESP32 belum ada.
 
 | Keadaan | Jumlah |
 |---|---|
-| UI selesai (dibangun dari PNG, dirender & diukur) | 42 |
-| UI sebagian (butuh provisioning/OTA/telemetri/AI) | 13 |
-| UI belum dibangun | 0 |
+| **Status UI** — selesai (elemen & state PNG lengkap) | **45** |
+| **Status UI** — sebagian (ada elemen/state PNG yang belum dibuat) | **8** |
+| **Status UI** — belum (state layar belum ada) | **2** |
+| **Status fungsi** — selesai (navigasi + backend nyata, tanpa hardware) | **30** |
+| **Status fungsi** — sebagian (UI jalan; backend/hardware belum) | **25** |
+| **Status fungsi** — belum | **0** |
 | **Total** | **55** |
 | Endpoint nyata di server | 32 |
 | Menunggu backend (reset password 5, Wi-Fi 5, OTA 4, telemetri 1, AI 1, lain-lain) | 17 |
 | Memerlukan ESP32 untuk dinyatakan benar | 23 |
 | Hardware terverifikasi | 0 |
+
+### Yang masih menahan status UI (10 berkas)
+
+| Berkas | Status UI | Alasan |
+|---|---|---|
+| Beranda · Kebun Mary.png | sebagian | state gagal sinkron baru punya judul + "Coba Lagi"; "Kode: SYNC-504", "Hubungi Bantuan", catatan data tersimpan, waktu sinkron belum ada |
+| Beranda · Kebun Mary-1.png | belum | state "Perangkat offline" + "Periksa Koneksi" belum ada |
+| Beranda · Kebun Mary-2.png | belum | layar "Tidak ada koneksi internet" belum ada |
+| kebun marry.png | sebagian | greeting, tagline, satuan (mS/cm vs ppm), Level air berbeda; nilai sensor tidak dipalsukan |
+| detail perangkat bibit.png | sebagian | tidak punya layar/state sendiri (varian 4,1% dari detail perangkat) |
+| menejemen perangkat.png / -1 | sebagian | baris nama kebun (tabel gardens) belum ada |
+| Pengaturan awal · Sambungkan Wi-Fi.png | sebagian | daftar jaringan belum dirender |
+| ganti wifi.png | sebagian | daftar jaringan + label tombol "Sambungkan ke Wi-Fi" belum sama |
+| update fimware.png | sebagian | label tombol "Update firmware" vs "Perbarui sekarang" |
+
+Rincian metode & bukti: `TAHAP_UI_AUTH_1_REPORT.md`.
 
 ### Kategori 55 berkas (bukan jumlah halaman)
 
@@ -31,8 +53,10 @@ Diverifikasi ulang terhadap isi folder desain (55 berkas = 55 nama unik, 0 selis
 
 Catatan kejujuran: 3 berkas berukuran/konten dialog dihitung sebagai dialog,
 bukan halaman; 7 state tidak menambah jumlah halaman; 12 varian tidak dibuat
-sebagai layar baru tetapi dipetakan ke layar induknya (status di tabel = status
-layar induk). Tidak ada status yang dinaikkan demi mencocokkan jumlah.
+sebagai layar baru tetapi dipetakan ke layar induknya (status di tabel Peta 55 =
+**status fungsi**, bukan status UI; status UI per berkas ada di bagian
+"Ringkasan status" dan laporan Auth-1). Tidak ada status yang dinaikkan demi
+mencocokkan jumlah.
 
 ## Inventaris & pemisahan perubahan (Tugas 1)
 
