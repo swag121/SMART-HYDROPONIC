@@ -1,0 +1,56 @@
+CARA MENJALANKAN SMART HYDROPONIC (versi singkat)
+=================================================
+Semua file ada di drive D:. Tidak ada kredensial di dalam script.
+
+LANGKAH 1 - Nyalakan backend (MySQL + Laravel API)
+--------------------------------------------------
+1. Pastikan Laragon TIDAK sedang berjalan (tray icon Laragon di-Exit).
+   Laragon bisa mematikan MySQL yang dijalankan script.
+2. Dobel-klik:  D:\SMART-HYDROPONIC\scripts\start_backend.bat
+   Script ini otomatis:
+   - menyalakan MySQL dengan datadir lama: D:\Laragon\data\mysql-8 (berisi
+     database smart_hydroponic + akun lama), bila port 3306 belum aktif;
+   - menyalakan Laravel API di http://0.0.0.0:8000 bila port 8000 belum aktif;
+   - menampilkan alamat API untuk emulator dan HP fisik.
+3. Cek cepat (opsional): buka http://127.0.0.1:8000/api/auth/me
+   Jawaban yang benar: {"message":"Unauthenticated."}  (HTTP 401)
+
+LANGKAH 2 - Jalankan aplikasi dari Android Studio
+-------------------------------------------------
+1. Buka Android Studio > File > Open > D:\SMART-HYDROPONIC\mobile_app
+2. Tunggu Gradle sync selesai.
+3. Di dropdown device (kanan atas) pilih "sdk gphone64 x86 64 (emulator-5554)".
+4. Pilih run configuration:
+   - "main.dart"                -> untuk emulator (API otomatis http://10.0.2.2:8000/api)
+   - "main.dart (HP fisik LAN)" -> untuk HP fisik (API http://192.168.1.4:8000/api)
+5. Klik tombol Run (segitiga hijau) atau Shift+F10.
+6. Hot Reload: Ctrl+\   |   Hot Restart: Ctrl+Shift+\   (atau ikon di toolbar Debug)
+   Jika mengubah kode native/android -> butuh Run ulang, bukan hot reload.
+
+LANGKAH 3 - HP fisik (opsional)
+-------------------------------
+1. Aktifkan Opsi Pengembang + USB debugging di HP, sambungkan kabel, izinkan
+   "Allow USB debugging".
+2. HP dan laptop harus di jaringan yang sama dengan laptop.
+   IP laptop saat laporan ini dibuat: 192.168.1.4 (Wi-Fi) / 192.168.1.2 (Ethernet).
+   Kalau IP berubah: cek dengan `ipconfig`, lalu ubah --dart-define di
+   .idea\runConfigurations\main_hp_fisik.xml atau jalankan dari terminal:
+   flutter run -d <device-id> --dart-define=API_BASE_URL=http://IP-LAPTOP:8000/api
+3. Izinkan "php" di Windows Firewall (Private network) agar port 8000 bisa diakses HP.
+
+KALAU ADA MASALAH
+-----------------
+- "Unknown database 'smart_hydroponic'"  -> MySQL yang jalan memakai datadir yang salah.
+  Jalankan: mysqladmin -u root shutdown  (tak perlu password bila hanya instance baru),
+  lalu dobel-klik scripts\start_backend.bat lagi. Pastikan my.ini berisi
+  datadir="D:/Laragon/data/mysql-8".
+- Aplikasi berhenti di "Tidak dapat memeriksa sesi" -> backend mati.
+  Jalankan scripts\start_backend.bat, lalu tekan "Coba lagi" di HP/emulator.
+- MySQL mati sendiri -> Laragon sedang berjalan atau ada MySQL lain di port 3306.
+  Cek: netstat -ano | findstr :3306
+
+YANG JANGAN DILAKUKAN
+---------------------
+- Jangan jalankan migrate:fresh / migrate:reset / db:wipe pada database utama.
+- Jangan hapus D:\Laragon\data\mysql-8 (datadir berisi data asli).
+  Datadir D:\Laragon\data\mysql-8.4 adalah instance kosong (bukan data proyek).

@@ -1,0 +1,307 @@
+LAPORAN TROUBLESHOOTING & RECOVERY - SMART HYDROPONIC SYSTEM
+Tanggal: 14 Desember 2026, 21:20 (UTC+8)
+Lokasi laporan: D:\SMART-HYDROPONIC\system_recovery_report.txt
+
+================================================================
+1. PENYEBAB PASTI MASALAH
+================================================================
+Penyebab utama: konfigurasi MySQL Laragon menunjuk ke DATA DIRECTORY YANG SALAH.
+
+File: D:\Laragon\bin\mysql\mysql-8.4.3-winx64\my.ini
+  [mysqld]
+  datadir="D:/Laragon/data/mysql-8.4"      <-- SALAH (instance kosong)
+
+Data asli proyek berada di:
+  D:\Laragon\data\mysql-8\smart_hydroponic\   (24 tabel .ibd, utuh)
+
+Bukti:
+- D:\Laragon\data\mysql-8.4 dibuat 14 Des 2026 20:26 (file auto.cnf,
+  ibdata1, mysql/, only system schemas). Di log error instance ini tercatat
+  "MySQL Server Initialization" dengan --initialize-insecure pada
+  2026-12-14T12:26:36Z; tidak ada satu pun tabel aplikasi di sana.
+- my.ini berubah mtime 14 Des 2026 20:26, sama dengan waktu pembuatan
+  datadir baru.
+- Data lama terakhir ditulis 14 Des 2026 20:14 (binlog.000012, ibdata1),
+  jadi datadir lama berhenti ~20:14 dan sesudahnya server dinyalakan dengan
+  datadir kosong.
+- Server yang berjalan tadi (PID 1604, parent laragon.exe 17832) membaca
+  my.ini tersebut, sehingga hanya berisi information_schema/mysql/
+  performance_schema/sys -> "Unknown database 'smart_hydroponic'".
+
+Kenapa /api/auth/me tetap 401 (terlihat "sehat") padahal database hilang:
+tanpa header token, Sanctum tidak pernah menyentuh database - guard langsung
+mengembalikan 401. Jadi 401 bukan bukti koneksi DB berfungsi.
+
+Masalah sekunder (bukan penyebab, ditemukan saat pengujian):
+mysqld yang dinyalakan manual (di luar Laragon) dimatikan oleh Laragon di
+tengah pengujian. Bukti: D:\Laragon\data\mysql-8\LAPTOP-T0T6BNJQ.err
+"2026-12-14T12:44:13Z Received SHUTDOWN from user root. Normal shutdown."
+Tidak ada perintah mysqladmin saya saat itu; laragon.exe masih berjalan.
+Akibatnya satu kali `php artisan test` massal gagal dengan
+SQLSTATE[HY000] [2002] connection refused. Setelah laragon.exe dihentikan,
+mysqld stabil sampai laporan ini ditulis.
+
+================================================================
+2. KENAPA SEBELUMNYA JALAN, SEKARANG TIDAK (yang bisa dibuktikan)
+================================================================
+- Sebelumnya MySQL selalu dijalankan terhadap D:\Laragon\data\mysql-8
+  (sesuai catatan prosedur sebelumnya), sehingga tabel aplikasi terlihat.
+- Antara 20:14 dan 20:31 hari ini, datadir baru (mysql-8.4) dibuat dan
+  my.ini ditulis ulang menunjuk datadir itu. Setelah itu setiap start MySQL
+  - dari Laragon maupun manual - menghasilkan server kosong.
+- Tidak ada perubahan kode aplikasi: git status bersih untuk file tracked,
+  HEAD 4c8da8c sama dengan origin/master. Jadi kegagalan murni konfigurasi
+  layanan MySQL di level OS/Laragon, bukan regresi kode.
+
+================================================================
+3. KONDISI DATABASE LAMA
+================================================================
+PASS - database lama UTUH dan dipakai kembali. Tidak ada database baru
+dibuat, tidak ada migrate:fresh/reset/wipe.
+
+- Datadir: D:\Laragon\data\mysql-8 (tidak dihapus, tidak diubah isinya)
+- Database: smart_hydroponic + smart_hydroponic_test
+- Tabel: users, devices, sensor_readings, sensor_settings, sensor_types,
+  schedules, notifications, notification_deliveries,
+  notification_preferences, user_fcm_tokens, settings, plants, harvests,
+  care_logs, device_status_logs, migrations, sessions, cache, jobs, dll (24).
+- migrate:status: 29 migrasi, semuanya [Ran] - konsisten, tidak ada yang
+  pending.
+- Data: users=4, devices=1, personal_access_tokens=33, settings=0,
+  sensor_readings=0, plants=0.
+- Backup D:\SMART-HYDROPONIC\backup\smart_hydroponic_pre_b9_20261214.sql
+  memuat 4 baris users - identik dengan isi database sekarang, jadi tidak ada
+  kehilangan akun. (Backup ini tidak dipakai untuk restore, hanya pembanding.)
+- Catatan: sensor_readings=0 juga pada kondisi data lama (tidak ada
+  perangkat ESP32 yang mengirim data sejak awal), jadi angka 0 bukan akibat
+  kejadian hari ini.
+
+================================================================
+4. PERBAIKAN YANG DILAKUKAN
+================================================================
+1. Backup konfigurasi rusak: my.ini.bak_20261214 (salinan apa adanya).
+2. my.ini: datadir="D:/Laragon/data/mysql-8.4" -> datadir="D:/Laragon/data/mysql-8".
+   (Satu baris; port, buffer, dan opsi lain tidak diubah.)
+3. MySQL dijalankan ulang dengan my.ini tersebut; verifikasi:
+   - show databases -> smart_hydroponic ada kembali
+   - php artisan migrate:status -> 29 migrasi [Ran]
+4. laragon.exe dihentikan agar tidak mematikan mysqld lagi.
+5. Laravel API dijalankan: php artisan serve --host=0.0.0.0 --port=8000
+   (host 0.0.0.0 supaya bisa diakses emulator 10.0.2.2 dan HP fisik via LAN).
+6. Ditambahkan script startup: D:\SMART-HYDROPONIC\scripts\start_backend.bat
+   (tanpa kredensial; menyalakan MySQL bila port 3306 mati, menyalakan API
+   bila port 8000 mati, mencetak alamat API emulator + LAN).
+7. Ditambahkan run configuration Android Studio:
+   mobile_app\.idea\runConfigurations\main_hp_fisik.xml (--dart-define
+   API_BASE_URL=http://192.168.1.4:8000/api untuk HP fisik).
+8. Panduan singkat: D:\SMART-HYDROPONIC\CARA_MENJALANKAN_APLIKASI.txt
+9. Datadir D:\Laragon\data\mysql-8.4 TIDAK dihapus (hanya tidak dipakai).
+
+Tidak ada perubahan pada: kode Laravel, kode Flutter, UI/UX, 55 PNG desain
+di D:\SMARTHYDROPONIK\hydroponik_design\iot, file .env (tidak ada kredensial
+yang dibuka atau diubah).
+
+================================================================
+5. FILE YANG DIUBAH / DITAMBAH
+================================================================
+DIUBAH (di luar repo, layanan MySQL):
+  D:\Laragon\bin\mysql\mysql-8.4.3-winx64\my.ini            (1 baris datadir)
+  D:\Laragon\bin\mysql\mysql-8.4.3-winx64\my.ini.bak_20261214  (baru, backup)
+
+DITAMBAH (di dalam repo):
+  D:\SMART-HYDROPONIC\scripts\start_backend.bat
+  D:\SMART-HYDROPONIC\CARA_MENJALANKAN_APLIKASI.txt
+  D:\SMART-HYDROPONIC\system_recovery_report.txt (laporan ini)
+  D:\SMART-HYDROPONIC\mobile_app\.idea\runConfigurations\main_hp_fisik.xml
+    (diabaikan git karena .idea/ ada di .gitignore - hanya untuk mesin ini)
+
+Tidak ada file proyek yang dihapus.
+
+================================================================
+6. HASIL PENGUJIAN
+================================================================
+Backend
+  Laravel -> MySQL (koneksi + skema) ....................... PASS
+      php artisan migrate:status: 29 migrasi [Ran]
+  Laravel test suite ...................................... PASS
+      php artisan test: 170 passed (695 assertions), 9.46s
+      (termasuk AuthTest register/login/logout, CareLogTest,
+      ApiUnauthenticatedResponseTest, sensor reading tests)
+  /api/auth/me tanpa token ................................ PASS
+      HTTP 401 {"message":"Unauthenticated."}
+  /api/auth/login password salah .......................... PASS
+      HTTP 422, tidak membuat/mengubah data apa pun
+  Error runtime di laravel.log (jam 21:00-21:20) .......... PASS
+      0 ERROR pada jam pengujian aplikasi
+      (158 ERROR lain di log berasal dari test suite FCM dengan token
+      palsu "fake-fcm-token"; FCM belum dikonfigurasi - di luar lingkup
+      recovery ini)
+
+Flutter (statis)
+  flutter analyze ........................................ PASS
+      0 error, 0 warning; 88 info (deprecation
+      'package:flutter/material.dart' -> material_ui di file test)
+  flutter test ........................................... PASS
+      254 test lulus ("All tests passed!")
+  flutter build apk --debug .............................. PASS
+      build\app\outputs\flutter-apk\app-debug.apk (18.4s, Gradle 9.5)
+
+Flutter (runtime, emulator sdk gphone64 x86 64 / Android 17 API 37)
+  Startup aplikasi ....................................... PASS
+      `flutter run -d emulator-5554` sukses, aplikasi terpasang dan jalan
+  Splash + pemeriksaan sesi login ........................ PASS
+      SessionGate -> GET /api/auth/me 200 -> Beranda
+      (log server: 21:10:31 /api/auth/me)
+  Penyimpanan sesi autentikasi ........................... PASS
+      token di flutter_secure_storage bertahan setelah force-stop +
+      cold start; aplikasi langsung masuk Beranda
+  Flutter -> Laravel (koneksi) ........................... PASS
+      log server: /api/auth/me, /api/devices, /api/harvests,
+      /api/schedules, /api/settings semuanya dijawab (200/empty list)
+  Dashboard (Beranda) .................................... PASS
+      "Selamat datang di SmartHydro", empty state jujur
+      "Belum ada perangkat" (tanpa data palsu)
+  Navigasi (Kontrol, Jadwal, Statistik, Profil) .......... PASS
+      Keempat tab terbuka dan render normal (diverifikasi screenshot + OCR;
+      Statistik menampilkan rentang 8-14 Des 2026 dari API)
+  Pengaturan (Profil / /api/settings) .................... PASS
+      layar Profil tampil; /api/settings dijawab server
+  Monitoring sensor ...................................... NOT VERIFIED
+      akun yang login (id 37) tidak memiliki perangkat (devices.user_id=23)
+      dan tabel sensor_readings kosong -> tidak ada data sensor nyata untuk
+      ditampilkan; tidak membuat data palsu
+  Manajemen perangkat (daftar + empty state) ............. PASS
+      Manajemen Perangkat memuat data dari /api/devices (kosong = jujur)
+  Tambah/hubungkan perangkat ............................. NOT VERIFIED
+      butuh perangkat fisik ESP32; tidak diuji
+  Notifikasi (layar + data) .............................. NOT VERIFIED
+      route & backend test PASS, tetapi akun ini tidak punya notifikasi
+      nyata sehingga layar tidak bisa diverifikasi berisi data
+  Login lewat UI aplikasi ................................ NOT VERIFIED
+      kredensial 4 akun asli tidak boleh dipakai/ditebak, dan membuat akun
+      uji di database utama dilarang. Yang terverifikasi: endpoint login
+      nyata menjawab 422 untuk password salah, dan widget test alur
+      register/session lulus.
+  Registrasi lewat UI aplikasi ........................... NOT VERIFIED
+      alasan sama (tidak membuat akun baru di DB utama); backend
+      register/login sudah PASS di phpunit
+  Logout lewat UI aplikasi ............................... NOT VERIFIED
+      tombol Keluar akan mencabut token sesi nyata yang sedang aktif;
+      logout sudah PASS di backend test
+  Hot Reload ............................................. PASS
+      "Reloaded 0 libraries in 283ms"
+  Hot Restart ............................................ PASS
+      "Restarted application in 5.451ms", aplikasi kembali ke Beranda
+  Build + runtime di emulator ............................ PASS
+      APK debug terpasang dan berjalan dari `flutter run`
+  HP fisik Android ....................................... NOT VERIFIED
+      tidak ada perangkat terhubung (flutter devices: hanya emulator +
+      desktop + web)
+
+================================================================
+7. STATUS ANDROID STUDIO
+================================================================
+  Flutter SDK ........................ PASS  C:\development\flutter, Flutter 3.50.2
+  Dart SDK ........................... PASS  Dart 3.14.2 (bundled)
+  Plugin Flutter (flutter-intellij) .. PASS  terpasang di
+      C:\Users\ASUS\AppData\Roaming\Google\AndroidStudio2026.2.3\plugins\flutter-intellij
+  Plugin Dart ........................ PASS  ...\plugins\Dart
+  Android Studio ..................... PASS  C:\Program Files\Android\Android Studio
+      (project berhasil dibuka: judul window "mobile_app - main.dart [mobile_app]")
+  Android SDK ........................ PASS  C:\Users\ASUS\AppData\Local\Android\Sdk (36.0.0)
+  Gradle ............................. PASS  wrapper gradle-9.5.0-all, JVM dari JBR
+      Android Studio (bukan Java 1.8 di PATH); assembleDebug sukses
+  Dependencies Flutter ............... PASS  flutter pub get OK (build sukses)
+  Run/Debug Configuration ............ PASS  dua konfigurasi tersedia:
+      "main.dart" (default, emulator) dan "main.dart (HP fisik LAN)"
+  Emulator Android ................... PASS  AVD "Medium Phone API 37.0" tersedia
+  Running devices .................... PASS  emulator-5554 aktif
+  Hot Reload / Hot Restart ........... PASS  keduanya diuji
+  Klik tombol Run di GUI Android Studio  NOT VERIFIED
+      Project terbuka dan siap; percobaan mengirim tombol Run secara
+      otomatis ditolak (butuh persetujuan Anda). Jalankan manual: pilih
+      device emulator-5554 lalu tekan Shift+F10.
+
+Catatan flutter doctor: kategori "Android toolchain" masih [!] karena
+cmdline-tools tidak ada dan status lisensi Android SDK "unknown"; "Visual
+Studio" [!] karena workload C++ belum lengkap. Keduanya TIDAK menghalangi
+build/run Android (APK debug sukses), jadi tidak diinstal ulang sesuai aturan.
+
+================================================================
+8. STATUS EMULATOR & HP FISIK
+================================================================
+  Emulator ........................... PASS
+      sdk gphone64 x86 64, Android 17 (API 37), emulator-5554
+      aplikasi run, login sesi lama dipulihkan, 4 tab navigasi jalan
+  HP fisik ........................... NOT VERIFIED
+      tidak ada perangkat terhubung saat pengujian (adb devices: hanya
+      emulator-5554)
+  Alamat API ......................... PASS (emulator) / NOT VERIFIED (HP)
+      Emulator: http://10.0.2.2:8000/api (default ApiConfig.baseUrl)
+      HP fisik: http://192.168.1.4:8000/api (Wi-Fi) atau
+                http://192.168.1.2:8000/api (Ethernet) - IP diperiksa hari
+                ini dengan Get-NetIPAddress, bukan IP lama. Akses dari HP
+                belum diuji karena perangkat tidak ada.
+
+================================================================
+9. STATUS GIT & GITHUB
+================================================================
+  HEAD sebelum/sesudah ................ 4c8da8c
+      "feat(iot): secure ESP32 API and complete B12 integration hardening"
+  origin/master ....................... 4c8da8c (identik - tidak ada
+      commit tertinggal, tidak ada force push)
+  Perubahan kode aplikasi ............. tidak ada (file tracked bersih);
+      karena itu tidak dibuat commit untuk kode.
+  File baru yang di-commit ............ scripts/start_backend.bat,
+      CARA_MENJALANKAN_APLIKASI.txt, system_recovery_report.txt
+      (lihat bagian 10 catatan commit di bawah)
+  File sensitif ....................... tidak ada yang ikut ter-commit:
+      .env tidak berubah dan tidak di-stage; .idea/ diabaikan .gitignore;
+      tidak ada password/token/APP_KEY di script maupun laporan.
+
+================================================================
+10. CARA PALING MUDAH MENJALANKAN APLIKASI KEMBALI
+================================================================
+A. Backend (sekali klik):
+   1. Exit Laragon dari tray (penting: Laragon bisa mematikan MySQL).
+   2. Dobel-klik D:\SMART-HYDROPONIC\scripts\start_backend.bat
+      -> MySQL nyala (datadir lama) + Laravel API di port 8000.
+   3. Cek: http://127.0.0.1:8000/api/auth/me harus menjawab 401
+      {"message":"Unauthenticated."}
+
+B. Aplikasi (Android Studio):
+   1. File > Open > D:\SMART-HYDROPONIC\mobile_app
+   2. Pilih device "sdk gphone64 x86 64 (emulator-5554)".
+   3. Run configuration "main.dart" untuk emulator, atau
+      "main.dart (HP fisik LAN)" untuk HP (IP 192.168.1.4 hari ini).
+   4. Klik Run / Shift+F10. Hot Reload: Ctrl+\, Hot Restart: Ctrl+Shift+\.
+
+C. Kalau MySQL mati lagi / muncul "Unknown database":
+   Pastikan my.ini berisi datadir="D:/Laragon/data/mysql-8", tutup Laragon,
+   lalu jalankan start_backend.bat lagi. JANGAN membuat database baru dan
+   JANGAN migrate:fresh.
+
+Detail lengkap ada di D:\SMART-HYDROPONIC\CARA_MENJALANKAN_APLIKASI.txt
+
+================================================================
+11. KENDALA YANG BELUM DISELESAIKAN
+================================================================
+1. HP fisik belum diuji - tidak ada perangkat terhubung (NOT VERIFIED).
+   Perlu: kabel USB + izin USB debugging + izin php di Windows Firewall.
+2. Login/registrasi/logout lewat UI aplikasi belum diuji ujung-ke-ujung
+   karena kredensial akun asli tidak dipakai dan pembuatan akun uji di
+   database utama dilarang. Backend ketiganya sudah lulus di phpunit.
+3. Layar monitoring sensor dan notifikasi belum bisa diverifikasi berisi
+   data nyata: akun yang login tidak punya perangkat (devices.user_id=23,
+   akun login id=37) dan sensor_readings kosong sejak awal.
+4. Laragon dan MySQL manual masih berebut port 3306. Untuk saat ini
+   laragon.exe dihentikan. Solusi permanen (mis. MySQL sebagai Windows
+   service atau MySQL dikelola sepenuhnya oleh Laragon) belum dibuat karena
+   memerlukan instalasi/perubahan sistem -> butuh persetujuan Anda.
+5. flutter doctor: cmdline-tools Android SDK tidak ada dan status lisensi
+   "unknown"; workload C++ Visual Studio tidak lengkap. Tidak menghalangi
+   build Android; tidak ada instalasi ulang dilakukan.
+6. FCM belum dikonfigurasi (project_id/credentials kosong) sehingga push
+   notification hanya bisa diuji di level backend dengan token palsu.
+7. Tombol Run di GUI Android Studio tidak bisa diverifikasi otomatis
+   (aksi GUI ditolak). Perlu satu kali klik manual: Shift+F10.
