@@ -1,0 +1,245 @@
+LAPORAN STABILISASI STARTUP - SMART HYDROPONIC SYSTEM
+Tanggal: 14 Desember 2026, 22:00 (UTC+8)
+Laporan: D:\SMART-HYDROPONIC\system_startup_stability_report.txt
+Lanjutan dari: system_recovery_report.txt (commit 561ebcf)
+
+================================================================
+RINGKASAN
+================================================================
+- MySQL kini punya SATU pengelola tetap: script
+  D:\SMART-HYDROPONIC\scripts\start_backend.bat. Datadir tetap
+  D:\Laragon\data\mysql-8. Instance kosong mysql-8.4 tidak dipakai.
+- Script diuji 4 kali (cold start, idempoten, cold start ulang) dan
+  semuanya PASS setelah satu bug ditemukan+diperbaiki.
+- Database lama utuh: users=4, 28 migrasi, tidak ada data yang dihapus.
+- Login, registrasi, dan logout diuji di UI aplikasi memakai database uji
+  terpisah (smart_hydroponic_test lewat port 8001). Database utama tidak
+  menerima satu pun akun uji (diverifikasi angka).
+- Konfigurasi Android Studio disiapkan terpisah: emulator vs HP fisik.
+
+================================================================
+A. STABILISASI MYSQL & LARAGON
+================================================================
+A.1 Konflik yang diperiksa
+  - laragon.exe (PID 2996) dan mysqld manual sama-sama memakai port 3306.
+  - D:\Laragon\usr\laragon.ini: RunAtStartup=-1, DataDir=D:\Laragon\data.
+    Laragon TIDAK menyalakan MySQL otomatis saat dibuka: setelah
+    laragon.exe dijalankan, port 3306 tetap kosong selama 40 detik
+    (diverifikasi netstat). Jadi Laragon hanya menyalakan MySQL bila
+    tombol Start All / menu MySQL diklik.
+  - Uji berdampingan: mysqld manual (datadir mysql-8) dinyalakan pada
+    21:37:53 saat laragon.exe aktif. Port 3306 tetap hidup terus sampai
+    21:47:45 (10+ menit) dan masih hidup sampai laporan ini ditulis
+    (beberapa kali start/stop berikutnya juga normal).
+  - Satu shutdown tak terduga terjadi pada 20:44:13 (log
+    LAPTOP-T0T6BNJQ.err: "Received SHUTDOWN from user root") ketika
+    laragon.exe masih berjalan. Penyebab pastinya tidak terbukti (tidak
+    ada perintah shutdown dari saya); yang terbukti, laragon.exe yang
+    hanya terbuka TIDAK mematikan mysqld (uji 10 menit bersih).
+    Tindakan pencegahan: jangan memakai Start All/MySQL>Start Laragon.
+
+A.2 Mekanisme yang dipilih (satu pengelola)
+  MySQL dikelola oleh scripts\start_backend.bat (mysqld + my.ini yang
+  datadir-nya sudah benar). Laragon boleh terbuka untuk layanan lain,
+  tetapi tidak dipakai untuk MySQL. Alasan: (a) Start All Laragon tidak
+  bisa diuji/dikendalikan tanpa klik GUI (ditolak saat dicoba, dan aturan
+  Anda melarang mengulang computer_use yang gagal), (b) script sudah
+  terbukti stabil dan bisa diulang, (c) hanya satu proses yang menyentuh
+  port 3306 sehingga tidak ada instance ganda.
+
+A.3 Datadir & konfigurasi
+  - D:\Laragon\bin\mysql\mysql-8.4.3-winx64\my.ini baris:
+        datadir="D:/Laragon/data/mysql-8"
+    (tidak diubah pada sesi ini; sudah benar dari sesi sebelumnya)
+  - Backup sebelum perubahan konfigurasi sesi ini:
+        my.ini.bak_20261214 (sebelum perbaikan datadir)
+        my.ini.bak_stabilize_20261214_2135 (awal sesi ini)
+  - D:\Laragon\data\mysql-8.4 (instance kosong) tidak dipakai, tidak
+    dihapus, tidak diinisialisasi ulang.
+  - Log MySQL manual sekarang ditulis ke: D:\Laragon\data\mysql-8\mysqld.log
+    (dipasang dari script, supaya pesan mysqld tidak muncul di jendela).
+
+A.4 Bukti konfigurasi tetap benar setelah MySQL dimatikan/dinyalakan
+  Diuji 2 siklus penuh:
+  1) mysqladmin -u root shutdown -> port 3306 kosong (0 listener)
+     -> start_backend.bat -> MySQL hidup (PID 14136), migrate:status OK,
+     users=4.
+  2) shutdown lagi -> start_backend.bat -> MySQL hidup (PID 20512),
+     pesan [2/3] "OK - koneksi database dan migrasi terbaca",
+     users=4, database = smart_hydroponic, 28 migrasi [Ran].
+  Tidak ada perubahan konfigurasi setelah restart; datadir tetap mysql-8.
+
+================================================================
+B. SCRIPT STARTUP
+================================================================
+File: D:\SMART-HYDROPONIC\scripts\start_backend.bat
+Isi sekarang (3 langkah + guard):
+  0. PATH dipaksa ke System32 lebih dulu (perbaikan bug, lihat B.2),
+     plus info bila laragon.exe terdeteksi.
+  1. MySQL: hanya dinyalakan bila port 3306 TIDAK listening. Menunggu
+     maksimal 20 detik sambil memeriksa port; kalau gagal -> pesan
+     [GAGAL] + exit 1. Tidak pernah menyalakan instance kedua.
+  2. Verifikasi database: `php artisan migrate:status`. Bila database
+     tidak ada / datadir salah -> cetak pesan [GAGAL] + error Laravel,
+     sarankan cek my.ini, exit 1. Script tidak membuat/menghapus database.
+  3. Laravel API: hanya dinyalakan bila port 8000 tidak listening.
+     Host 0.0.0.0 supaya emulator (10.0.2.2) dan HP LAN bisa akses.
+  Kredensial: TIDAK ADA di script; Laravel membaca backend\.env sendiri.
+  Tambahan: mencetak alamat API emulator + semua IPv4 LAN yang aktif
+  saat itu (tidak memakai IP lama dari file).
+
+B.1 Uji script (semua dijalankan nyata, log tersimpan di D:\SMART-HYDROPONIC\)
+  1. startup_run1.log  -> GAGAL separuh (bug) : `find` dan `timeout`
+     ter-resolve ke biner MSYS/Git Bash, sehingga deteksi Laragon error
+     dan penantian port tidak jalan. MySQL & API tetap hidup karena
+     pengecekan port berhasil walau tanpa menunggu.
+  2. Perbaikan: satu baris `set "PATH=%SystemRoot%\System32;..."`.
+  3. startup_run2.log  -> cold start (MySQL+API mati): PASS.
+     MySQL nyala, [2/3] OK, API nyala di 8000.
+  4. startup_run3_idempotent.log -> dijalankan saat semua sudah hidup:
+     PASS. Output "sudah berjalan ... tidak dijalankan ulang" dan PID
+     tetap sama (14136 / 21868) = tidak ada instance ganda.
+  5. startup_run4_cold.log -> shutdown MySQL lalu jalankan lagi: PASS,
+     output bersih (tanpa pesan mysqld di layar, masuk ke mysqld.log),
+     MySQL PID baru 20512, DB OK.
+
+B.2 Run Configuration Android Studio (terpisah)
+  mobile_app\.idea\runConfigurations\main_dart.xml
+      "main.dart (Emulator)"
+      --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+      deviceId=emulator-5554
+  mobile_app\.idea\runConfigurations\main_hp_fisik.xml
+      "main.dart (HP fisik LAN)"
+      --dart-define=API_BASE_URL=http://192.168.1.4:8000/api
+  IP diperiksa ulang hari ini (Get-NetIPAddress):
+      Wi-Fi 192.168.1.4, Ethernet 192.168.1.2 -> HP hampir pasti di Wi-Fi.
+      Kalau IP berubah, ubah file itu atau jalankan flutter run dengan
+      --dart-define (dicatat di panduan).
+  Kedua file .idea/ diabaikan .gitignore, jadi hanya berlaku di mesin ini.
+
+================================================================
+C. HASIL PENGUJIAN AKHIR
+================================================================
+  MySQL stop + start aman (2 siklus) ....................... PASS
+  Database lama utuh (users=4, 28 migrasi, 24 tabel) ....... PASS
+      users=4, devices=1, tidak ada baris hilang; migrate:status 28 [Ran]
+  Laravel terhubung ke database ............................ PASS
+      /api/auth/me -> 401 Unauthenticated, migrate:status berhasil
+  Migrasi konsisten ........................................ PASS
+      tidak ada migrasi pending; `php artisan test --filter=AuthTest`
+      24 passed (81 assertions) setelah semua perubahan
+  Script idempoten (dijalankan 2x berurutan) ............... PASS
+  Script cold start (MySQL+API mati) ....................... PASS
+  Script tanpa kredensial .................................. PASS
+      dicek manual: tidak ada password/token/APP_KEY di file
+  Aplikasi dibuka dari Android Studio ...................... PASS (sebagian)
+      Project terbuka di Android Studio (window "mobile_app - main.dart"),
+      plugin Dart + flutter-intellij terpasang, Gradle 9.5 assembleDebug
+      sukses, dua run configuration siap. Klik tombol Run lewat GUI TIDAK
+      diuji ulang (ditolak saat dicoba) -> lihat "NOT VERIFIED".
+  Emulator mengakses API ................................... PASS
+      /api/auth/me, /api/devices, /api/schedules, /api/settings,
+      /api/notifications tercatat di log server port 8000 dan 8001
+  Pemeriksaan sesi + dashboard ............................. PASS
+      cold start -> SessionGate -> /api/auth/me 401 (token uji) ->
+      layar Masuk; dengan token valid -> Beranda (diuji sesi sebelumnya
+      pada 21:10 dan sesi uji pada 21:42)
+  Login lewat UI ........................................... PASS
+      layar Masuk, ketik email + password, tap Masuk -> Beranda;
+      server: POST /api/auth/login 200, lalu /api/devices dst.
+  Registrasi lewat UI ...................................... PASS
+      layar Daftar, isi Nama/Email/Kata Sandi/Ulangi -> "Akun berhasil
+      di buat"; server: POST /api/auth/register 201.
+  Logout lewat UI .......................................... PASS
+      Profil > Pengaturan > Keluar > konfirmasi "Keluar" ->
+      POST /api/auth/logout 200 -> kembali ke layar Masuk.
+  Tidak ada data uji di database utama ..................... PASS
+      main: users=4, akun uji=0
+      test: users=2, akun uji=2 (smart_hydroponic_test)
+  Notifikasi (layar) ....................................... PASS
+      Profil > Notifikasi: /api/notifications dijawab server, tampil
+      empty state jujur "Belum ada notifikasi".
+  Monitoring sensor ........................................ NOT VERIFIED
+      akun/perangkat tidak punya data sensor (sensor_readings=0, device
+      milik akun lain); tidak ada data palsu yang dibuat.
+  HP fisik Android ......................................... NOT VERIFIED
+      adb devices: hanya emulator-5554; tidak ada perangkat fisik.
+  Klik tombol Run di GUI Android Studio .................... NOT VERIFIED
+      aksi GUI ditolak; tidak diulang. Siap diuji dengan satu klik.
+  Ketersediaan "Start All" Laragon ......................... NOT VERIFIED
+      tombol GUI tidak bisa diuji tanpa klik; karena itu Laragon tidak
+      dijadikan pengelola MySQL.
+
+Catatan: APK debug di emulator sudah dibangun ulang dengan API default
+(http://10.0.2.2:8000/api) dan dipasang; aplikasi sekarang menampilkan
+layar Masuk karena token sesi uji sudah tidak berlaku di database utama.
+Login sekali dengan akun Anda untuk kembali ke Beranda.
+
+================================================================
+D. FILE YANG DIUBAH / DITAMBAH PADA SESI INI
+================================================================
+DIUBAH (repo):
+  D:\SMART-HYDROPONIC\scripts\start_backend.bat
+      - guard PATH (bug MSYS), polling port 20s + pesan [GAGAL],
+      - verifikasi database via migrate:status, label [1/3][2/3][3/3],
+      - mysqld menulis log ke data\mysql-8\mysqld.log,
+      - info Laragon + exit code 0/1.
+  D:\SMART-HYDROPONIC\CARA_MENJALANKAN_APLIKASI.txt
+      - alur baru (Laragon boleh terbuka, jangan Start All),
+      - dua run configuration, catatan deviceId emulator-5554,
+      - troubleshooting baru + lokasi log MySQL.
+  D:\SMART-HYDROPONIC\system_startup_stability_report.txt (laporan ini)
+
+DIUBAH (lokal mesin, di luar repo / .gitignore):
+  mobile_app\.idea\runConfigurations\main_dart.xml    (deviceId + dart-define)
+  mobile_app\.idea\runConfigurations\main_hp_fisik.xml (tidak berubah isi;
+      IP 192.168.1.4 masih valid hari ini)
+  D:\Laragon\bin\mysql\mysql-8.4.3-winx64\my.ini.bak_stabilize_20261214_2135
+
+DITAMBAH (artefak uji di drive D:, bukan bagian aplikasi):
+  D:\SMART-HYDROPONIC\startup_run1.log .. startup_run4_cold.log
+  D:\Laragon\data\mysql-8\mysqld.log (log MySQL dari script)
+
+Tidak ada file proyek yang dihapus. Tidak ada database dibuat/dihapus.
+Tidak ada data DEMO/sensor palsu ditambahkan.
+
+================================================================
+E. GIT
+================================================================
+  Perubahan kode aplikasi: tidak ada (hanya script, panduan, laporan).
+  File .idea/ diabaikan .gitignore, jadi tidak ikut commit.
+  Pemeriksaan file sensitif: tidak ada .env, password, token, atau APP_KEY
+  di file yang di-commit (script hanya memanggil php artisan; kredensial
+  dibaca Laravel dari .env).
+  Commit + push tanpa force akan dicatat setelah perintah dijalankan;
+  verifikasi akhir: HEAD == origin/master (git rev-parse HEAD dan
+  git ls-remote origin -h refs/heads/master).
+
+================================================================
+F. CARA MENJALANKAN SEHARI-HARI (ringkas)
+================================================================
+1. Dobel-klik D:\SMART-HYDROPONIC\scripts\start_backend.bat
+   (aman diulang; MySQL + API + cek database otomatis).
+2. Android Studio > D:\SMART-HYDROPONIC\mobile_app > pilih
+   "main.dart (Emulator)" > Run (Shift+F10).
+   Untuk HP fisik: sambungkan USB, pilih "main.dart (HP fisik LAN)".
+3. Kalau layar Masuk muncul: login sekali dengan akun Anda.
+Detail + troubleshooting: D:\SMART-HYDROPONIC\CARA_MENJALANKAN_APLIKASI.txt
+
+================================================================
+G. KENDALA YANG BELUM DISELESAIKAN
+================================================================
+1. Start All / MySQL>Start Laragon tidak bisa diuji tanpa klik GUI, jadi
+   Laragon sengaja tidak dipakai untuk MySQL. Bila Anda ingin Laragon
+   menjadi pengelola (mis. MySQL auto-start dari tray), itu perubahan
+   mekanisme yang perlu keputusan Anda dan pengujian manual.
+2. Penyebab satu shutdown 20:44:13 tidak terbukti (tidak ada jejak siapa
+   mengirim SHUTDOWN). Pencegahan sudah dipasang: satu pengelola + log.
+3. HP fisik belum diuji (tidak ada perangkat terhubung).
+4. Monitoring sensor tetap belum bisa diuji karena belum ada data sensor
+   nyata dari perangkat (bukan masalah konfigurasi).
+5. Klik Run di GUI Android Studio belum diverifikasi otomatis (aturan:
+   tidak mengulang percobaan GUI yang ditolak).
+6. flutter doctor masih [!] untuk cmdline-tools Android SDK dan workload
+   C++ Visual Studio; tidak menghalangi build Android, tidak ada instalasi
+   ulang yang dilakukan.

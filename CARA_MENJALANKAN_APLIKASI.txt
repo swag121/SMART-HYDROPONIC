@@ -4,28 +4,40 @@ Semua file ada di drive D:. Tidak ada kredensial di dalam script.
 
 LANGKAH 1 - Nyalakan backend (MySQL + Laravel API)
 --------------------------------------------------
-1. Pastikan Laragon TIDAK sedang berjalan (tray icon Laragon di-Exit).
-   Laragon bisa mematikan MySQL yang dijalankan script.
-2. Dobel-klik:  D:\SMART-HYDROPONIC\scripts\start_backend.bat
-   Script ini otomatis:
-   - menyalakan MySQL dengan datadir lama: D:\Laragon\data\mysql-8 (berisi
-     database smart_hydroponic + akun lama), bila port 3306 belum aktif;
-   - menyalakan Laravel API di http://0.0.0.0:8000 bila port 8000 belum aktif;
-   - menampilkan alamat API untuk emulator dan HP fisik.
-3. Cek cepat (opsional): buka http://127.0.0.1:8000/api/auth/me
+Dobel-klik:  D:\SMART-HYDROPONIC\scripts\start_backend.bat
+Script ini aman dijalankan berulang kali dan:
+  1. menyalakan MySQL HANYA bila port 3306 kosong - datadir tetap
+     D:\Laragon\data\mysql-8 (data asli + akun lama). Tidak pernah membuat
+     instance MySQL kedua.
+  2. memeriksa database smart_hydroponic lewat Laravel (php artisan
+     migrate:status). Kalau datadir salah, script berhenti dengan pesan jelas
+     dan tidak mengubah data apa pun.
+  3. menyalakan Laravel API di http://0.0.0.0:8000 bila port 8000 kosong,
+     lalu menampilkan alamat API emulator + IP LAN laptop saat itu.
+
+Soal Laragon: laragon.exe boleh tetap terbuka (sudah diuji berdampingan
+10+ menit tanpa mengganggu MySQL), TAPI jangan klik "Start All" atau
+"MySQL > Start" di Laragon - MySQL dikelola oleh script ini saja.
+Satu port 3306, satu pengelola.
+Cek cepat (opsional): buka http://127.0.0.1:8000/api/auth/me
    Jawaban yang benar: {"message":"Unauthenticated."}  (HTTP 401)
 
 LANGKAH 2 - Jalankan aplikasi dari Android Studio
 -------------------------------------------------
 1. Buka Android Studio > File > Open > D:\SMART-HYDROPONIC\mobile_app
 2. Tunggu Gradle sync selesai.
-3. Di dropdown device (kanan atas) pilih "sdk gphone64 x86 64 (emulator-5554)".
-4. Pilih run configuration:
-   - "main.dart"                -> untuk emulator (API otomatis http://10.0.2.2:8000/api)
-   - "main.dart (HP fisik LAN)" -> untuk HP fisik (API http://192.168.1.4:8000/api)
-5. Klik tombol Run (segitiga hijau) atau Shift+F10.
-6. Hot Reload: Ctrl+\   |   Hot Restart: Ctrl+Shift+\   (atau ikon di toolbar Debug)
-   Jika mengubah kode native/android -> butuh Run ulang, bukan hot reload.
+3. Pilih run configuration di dropdown (kanan atas):
+   - "main.dart (Emulator)"     -> device emulator-5554,
+                                   API http://10.0.2.2:8000/api
+   - "main.dart (HP fisik LAN)" -> HP fisik,
+                                   API http://192.168.1.4:8000/api
+4. Klik tombol Run (segitiga hijau) atau Shift+F10.
+5. Hot Reload: Ctrl+\   |   Hot Restart: Ctrl+Shift+\
+   Perubahan kode native/android butuh Run ulang, bukan hot reload.
+
+Catatan: konfigurasi "main.dart (Emulator)" terikat ke serial emulator-5554.
+Kalau AVD/serial berubah, pilih device lain di dropdown atau ubah
+<option name="deviceId" ...> di .idea\runConfigurations\main_dart.xml.
 
 LANGKAH 3 - HP fisik (opsional)
 -------------------------------
@@ -40,14 +52,18 @@ LANGKAH 3 - HP fisik (opsional)
 
 KALAU ADA MASALAH
 -----------------
-- "Unknown database 'smart_hydroponic'"  -> MySQL yang jalan memakai datadir yang salah.
-  Jalankan: mysqladmin -u root shutdown  (tak perlu password bila hanya instance baru),
-  lalu dobel-klik scripts\start_backend.bat lagi. Pastikan my.ini berisi
-  datadir="D:/Laragon/data/mysql-8".
+- Script berhenti di "[GAGAL] Laravel tidak bisa memakai database ..."
+  Artinya MySQL hidup dengan datadir yang salah. Jalankan:
+      D:\Laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysqladmin.exe -u root shutdown
+  lalu dobel-klik scripts\start_backend.bat lagi. Pastikan di
+  D:\Laragon\bin\mysql\mysql-8.4.3-winx64\my.ini ada baris:
+      datadir="D:/Laragon/data/mysql-8"
 - Aplikasi berhenti di "Tidak dapat memeriksa sesi" -> backend mati.
   Jalankan scripts\start_backend.bat, lalu tekan "Coba lagi" di HP/emulator.
-- MySQL mati sendiri -> Laragon sedang berjalan atau ada MySQL lain di port 3306.
-  Cek: netstat -ano | findstr :3306
+- MySQL mati sendiri -> cek: netstat -ano | findstr :3306
+  Log MySQL: D:\Laragon\data\mysql-8\mysqld.log
+- Muncul layar Masuk padahal sebelumnya sudah login -> sesi lama sudah dicabut
+  (logout atau sesi uji). Cukup login sekali dengan akun Anda.
 
 YANG JANGAN DILAKUKAN
 ---------------------
