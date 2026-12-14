@@ -65,7 +65,7 @@ dibuat, tidak ada migrate:fresh/reset/wipe.
   schedules, notifications, notification_deliveries,
   notification_preferences, user_fcm_tokens, settings, plants, harvests,
   care_logs, device_status_logs, migrations, sessions, cache, jobs, dll (24).
-- migrate:status: 29 migrasi, semuanya [Ran] - konsisten, tidak ada yang
+- migrate:status: 28 migrasi, semuanya [Ran] - konsisten, tidak ada yang
   pending.
 - Data: users=4, devices=1, personal_access_tokens=33, settings=0,
   sensor_readings=0, plants=0.
@@ -84,7 +84,7 @@ dibuat, tidak ada migrate:fresh/reset/wipe.
    (Satu baris; port, buffer, dan opsi lain tidak diubah.)
 3. MySQL dijalankan ulang dengan my.ini tersebut; verifikasi:
    - show databases -> smart_hydroponic ada kembali
-   - php artisan migrate:status -> 29 migrasi [Ran]
+   - php artisan migrate:status -> 28 migrasi [Ran]
 4. laragon.exe dihentikan agar tidak mematikan mysqld lagi.
 5. Laravel API dijalankan: php artisan serve --host=0.0.0.0 --port=8000
    (host 0.0.0.0 supaya bisa diakses emulator 10.0.2.2 dan HP fisik via LAN).
@@ -122,7 +122,7 @@ Tidak ada file proyek yang dihapus.
 ================================================================
 Backend
   Laravel -> MySQL (koneksi + skema) ....................... PASS
-      php artisan migrate:status: 29 migrasi [Ran]
+      php artisan migrate:status: 28 migrasi [Ran]
   Laravel test suite ...................................... PASS
       php artisan test: 170 passed (695 assertions), 9.46s
       (termasuk AuthTest register/login/logout, CareLogTest,
@@ -246,10 +246,11 @@ build/run Android (APK debug sukses), jadi tidak diinstal ulang sesuai aturan.
 ================================================================
 9. STATUS GIT & GITHUB
 ================================================================
-  HEAD sesudah ........................ a48f25c
-      "docs(recovery): laporkan pemulihan MySQL/Laravel + script startup & panduan"
-  origin/master ....................... a48f25c (pushed tanpa force:
-      4c8da8c..a48f25c master -> master; diverifikasi dengan git ls-remote)
+  HEAD & origin/master ................ sinkron/identik, commit terakhir
+      "docs(recovery): laporan pemulihan + script startup & panduan"
+      riwayat: 4c8da8c (sebelum recovery) -> a48f25c -> 21add74 -> commit
+      laporan final ini. Push tanpa --force, diverifikasi dengan
+      git ls-remote (HEAD == origin/master).
   Perubahan kode aplikasi ............. tidak ada (file tracked bersih);
       jadi tidak ada commit untuk kode Laravel/Flutter.
   File baru yang di-commit ............ scripts/start_backend.bat,
