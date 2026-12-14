@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticateDevice;
 use App\Http\Middleware\ForceJsonResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // (kalau tidak: 500 "Route [login] not defined" alih-alih 401).
         $middleware->api(prepend: [
             ForceJsonResponse::class,
+        ]);
+
+        $middleware->alias([
+            'device.auth' => AuthenticateDevice::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

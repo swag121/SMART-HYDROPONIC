@@ -106,20 +106,22 @@ class DeviceController extends Controller
             'parameters' => 'sometimes|array',
         ]);
 
-        // Record command to device status log
-        $device->statusLog()->create([
+        // Masuk antrean: perangkat yang mengambil dan mengakui, bukan server.
+        $log = $device->statusLog()->create([
             'command' => $validated['command'],
             'parameters' => $validated['parameters'] ?? [], // cast 'array' pada model yang meng-encode JSON
             'initiated_by' => 'user',
-            'status' => 'command_sent',
+            'status' => 'pending',
+            'expires_at' => now()->addMinutes(\App\Http\Controllers\DeviceApiController::COMMAND_TTL_MINUTES),
         ]);
 
         return response()->json([
-            'message' => 'Perintah kontrol diterima dan akan dikirim ke perangkat',
+            'message' => 'Perintah masuk antrean. Relay belum berubah sampai perangkat mengambil dan mengakui perintah.',
             'command' => $validated['command'],
             'device_id' => $device->id,
-            'status' => 'command_sent',
-            'note' => 'Status aktual perangkat bergantung pada status koneksi ESP32 secara langsung',
-        ]);
+            'command_id' => $log->id,
+            'status' => 'pending',
+            'expires_at' => $log->expires_at->toIso8601String(),
+        ], 202);
     }
 }

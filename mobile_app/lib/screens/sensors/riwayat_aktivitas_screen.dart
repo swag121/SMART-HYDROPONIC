@@ -244,7 +244,7 @@ class _RiwayatAktivitasScreenState extends State<RiwayatAktivitasScreen> {
           color: DColor.green,
         ),
       ),
-      DText(log.status.isEmpty ? 'Status perangkat' : log.status,
+      DText(log.statusLabel,
           x: 96, y: y + 17, width: 180, size: 12.5, weight: FontWeight.w600,
           color: DColor.cardTitle),
       DText(log.message ?? log.command ?? 'Tanpa keterangan',

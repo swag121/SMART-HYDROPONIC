@@ -28,6 +28,18 @@ class ActivityLog {
         loggedAt: DateTime.tryParse(json['logged_at']?.toString() ?? ''),
       );
 
+  /// Status mentah server → label Indonesia. `pending` bukan keberhasilan:
+  /// relay baru berubah setelah perangkat mengakui perintah (B12.2).
+  String get statusLabel => switch (status) {
+        '' => 'Status perangkat',
+        'pending' => 'Menunggu perangkat',
+        'command_sent' => 'Menunggu perangkat', // baris lama sebelum antrean B12.1
+        'acknowledged' => 'Dikonfirmasi perangkat',
+        'failed' => 'Gagal di perangkat',
+        'expired' => 'Kedaluwarsa',
+        _ => status,
+      };
+
   /// Label pelaku pada kartu desain: "Pelaku: Admin Kebun" / "SmartHydro System".
   String get pelakuLabel => switch (initiatedBy) {
         'user' => 'Admin Kebun',

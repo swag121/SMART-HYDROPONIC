@@ -13,11 +13,15 @@ class DeviceStatusLog extends Model
         'command',
         'parameters',
         'initiated_by',
+        'expires_at',
+        'acknowledged_at',
     ];
 
     protected $casts = [
         'logged_at' => 'datetime',
         'parameters' => 'array',
+        'expires_at' => 'datetime',
+        'acknowledged_at' => 'datetime',
     ];
 
     public function device()

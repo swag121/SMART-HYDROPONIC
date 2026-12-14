@@ -80,7 +80,8 @@ class ApiClient {
           .post(uri, headers: _headers(token), body: jsonEncode(body))
           .timeout(const Duration(seconds: 10));
 
-      if (response.statusCode != 200 && response.statusCode != 201) {
+      // 202 = perintah kontrol masuk antrean (belum dieksekusi perangkat).
+      if (![200, 201, 202].contains(response.statusCode)) {
         throw ApiException(
           'Server menolak permintaan (${response.statusCode})',
           response.statusCode,
@@ -98,7 +99,6 @@ class ApiClient {
     }
   }
 
-  
   Future<dynamic> put(String path, {Object? body, String? token}) async {
     _blockInPreview('PUT', path);
     final uri = Uri.parse('$baseUrl$path');

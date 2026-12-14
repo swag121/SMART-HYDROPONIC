@@ -2,7 +2,7 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 14 Desember 2026 · Tahap B11 (audit final 55 desain) · **Git: HEAD = origin/master = `b0ef1a0`** (B10 sudah di-push) · perubahan B11 **belum di-commit**
+Diperbarui: 14 Desember 2026 · Tahap B12.2 (hardening keamanan + integrasi) · **Git: HEAD = origin/master = `3c507aa`** · perubahan B12/B12.1/B12.2 **belum di-commit**
 
 ## Ringkasan status
 
@@ -133,6 +133,10 @@ Kolom: **PNG** · tujuan · rute · UI · backend · integrasi · visual · resp
 | Notifikasi per perangkat | FCM token + preferensi | perangkat notifikasi, detail peringatan |
 | Reset password | `POST /auth/forgot-password` (OTP), `POST /auth/verify-otp`, `POST /auth/reset-password` | Lupa Password, OTP, Buat Pw baru, Pw berhasil diganti, OTP Lup Pw |
 | Analitik AI | layanan analisis/PID | Analisis AI · Kebun Mary |
+| Autentikasi perangkat | kolom `device_secret` + header `X-Device-Key` pada `POST /sensor-readings` — **selesai B12.1** (`api_key_hash`) | ingest aman |
+| Perintah perangkat | `GET /device/commands` + `POST /device/commands/{id}/ack` — **selesai B12.1** | kontrol pompa sampai ke relay (butuh firmware) |
+| Konfigurasi perangkat | `GET /device/config` (ambang) + `GET /device/schedules` — **selesai B12.1** | otomatisasi di sisi ESP32 |
+| Heartbeat | `POST /device/heartbeat` — **selesai B12.1**; offline otomatis 5 menit via scheduler — **selesai B12.2** | status online/offline jujur |
 
 ## Aturan pembaruan tracker
 Setiap selesai satu tahap: ubah kolom UI/Backend/Integrasi/Visual/Responsif untuk baris yang
@@ -140,18 +144,77 @@ tersentuh, tambahkan berkas bukti screenshot, perbarui tanggal dan ringkasan, la
 tahap untuk persetujuan commit. Aplikasi tidak dinyatakan selesai selama masih ada baris
 dengan UI `BELUM`/`Sebagian`.
 
-## Status pengujian terakhir (B11, 14 Des 2026 07:20)
-- `flutter analyze lib test`: 88 info deprecation, 0 error, 0 warning
-- `flutter test`: 250 lulus
-- `php artisan test`: 130 lulus (480 asersi)
+## Status pengujian terakhir (B12.2, 14 Des 2026 15:10 WIB)
+- `php artisan test`: 170 lulus (695 asersi)
+- `flutter analyze`: 88 info deprecation, 0 error, 0 warning
+- `flutter test`: 254 lulus
+- `flutter build apk --debug`: sukses
+- Perangkat: 401 tanpa/salah/dicabut, 403 device_id lain, 422 payload kosong/
+  field asing/non-UTC, 409 timestamp beda nilai, 429 lewat kuota,
+  `devices:mark-offline` menurunkan status, heartbeat memulihkan
+- `git diff --cached` kosong; perubahan B12 + B12.1 + B12.2 belum di-commit
 - Emulator: login, beranda, manajemen perangkat, ganti nama, hapus perangkat +
-  "Perangkat berhasil dihapus", UI Preview 55 entri
-- `git diff --cached` kosong; B11 belum di-commit
-- `flutter build apk --debug`: sukses, terpasang di emulator 1080x2400 @420
+  "Perangkat berhasil dihapus", UI Preview 55 entri (B11)
+- Emulator (B11): APK debug terpasang 1080x2400 @420
 - `curl`: POST /devices 201, PUT 200, DELETE 200, GET /schedules 200, POST /schedules 201,
   PUT /devices/6/sensor-settings 200 (3 baris), GET 200
 
 ## Riwayat tahap
+
+### Tahap B12.2 — hardening keamanan & penyempurnaan integrasi · 14 Des 2026
+- Flutter: `ApiClient.post` menerima 202 (tes), pesan kontrol jujur
+  “Menunggu konfirmasi perangkat — pompa belum tentu mati”; label kartu Kontrol
+  tidak lagi “terkirim” dengan titik hijau, dan tidak ada UI yang mengklaim
+  relay berubah.
+- Rate limit per perangkat (bukan per IP): ingest 30/menit, heartbeat 12/menit,
+  polling 60/menit, ack 30/menit; 429 + `Retry-After`.
+- Validasi ingest: payload kosong & field asing ditolak 422, rentang/tipe,
+  `recorded_at` wajib UTC (offset 0), maks 5 menit ke depan / 7 hari ke
+  belakang; retry identik 200, nilai beda 409.
+- Offline otomatis: `Device::OFFLINE_AFTER_MINUTES = 5`,
+  `php artisan devices:mark-offline` tiap menit lewat scheduler; request
+  invalid tidak menandai online; heartbeat memulihkan.
+- Riwayat Aktivitas: status mentah server (`pending`/`acknowledged`/`expired`)
+  tidak lagi bocor ke UI — label “Menunggu perangkat”, “Dikonfirmasi perangkat”,
+  “Kedaluwarsa”; tes regresi di `settings_screens_test`.
+- Tes: PHP 170 lulus (695 asersi; +11 payload, +4 rate limit, +6 offline),
+  Flutter 254 lulus, analyze 88 info/0 error, APK debug sukses; verifikasi
+  ulang 31 pemeriksaan `curl` (401/403/404/409/422/429/202/200/201).
+- Laporan: `TAHAP_B12_2_INTEGRATION_HARDENING_REPORT.md`. Belum di-commit.
+
+### Tahap B12.1 — pengamanan API ESP32 · 14 Des 2026
+- Kredensial perangkat: `devices.api_key_hash` (SHA-256, unique) + header
+  `X-Device-Key`; middleware `device.auth` terpisah dari Sanctum. Terbit/rotasi/
+  cabut lewat `php artisan device:key {id} [--revoke]`; key tidak pernah masuk
+  API response (`$hidden`) atau log.
+- `POST /sensor-readings` ditutup untuk request tanpa key; identitas dari key,
+  `device_id` lain → 403; retry `recorded_at` sama → 200 tanpa baris kedua
+  (unique `device_id, recorded_at`).
+- Endpoint perangkat baru: `/device/me`, `/device/heartbeat`, `/device/config`,
+  `/device/schedules`, `/device/commands`, `/device/commands/{id}/ack`.
+- Kontrol pompa: `POST /devices/{id}/control` → 202 `pending` + `expires_at`
+  (5 menit); status `pending/acknowledged/failed/expired`; ack idempoten; relay
+  tidak pernah dianggap berubah tanpa ack perangkat.
+- Kontrak: `docs/API_CONTRACT_ESP32.md` (auth, payload, timestamp, error, retry,
+  status, batasan).
+- Tes: PHP 149 lulus (539 asersi), Flutter 251 lulus, analyze 88 info/0 error,
+  APK debug sukses; `DeviceAuthTest` 17 tes mencakup semua skenario wajib.
+- Laporan: `TAHAP_B12_1_DEVICE_AUTH_API_REPORT.md`. Belum di-commit.
+
+### Tahap B12 — audit integrasi ESP32 ↔ Laravel ↔ MySQL ↔ Flutter · 14 Des 2026
+- Rantai ingest nyata: `POST /api/sensor-readings` (tanpa token) → MySQL →
+  `GET /api/sensor-readings?device_id=` dibaca Flutter. Diuji dengan curl.
+- Diperbaiki: (1) sesi MySQL `+00:00` — `recorded_at`/`logged_at` tadinya 8 jam
+  di depan `created_at` (jam di Beranda, jendela grafik, cek bacaan basi ikut
+  melenceng); (2) ingest kini menandai perangkat `online` + `last_seen`
+  (sebelumnya tetap `offline` walau data mengalir); (3) `age_days` tanaman
+  kurang 1 hari (bug lama, terbukti gagal di HEAD tanpa perubahan B12).
+- Celah P0 (menunggu keputusan): ingest tanpa autentikasi perangkat (POST untuk
+  `device_id` milik pengguna lain dijawab 201); perintah kontrol hanya ditulis
+  ke `device_status_logs` dan tidak bisa diambil ESP32; jadwal/ambang tidak
+  bisa dibaca perangkat; belum ada firmware maupun `docs/API_CONTRACT_ESP32.md`.
+- Tes: PHP 131 lulus (484 asersi), +1 tes ingest. Flutter tidak diubah.
+- Laporan: `TAHAP_B12_INTEGRASI_AUDIT_REPORT.md`. Belum di-commit.
 
 ### Tahap B11 — audit final 55 desain · 14 Des 2026
 - Seluruh 55 PNG dicocokkan dengan katalog dan kode; 42 selesai / 13 sebagian /
@@ -165,6 +228,7 @@ dengan UI `BELUM`/`Sebagian`.
   backend "ada" — sebenarnya belum ada endpoint.
 - Laporan: `TAHAP_B11_FINAL_UI_FUNCTIONAL_AUDIT_REPORT.md`.
 - Tes: PHP 130 lulus (480 asersi), Flutter 250 lulus, analyze 0 error/0 warning.
+- Di-push: `3c507aa` (`fix(app): complete B11 UI ...`, 16 berkas).
 
 ### Tahap B10 — Analisis AI · 14 Des 2026
 - UI `AnalisisAiScreen` dari PNG 412x2258: ringkasan AI, kondisi 4 sensor,

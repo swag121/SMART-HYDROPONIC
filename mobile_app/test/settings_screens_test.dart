@@ -197,5 +197,32 @@ void main() {
       expect(find.text('Perangkat terhubung'), findsNothing);
       expect(find.text('Pompa dinyalakan'), findsOneWidget);
     });
+
+    testWidgets('perintah antrean tidak tampil seolah sudah berhasil',
+        (tester) async {
+      final rows = [
+        ActivityLog(
+          id: 3,
+          deviceId: 1,
+          status: 'pending',
+          command: 'pompa_off',
+          initiatedBy: 'user',
+          loggedAt: DateTime.now(),
+        ),
+      ];
+      await pump(
+          tester, RiwayatAktivitasScreen(activityService: _AktivitasFake(rows)));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Enum mentah server tidak boleh bocor ke UI, dan "pending" bukan sukses.
+      expect(find.text('Menunggu perangkat'), findsOneWidget);
+      expect(find.text('pending'), findsNothing);
+      expect(find.text('Dikonfirmasi perangkat'), findsNothing);
+
+      expect(const ActivityLog(id: 4, deviceId: 1, status: 'expired').statusLabel,
+          'Kedaluwarsa');
+      expect(const ActivityLog(id: 5, deviceId: 1, status: 'online').statusLabel,
+          'online');
+    });
   });
 }

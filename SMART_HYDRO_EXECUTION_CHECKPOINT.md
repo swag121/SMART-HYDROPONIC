@@ -1,12 +1,102 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 14 Desember 2026, 07:20 (setelah Tahap B11 — audit final 55 desain)
+Diperbarui: 14 Desember 2026, 15:10 (B12.2 diverifikasi ulang; belum di-commit)
 
 ## Tahap terakhir
 
-**Tahap B11: audit final 55 desain selesai (belum di-commit).**
+**Tahap B12.2: hardening keamanan & penyempurnaan integrasi — selesai di working
+tree, belum di-commit.**
+
+- Flutter: pesan kontrol & label kartu “Menunggu konfirmasi perangkat”, tidak
+  ada klaim relay berubah; `ApiClient.post` menerima 202 (tes). Riwayat
+  Aktivitas memakai label Indonesia (`pending` → “Menunggu perangkat”,
+  `acknowledged` → “Dikonfirmasi perangkat”, `expired` → “Kedaluwarsa”).
+- Rate limit per perangkat: ingest 30/menit, heartbeat 12/menit, polling
+  60/menit, ack 30/menit → 429 + `Retry-After`.
+- Validasi ingest: payload kosong/field asing/rentang/timestamp non-UTC → 422;
+  retry identik 200; timestamp sama nilai beda → 409.
+- Offline otomatis 5 menit (`devices:mark-offline`, scheduler tiap menit);
+  request invalid tidak menandai online; heartbeat memulihkan.
+- Tes: PHP 170 lulus (695 asersi), Flutter 254 lulus, analyze 88 info / 0 error,
+  APK debug sukses; 31 pemeriksaan `curl` ke server lokal lulus (401/403/404/
+  409/422/429/202/200/201). DB dev bersih: users=4, devices=1, readings=0, logs=0.
+- Laporan: `TAHAP_B12_2_INTEGRATION_HARDENING_REPORT.md`.
+
+**Tahap B12.1: pengamanan API ESP32 — selesai di working tree, belum di-commit.**
+
+- Kredensial perangkat: `devices.api_key_hash` (SHA-256, unique), header
+  `X-Device-Key`, middleware `device.auth` terpisah dari Sanctum.
+  Terbit/rotasi/cabut: `php artisan device:key {id} [--revoke]` (bukan API).
+- `POST /api/sensor-readings` kini wajib key; identitas dari key; `device_id`
+  lain → 403; retry `recorded_at` sama → 200 tanpa duplikat
+  (unique `device_id, recorded_at`).
+- Endpoint perangkat: `/device/me`, `/device/heartbeat`, `/device/config`,
+  `/device/schedules`, `/device/commands`, `/device/commands/{id}/ack`.
+- Kontrol pompa: `POST /devices/{id}/control` → 202 `pending` + `expires_at`
+  (5 menit); status `pending/acknowledged/failed/expired`; ack idempoten; relay
+  tidak dianggap berubah tanpa ack perangkat.
+- Kontrak: `docs/API_CONTRACT_ESP32.md`.
+- Tes: PHP 149 lulus (539 asersi; `DeviceAuthTest` 17 tes), Flutter 251 lulus,
+  analyze 88 info / 0 error, APK debug sukses. DB dev bersih: users=4,
+  devices=1, readings=0, logs=0.
+- Laporan: `TAHAP_B12_1_DEVICE_AUTH_API_REPORT.md`.
+
+**Tahap B12: audit integrasi ESP32 ↔ Laravel ↔ MySQL ↔ Flutter — selesai di
+working tree, belum di-commit.**
+
+- Rantai ingest terbukti nyata: `POST /api/sensor-readings` (tanpa token) →
+  MySQL → `GET /api/sensor-readings?device_id=` → dibaca Flutter.
+- 3 bug diperbaiki: sesi MySQL `+00:00` (`recorded_at`/`logged_at` tadinya 8 jam
+  di depan), ingest menandai perangkat `online` + `last_seen`, `age_days`
+  tanaman kurang 1 hari (bug lama, gagal juga di HEAD `3c507aa`).
+- Celah P0 menunggu keputusan: ingest tanpa autentikasi perangkat; perintah
+  kontrol tidak bisa diambil ESP32; jadwal/ambang tidak bisa dibaca perangkat;
+  belum ada firmware dan `docs/API_CONTRACT_ESP32.md`.
+- Tes: PHP 131 lulus (484 asersi). Flutter tidak diubah.
+- Laporan: `TAHAP_B12_INTEGRASI_AUDIT_REPORT.md`.
+- Berkas berubah: `backend/config/database.php`,
+  `backend/app/Http/Controllers/SensorReadingController.php`,
+  `backend/app/Http/Resources/PlantResource.php`,
+  `backend/tests/Feature/SensorReadingAccessTest.php` + 3 dokumen. DB bersih:
+  users=4, devices=1, readings=0.
+
+**Tahap B11 selesai dan sudah di-push: `3c507aa`**
+(`fix(app): complete B11 UI and functional audit improvements`, 16 berkas,
+b0ef1a0..3c507aa, tanpa force push). HEAD == origin/master == `3c507aa`.
 Laporan: `TAHAP_B11_FINAL_UI_FUNCTIONAL_AUDIT_REPORT.md`.
-B10 sudah di-push: `b0ef1a0` (`feat(ai): implement sensor analysis screen and API`).
+Working tree bersih: 0 berkas berubah, 72 berkas untracked lama (backup/,
+design_audit/, consolidation/, visual_check/, laporan lama) — sengaja tidak
+di-commit dan tidak dihapus.
+
+### Pekerjaan berikutnya (belum dimulai, menunggu persetujuan)
+0. ~~P0 B12: autentikasi perangkat + endpoint perintah/config/heartbeat~~ —
+   **selesai B12.1**; ~~rate limit & offline otomatis~~ — **selesai B12.2**.
+   Sisa: firmware ESP32 (pin/relay belum dikonfirmasi) dan UI pemilik untuk
+   mencetak/mencabut key (sekarang lewat CLI).
+1. Backend reset password: `POST /auth/forgot-password` (OTP),
+   `POST /auth/verify-otp`, `POST /auth/reset-password` — membebaskan 5 desain
+   (Lupa Password, OTP, OTP Lup Pw, Buat Pw baru, Pw berhasil diganti).
+2. Telemetri perangkat: migrasi + endpoint `connected_ssid`/`rssi`/`battery`/
+   `firmware_version` — membebaskan `detail perangkat bibit.png`.
+3. Firmware ESP32 pembaca sensor (pH/TDS/suhu/kelembapan) + relay pompa — satu-
+   satunya jalan menaikkan 23 desain berstatus "perlu ESP32".
+4. Provisioning Wi-Fi (`POST /devices/{id}/wifi`) dan OTA (`/devices/{id}/firmware`)
+   setelah ESP32 punya endpoint lokal — membebaskan 9 desain Wi-Fi/Firmware.
+5. Layanan AI hanya bila penyedia/kunci tersedia; sampai itu `available:false`.
+6. Pemeriksaan mata atas `design_audit/b11/banding_*.png` (median Δy 1,7-4,1 px,
+   metrik histogram 0,064-0,125) untuk koreksi piksel kecil.
+7. Tinjau `consolidation/` (152 KB patch lama B1/B2); hapus/arsipkan bila disetujui.
+8. Pertimbangkan hapus `mobile_app/lib/screens/tabs/coming_soon_screen.dart`
+   (tidak dipakai di mana pun) dan tambah tombol kembali di Manajemen Perangkat.
+
+### Cara melanjutkan sesi berikutnya
+- Baca berkas ini + `SMART_HYDRO_MASTER_IMPLEMENTATION_TRACKER.md` (status 42/13/0).
+- Angka acuan: PHP 170 lulus / 695 asersi · Flutter 254 lulus · analyze 88 info,
+  0 error, 0 warning · APK debug sukses (`mobile_app/build/app/outputs/flutter-apk/app-debug.apk`).
+- Emulator `Medium_Phone_API_37` 1080x2400 @420, paket `com.example.mobile_app`.
+- MySQL Laragon tidak auto-start; jalankan `mysqld` manual bila perlu data nyata.
+- Bukti audit: `design_audit/b11/`. Akun uji `b11.audit@example.com` sudah dihapus;
+  DB berisi 4 user, 1 device.
 
 ## Tahap B11 — audit final + 5 bug diperbaiki
 
@@ -21,7 +111,7 @@ B10 sudah di-push: `b0ef1a0` (`feat(ai): implement sensor analysis screen and AP
 - Tes: PHP 130 lulus (480 asersi), Flutter 250 lulus, analyze 0 error/0
   warning (88 info), APK debug sukses dan diuji di emulator.
 - Bukti: `design_audit/b11/`.
-- **Belum di-commit** (menunggu persetujuan).
+- Di-commit & di-push sebagai `3c507aa` (16 berkas, 1081+/117-).
 
 ## Tahap B10 — Analisis AI (sudah di-push `b0ef1a0`)
 

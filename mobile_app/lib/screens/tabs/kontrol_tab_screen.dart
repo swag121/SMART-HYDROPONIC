@@ -113,8 +113,8 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Perintah ${on ? 'pompa_on' : 'pompa_off'} dikirim ke server. '
-            'Status relay menunggu laporan ESP32.',
+            'Perintah ${on ? 'pompa_on' : 'pompa_off'} dikirim. '
+            'Menunggu konfirmasi perangkat — relay belum tentu berubah.',
           ),
         ),
       );
@@ -281,7 +281,7 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
     final sent = _lastCommand[a.name];
     final status = sent == null
         ? (supported ? 'Belum dilaporkan' : 'Belum didukung')
-        : (sent == 'pompa_on' ? 'pompa_on terkirim' : 'pompa_off terkirim');
+        : 'Menunggu konfirmasi perangkat';
     return [
       DBox(x: 33, y: y, width: 350, height: 112),
       DIconBox(x: 47, y: y + 16, asset: a.asset),
@@ -295,7 +295,8 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
           width: 6,
           height: 6,
           decoration: BoxDecoration(
-            color: sent == null ? DColor.inkSoft : DColor.green,
+            // Abu-abu: perintah hanya terkirim, belum dikonfirmasi perangkat.
+            color: DColor.inkSoft,
             shape: BoxShape.circle,
           ),
         ),

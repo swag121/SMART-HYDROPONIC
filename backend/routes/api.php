@@ -16,6 +16,7 @@ use App\Http\Controllers\PlantController;
 use App\Http\Controllers\HarvestController;
 use App\Http\Controllers\CareLogController;
 use App\Http\Controllers\AiAnalysisController;
+use App\Http\Controllers\DeviceApiController;
 
 use App\Http\Controllers\ProfileController;
 /*
@@ -71,8 +72,19 @@ Route::get('/schedules/{id}', [ScheduleController::class, 'show'])->middleware('
 Route::put('/schedules/{id}', [ScheduleController::class, 'update'])->middleware('auth:sanctum');
 Route::delete('/schedules/{id}', [ScheduleController::class, 'destroy'])->middleware('auth:sanctum');
 
-// Sensor Reading Endpoints (ESP32 POST) - No auth required for ESP32 hardware
-Route::post('/sensor-readings', [SensorReadingController::class, 'store']);
+// Sensor Reading Endpoints (ESP32 POST) — wajib X-Device-Key, bukan sesi pengguna
+Route::post('/sensor-readings', [SensorReadingController::class, 'store'])
+    ->middleware(['device.auth', 'throttle:device-ingest']);
+
+// API perangkat ESP32: hanya perangkat terautentikasi, hanya datanya sendiri
+Route::middleware('device.auth')->prefix('device')->group(function () {
+    Route::get('/me', [DeviceApiController::class, 'me'])->middleware('throttle:device-poll');
+    Route::post('/heartbeat', [DeviceApiController::class, 'heartbeat'])->middleware('throttle:device-heartbeat');
+    Route::get('/config', [DeviceApiController::class, 'config'])->middleware('throttle:device-poll');
+    Route::get('/schedules', [DeviceApiController::class, 'schedules'])->middleware('throttle:device-poll');
+    Route::get('/commands', [DeviceApiController::class, 'commands'])->middleware('throttle:device-poll');
+    Route::post('/commands/{id}/ack', [DeviceApiController::class, 'acknowledge'])->middleware('throttle:device-ack');
+});
 
 // Riwayat dan detail sensor hanya untuk pemilik perangkat (dashboard aplikasi)
 Route::middleware('auth:sanctum')->group(function () {

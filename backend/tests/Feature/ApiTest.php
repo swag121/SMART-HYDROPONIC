@@ -32,15 +32,17 @@ class ApiTest extends TestCase
     {
         $user = \App\Models\User::factory()->create();
         $device = Device::create(['user_id' => $user->id, 'name' => 'ESP32-1', 'status' => 'online', 'ip_address' => '192.168.1.10']);
+        $key = $device->issueApiKey();
 
-        $this->postJson('/api/sensor-readings', [
+        $this->withHeader('X-Device-Key', $key)->postJson('/api/sensor-readings', [
             'device_id' => $device->id,
+            'recorded_at' => now()->subMinute()->toIso8601String(),
             'ph_value' => 6.42,
             'tds_value' => 780.5,
             'temperature' => 27.3,
         ])->assertCreated();
 
-        $this->postJson('/api/sensor-readings', [
+        $this->withHeader('X-Device-Key', $key)->postJson('/api/sensor-readings', [
             'device_id' => $device->id,
             'ph_value' => 6.51,
         ])->assertCreated();
@@ -54,11 +56,13 @@ class ApiTest extends TestCase
         $this->assertEquals(6.51, (float) $rows[0]['ph_value']);
     }
 
-    public function test_reading_requires_existing_device(): void
+    public function test_reading_post_without_device_key_is_rejected(): void
     {
-        $this->postJson('/api/sensor-readings', ['device_id' => 999, 'ph_value' => 6.4])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('device_id');
+        $user = \App\Models\User::factory()->create();
+        $device = Device::create(['user_id' => $user->id, 'name' => 'ESP32-1']);
+
+        $this->postJson('/api/sensor-readings', ['device_id' => $device->id, 'ph_value' => 6.4])
+            ->assertUnauthorized();
     }
 
     public function test_read_only_endpoints_answer_without_hardware(): void

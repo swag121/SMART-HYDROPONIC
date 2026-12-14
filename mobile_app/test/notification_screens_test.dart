@@ -221,4 +221,17 @@ void main() {
       }
     }
   });
+
+  group('pesan perintah kontrol', () {
+    test('202 pending tidak mengklaim pompa mati', () {
+      final pesan = pesanPerintahKontrol({'status': 'pending'});
+
+      expect(pesan, contains('Menunggu konfirmasi perangkat'));
+      expect(pesan, contains('belum tentu mati'));
+    });
+
+    test('respons tanpa status tetap jujur', () {
+      expect(pesanPerintahKontrol(null), contains('menunggu konfirmasi perangkat'));
+    });
+  });
 }

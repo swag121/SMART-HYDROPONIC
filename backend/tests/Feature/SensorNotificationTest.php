@@ -43,12 +43,15 @@ class SensorNotificationTest extends TestCase
         Setting::create(['key' => 'sensor.temp.max', 'value' => '30']);
     }
 
+    private int $seq = 0;
+
     private function reading(array $values): \Illuminate\Testing\TestResponse
     {
-        return $this->postJson('/api/sensor-readings', array_merge(
-            ['device_id' => $this->device->id],
-            $values
-        ));
+        return $this->withHeader('X-Device-Key', $this->device->issueApiKey())
+            ->postJson('/api/sensor-readings', array_merge(
+                ['device_id' => $this->device->id, 'recorded_at' => now()->addSeconds($this->seq++)->toIso8601String()],
+                $values
+            ));
     }
 
     private function assertPushQueued(int $times = 1): void

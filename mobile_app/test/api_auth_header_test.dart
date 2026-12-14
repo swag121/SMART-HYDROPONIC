@@ -37,6 +37,17 @@ void main() {
     expect(sent, 'Bearer token-abc');
   });
 
+  test('POST 202 (perintah masuk antrean) tidak dianggap gagal', () async {
+    final client = MockClient((request) async {
+      return http.Response('{"status":"pending"}', 202);
+    });
+
+    final body = await ApiClient(baseUrl: 'http://test/api', client: client)
+        .post('/devices/1/control', body: {'command': 'pompa_on'});
+
+    expect((body as Map)['status'], 'pending');
+  });
+
   test('daftar notifikasi dikirim dengan Bearer token', () async {
     String? sent;
     final client = MockClient((request) async {

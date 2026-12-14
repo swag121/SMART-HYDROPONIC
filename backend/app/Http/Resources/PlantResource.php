@@ -13,7 +13,7 @@ class PlantResource extends JsonResource
         $today = now()->timezone('Asia/Jakarta')->startOfDay();
         $age = $this->planted_at === null
             ? 0
-            : max(0, (int) $this->planted_at->diffInDays($today, false));
+            : max(0, (int) $this->planted_at->copy()->timezone('Asia/Jakarta')->startOfDay()->diffInDays($today, false));
         $daysToHarvest = $this->harvest_days === null
             ? null
             : max(0, $this->harvest_days - $age);

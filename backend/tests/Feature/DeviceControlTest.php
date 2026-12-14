@@ -36,23 +36,25 @@ class DeviceControlTest extends TestCase
         $this->assertSame(0, DeviceStatusLog::count());
     }
 
-    public function test_owner_command_is_logged_with_command_fields(): void
+    public function test_owner_command_is_queued_as_pending(): void
     {
         $this->actingAs($this->owner, 'sanctum')
             ->postJson('/api/devices/'.$this->device->id.'/control', [
                 'command' => 'pompa_on',
                 'parameters' => ['duration_seconds' => 60],
             ])
-            ->assertOk()
+            ->assertStatus(202)
             ->assertJsonPath('command', 'pompa_on')
-            ->assertJsonPath('device_id', $this->device->id);
+            ->assertJsonPath('device_id', $this->device->id)
+            ->assertJsonPath('status', 'pending');
 
         $log = DeviceStatusLog::sole();
         $this->assertSame($this->device->id, $log->device_id);
         $this->assertSame('pompa_on', $log->command);
         $this->assertSame(['duration_seconds' => 60], $log->parameters);
         $this->assertSame('user', $log->initiated_by);
-        $this->assertSame('command_sent', $log->status);
+        $this->assertSame('pending', $log->status);
+        $this->assertNotNull($log->expires_at);
     }
 
     public function test_other_user_cannot_control_device(): void

@@ -178,13 +178,14 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
     if (!await showPumpOffDialog(context)) return;
     if (!mounted) return;
     try {
-      await ApiClient().post(
+      final hasil = await ApiClient().post(
         '/devices/$deviceId/control',
         body: {'command': 'pompa_off'},
         token: await SecureTokenStore().read(),
       );
       if (!mounted) return;
-      _pesan('Perintah pompa_off dikirim ke server. Status relay menunggu ESP32.');
+      // 202 hanya berarti masuk antrean; relay belum tentu berubah.
+      _pesan(pesanPerintahKontrol(hasil));
     } catch (e) {
       if (!mounted) return;
       _pesan('Perintah gagal dikirim: $e');
@@ -407,4 +408,16 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
   void _bukaKontrol() => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const KontrolTabScreen()),
       );
+}
+
+/// Pesan setelah `POST /devices/{id}/control`.
+///
+/// 202 hanya berarti perintah masuk antrean; jangan pernah mengklaim pompa
+/// sudah mati sebelum perangkat mengirim acknowledgment.
+String pesanPerintahKontrol(dynamic body) {
+  final status = body is Map ? body['status'] : null;
+  if (status == 'pending') {
+    return 'Perintah dikirim. Menunggu konfirmasi perangkat — pompa belum tentu mati.';
+  }
+  return 'Perintah dikirim ke server. Status relay menunggu konfirmasi perangkat.';
 }

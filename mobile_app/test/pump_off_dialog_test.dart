@@ -59,6 +59,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.posts.length, 1);
     expect(api.posts.single['body'], {'command': 'pompa_on'});
+    // 202 = antrean; UI tidak boleh mengklaim relay sudah berubah.
+    expect(find.textContaining('Menunggu konfirmasi perangkat'), findsWidgets);
+    expect(find.textContaining('belum tentu berubah'), findsWidgets);
 
     // Mematikan: dialog muncul, belum ada perintah baru.
     await tester.tap(find.byType(DSwitch).first);
