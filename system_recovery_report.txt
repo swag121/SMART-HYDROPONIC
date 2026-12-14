@@ -246,15 +246,14 @@ build/run Android (APK debug sukses), jadi tidak diinstal ulang sesuai aturan.
 ================================================================
 9. STATUS GIT & GITHUB
 ================================================================
-  HEAD sebelum/sesudah ................ 4c8da8c
-      "feat(iot): secure ESP32 API and complete B12 integration hardening"
-  origin/master ....................... 4c8da8c (identik - tidak ada
-      commit tertinggal, tidak ada force push)
+  HEAD sesudah ........................ a48f25c
+      "docs(recovery): laporkan pemulihan MySQL/Laravel + script startup & panduan"
+  origin/master ....................... a48f25c (pushed tanpa force:
+      4c8da8c..a48f25c master -> master; diverifikasi dengan git ls-remote)
   Perubahan kode aplikasi ............. tidak ada (file tracked bersih);
-      karena itu tidak dibuat commit untuk kode.
+      jadi tidak ada commit untuk kode Laravel/Flutter.
   File baru yang di-commit ............ scripts/start_backend.bat,
       CARA_MENJALANKAN_APLIKASI.txt, system_recovery_report.txt
-      (lihat bagian 10 catatan commit di bawah)
   File sensitif ....................... tidak ada yang ikut ter-commit:
       .env tidak berubah dan tidak di-stage; .idea/ diabaikan .gitignore;
       tidak ada password/token/APP_KEY di script maupun laporan.
