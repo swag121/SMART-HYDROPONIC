@@ -198,7 +198,7 @@ class _ManajemenPerangkatScreenState extends State<ManajemenPerangkatScreen> {
           ),
           const DText('Hubungkan SmartHydro baru ke kebunmu',
               x: 25,
-              y: 884,
+              y: 884, // catatan informatif: posisi desain dipertahankan
               width: 362,
               align: TextAlign.center,
               size: 9.5,
@@ -320,9 +320,13 @@ class _DeviceCard extends StatelessWidget {
                 left: 16,
                 bottom: 16,
                 child: Text(
-                  device.lastSeen == null
-                      ? 'Belum pernah terhubung'
-                      : 'Terakhir: ${_relative(device.lastSeen!)}',
+                  // Jangan bertentangan dengan chip "Online": perangkat yang
+                  // online tidak pernah "belum pernah terhubung".
+                  online
+                      ? 'Terhubung sekarang'
+                      : device.lastSeen == null
+                          ? 'Belum pernah terhubung'
+                          : 'Terakhir: ${_relative(device.lastSeen!)}',
                   style: const TextStyle(
                       fontSize: 9.5, height: 1.2, color: DColor.body),
                 ),

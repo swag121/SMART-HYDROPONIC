@@ -95,9 +95,10 @@ void main() {
     test('setiap layar yang bisa dibuka dapat dibangun', () {
       final entries =
           previewCatalog.expand((g) => g.entries).where((e) => e.builder != null);
-      // 51: dua frame kosong (login.png, login-2.png) tidak lagi punya builder
+      // 52: 55 desain - 2 frame kosong - 1 Bottom navigation (tanpa layar);
+      // Detail Perangkat (24) kini punya layar nyata, tidak lagi placeholder.
       // sejak TAHAP 1; dialog 'Belum diimplementasikan' yang tampil.
-      expect(entries.length, 51);
+      expect(entries.length, 52);
       for (final e in entries) {
         expect(e.builder!(), isNotNull, reason: e.png);
       }

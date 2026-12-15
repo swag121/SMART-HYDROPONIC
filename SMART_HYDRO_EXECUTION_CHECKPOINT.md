@@ -1,6 +1,40 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 16 Desember 2026, 07:10 (**TAHAP 3 = RESPONSIVITAS + BERANDA/KEBUN SELESAI**; belum di-commit)
+Diperbarui: 16 Desember 2026, 08:35 (**CHECKPOINT PENUTUP SESI** — Tahap 4 selesai & di-commit
+`feat(ui): complete tahap 4 device onboarding precision`; Tahap 5 belum dimulai)
+
+## STATUS PENUTUP SESI (baca ini dulu)
+
+- Commit terakhir Tahap 3: `c4a7976` (pushed). Commit Tahap 4: dibuat saat checkpoint ini.
+- `flutter test` **423 lulus** · `flutter analyze lib test` **0 error / 0 warning / 96 info**.
+- Aplikasi terpasang di `emulator-5554` (411×915 dp), `MainActivity` fokus, 0 FATAL.
+- Instruksi lengkap melanjutkan sesi: **`HERMES_RESUME_INSTRUCTIONS.md`** (root proyek).
+- Laporan Tahap 4: `docs/ui_full_reconstruction/TAHAP_4_DEVICE_ONBOARDING_REPORT.md`;
+  bukti `docs/ui_full_reconstruction/evidence/tahap4/`.
+- **Database tetap MySQL; migrasi Supabase ditunda sampai UI selesai.** Backend, MySQL, firmware,
+  dan PNG desain tidak diubah pada Tahap 4.
+- Belum selesai: backend menjawab HTTP-503 untuk data perangkat/sensor (keadaan terisi BLOCKED),
+  endpoint OTP/reset/OTA/provisioning/SSID/belum ada, ESP32 belum terintegrasi, UI-SCALE-002
+  (54 layar masih kanvas absolut), entri 55 belum punya layar.
+- Sesi berikutnya: Tahap 5 = reflow bertahap layar perangkat (mulai Hapus Perangkat), lalu
+  Pengaturan/Detail Sensor, sisa presisi 25/26/27/28/33, notifikasi 39, dialog pompa 42.
+
+
+
+## TAHAP 4 — PERANGKAT & ONBOARDING (08:05)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_4_DEVICE_ONBOARDING_REPORT.md`.
+- Tahap 3: commit `c4a7976` di-push, HEAD lokal = origin (diverifikasi rev-parse).
+- Entri galeri 24 "Detail Perangkat" punya layar nyata (`DetailPerangkatScreen` + perangkat
+  pratinjau online) → dialog "Belum diimplementasikan" hilang; cocok OCR 10% -> 62%.
+- `manajemen_perangkat_screen.dart`: kartu online tidak lagi menulis "Belum pernah terhubung".
+- Tautan bawah dinaikkan 16-22 px: hapus (884->862), ganti nama (884->862), ganti wifi (887->871),
+  device_update_state (885->869), update firmware (881->865); catatan informatif tetap.
+- Onboarding: diuji, sudah menampilkan "Menunggu perangkat terhubung" + CTA nonaktif (bukan bug).
+- `flutter test` 423 lulus (6 tes baru `tahap4_device_test.dart`); analyze 0 error / 0 warning / 96 info.
+- Sisa: 27/28 nama kebun (tabel gardens), 31 daftar SSID, 33 data sensor, UI-SCALE-002.
+
+
 
 ## TAHAP 3 — RESPONSIVITAS + BERANDA/KEBUN (07:10)
 

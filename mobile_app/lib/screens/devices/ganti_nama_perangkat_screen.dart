@@ -164,7 +164,7 @@ class _GantiNamaPerangkatScreenState extends State<GantiNamaPerangkatScreen> {
           ),
           Positioned(
             left: 24,
-            top: 884,
+            top: 862, // -16: ruang navigation bar (lihat laporan Tahap 4)
             width: 364,
             height: 32,
             child: GestureDetector(

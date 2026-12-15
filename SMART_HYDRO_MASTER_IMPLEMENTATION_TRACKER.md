@@ -2,7 +2,12 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 16 Desember 2026, 07:10 · **Tahap 3 (responsivitas + Beranda/Kebun) SELESAI, belum di-commit.**
+Diperbarui: 16 Desember 2026, 08:05 · **Tahap 4 (Perangkat & Onboarding) SELESAI, belum di-commit.**
+Laporan: `docs/ui_full_reconstruction/TAHAP_4_DEVICE_ONBOARDING_REPORT.md`.
+Entri galeri 24 kini layar nyata (dialog placeholder hilang, cocok 10%→62%); kartu Manajemen tidak lagi
+"Online" + "Belum pernah terhubung"; tautan bawah 16–22 px dari nav bar; onboarding jujur & diuji.
+Tahap 3 sudah di-push (`c4a7976`). `flutter test` 423 lulus, analyze 0 error/0 warning.
+Sisa: 27/28 nama kebun, 31 daftar SSID, 33 data sensor, UI-SCALE-002.
 Laporan: `docs/ui_full_reconstruction/TAHAP_3_DASHBOARD_GARDEN_REPORT.md`.
 Reflow Registrasi (Column+scroll) → posisi persis desain, 320 dp tidak mengecil, teks 1,5x aman.
 Splash wordmark 351,7 px (desain 352); Login 557 (desain 557); subjudul Registrasi +11 → +2 px.

@@ -10,6 +10,16 @@ status lama ("selesai") tanpa bukti ukur piksel **tidak sah** sampai diverifikas
 Kolom: PNG → halaman Flutter → cara membuka → status UI → status fungsi → status uji emulator → bukti screenshot → hasil banding visual → bug → kendala.
 Status uji: PASS / FAIL / BLOCKED / NOT TESTED. Kelompok 1 (Beranda) dan Kelompok 2 (10 desain Perangkat & Onboarding) sudah diuji di emulator; 43 desain lain belum.
 
+## TAHAP 4 — PERANGKAT & ONBOARDING (16 Des 2026, 08:05)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_4_DEVICE_ONBOARDING_REPORT.md`. **Belum di-commit (sesuai §J).**
+- Tahap 3 sudah di-push: commit `c4a7976`, lokal = origin.
+- Entri 24 "Detail Perangkat" kini membuka layar nyata (sebelumnya dialog placeholder): cocok 10% → 62%.
+- Kartu Manajemen tidak lagi "Online" + "Belum pernah terhubung" (online → "Terhubung sekarang").
+- Tautan bawah Hapus/Ganti Nama/Batal Wi-Fi/Update Firmware dinaikkan 16–22 px (frame Figma tanpa nav bar).
+- Onboarding sudah jujur: "Menunggu perangkat terhubung", CTA nonaktif — dikunci tes.
+- Tes 423 lulus (6 baru), analyze 0 error/0 warning. Sisa: 27/28 (nama kebun), 31 (daftar SSID), 33 (data sensor).
+
 ## TAHAP 3 — RESPONSIVITAS + BERANDA/KEBUN (16 Des 2026, 07:10)
 
 Laporan: `docs/ui_full_reconstruction/TAHAP_3_DASHBOARD_GARDEN_REPORT.md`. **Belum di-commit (sesuai §J).**

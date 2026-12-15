@@ -82,6 +82,15 @@ class PreviewGroup {
 /// nomor perangkat karangan.
 const _previewDevice = Device(id: 0, name: 'Perangkat', status: 'offline');
 
+/// `detail perangkat.png`: perangkat kebun yang online sekarang.
+final _previewDeviceOnline = Device(
+  id: 0,
+  name: 'SmartHydro Kebun',
+  type: 'kebun',
+  status: 'online',
+  lastSeen: DateTime.now(),
+);
+
 /// `detail perangkat bibit.png`: perangkat bibit yang sedang offline.
 final _previewDeviceOffline = Device(
   id: 2948,
@@ -127,7 +136,7 @@ final List<PreviewGroup> previewCatalog = [
   ]),
   PreviewGroup('Perangkat', [
     PreviewEntry(png: 'detail perangkat bibit.png', title: "Detail Perangkat Bibit", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: () => DetailPerangkatScreen(device: _previewDeviceOffline), writeAction: false, note: 'varian offline: catatan \"Perangkat harus online\"; SSID/RSSI/baterai/firmware belum dilaporkan'),
-    PreviewEntry(png: 'detail perangkat.png', title: "Detail Perangkat", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: null, writeAction: false, note: 'SSID/RSSI/baterai/firmware belum dilaporkan'),
+    PreviewEntry(png: 'detail perangkat.png', title: "Detail Perangkat", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: () => DetailPerangkatScreen(device: _previewDeviceOnline), writeAction: false, note: 'SSID/RSSI/baterai/firmware belum dilaporkan'),
     PreviewEntry(png: 'ganti nama perangkat.png', title: "Ganti Nama Perangkat", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const GantiNamaPerangkatScreen(device: _previewDevice), writeAction: true, note: 'Layar penuh sesuai PNG; PUT /devices/{id} nyata'),
     PreviewEntry(png: 'hapus perangkat.png', title: "Hapus Perangkat", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const HapusPerangkatScreen(device: _previewDevice), writeAction: true, note: 'Layar penuh sesuai PNG; DELETE /devices/{id} nyata'),
     PreviewEntry(png: 'menejemen perangkat.png', title: "Manajemen Perangkat", ui: PreviewStatus.sebagian, fungsi: PreviewStatus.selesai, builder: () => ManajemenPerangkatScreen(deviceService: PreviewDevices()), writeAction: true, note: 'baris nama kebun tidak ada (tabel gardens)'),

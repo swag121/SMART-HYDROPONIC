@@ -96,7 +96,7 @@ class GantiWifiScreen extends StatelessWidget {
           // Batal sesuai PNG; catatan provisioning dipadatkan satu baris.
           Positioned(
             left: 24,
-            top: 887,
+            top: 871, // -16: ruang navigation bar
             width: 363,
             height: 24,
             child: GestureDetector(

@@ -125,7 +125,7 @@ class UpdateFirmwareScreen extends StatelessWidget {
             // Endpoint OTA belum ada -> tombol tetap nonaktif (abu-abu).
             Positioned(
               left: 24,
-              top: 881,
+              top: 865, // -16: ruang navigation bar
               width: 364,
               height: 40,
               child: GestureDetector(

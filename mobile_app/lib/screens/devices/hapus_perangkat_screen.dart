@@ -137,9 +137,11 @@ class _HapusPerangkatScreenState extends State<HapusPerangkatScreen> {
             color: DColor.danger,
             onPressed: _deleting ? null : _delete,
           ),
+          // 884 -> 868: frame Figma tidak menyisakan ruang navigation bar
+          // Android; 16 px ke atas supaya tautan tidak menempel ke area sistem.
           Positioned(
             left: 24,
-            top: 884,
+            top: 862,
             width: 364,
             height: 32,
             child: GestureDetector(

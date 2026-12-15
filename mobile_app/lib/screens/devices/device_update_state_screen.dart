@@ -357,7 +357,7 @@ class DeviceUpdateStateScreen extends StatelessWidget {
         DText(
             _wifi ? 'Pilih jaringan lain' : 'Kembali ke detail',
             x: 0,
-            y: 885,
+            y: 869,
             width: 412,
             size: 10,
             weight: FontWeight.w600,
