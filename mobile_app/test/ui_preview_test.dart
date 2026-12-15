@@ -12,8 +12,8 @@ void main() {
     });
 
     test('status UI dan fungsi dipisah sesuai audit Auth-1', () {
-      expect(previewCountUi(PreviewStatus.selesai), 51);
-      expect(previewCountUi(PreviewStatus.sebagian), 4);
+      expect(previewCountUi(PreviewStatus.selesai), 52);
+      expect(previewCountUi(PreviewStatus.sebagian), 3);
       expect(previewCountUi(PreviewStatus.belum), 0);
       expect(previewCountFungsi(PreviewStatus.selesai), 30);
       expect(previewCountFungsi(PreviewStatus.sebagian), 25);
@@ -74,7 +74,7 @@ void main() {
 
       expect(find.text('UI Preview'), findsOneWidget);
       expect(
-          find.text('UI: 51 selesai, 4 sebagian, 0 belum\n'
+          find.text('UI: 52 selesai, 3 sebagian, 0 belum\n'
               'Fungsi: 30 selesai, 25 sebagian, 0 belum'),
           findsOneWidget);
       expect(tester.takeException(), isNull);

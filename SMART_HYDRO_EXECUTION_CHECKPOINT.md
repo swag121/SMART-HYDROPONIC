@@ -1,6 +1,39 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 15 Desember 2026, 15:45 (Kelompok 2 ter-commit `f44f942` & pushed; Kelompok 3 final, belum di-commit)
+Diperbarui: 15 Desember 2026, 17:10 (FASE 2 — font Urbanist + rekonstruksi layar Firmware; belum di-commit)
+
+## CHECKPOINT FASE 2 (lanjutkan dari sini)
+
+Sumber kebenaran baru: `D:\SMART-HYDROPONIC\visual_check\figma_spec.json`
+(geometri seluruh 55 frame Figma: 2623 node, x/y/w/h absolut).
+
+Sudah: font Urbanist 4 bobot (400-700) dari CDN Google Fonts, dipasang di
+`pubspec.yaml` + `ThemeData(fontFamily:'Urbanist')`; `update fimware.png`
+direkonstruksi (24/14/13 sesuai node 135:579, 135:580) dan lolos OCR ±1,6 px.
+
+TEMUAN PENTING untuk layar berikutnya: ukuran huruf hampir semua layar
+±50-75% dari angka Figma (heading 12,5 vs 24, isi 10,5 vs 14).
+Prosedur per layar:
+1. Ambil geometri dari figma_spec.json (frame → child frame → text box).
+2. Ukuran huruf: dari Figma bila MCP masih bisa dipanggil; kalau kena limit,
+   turunkan dari tinggi tinta PNG.
+3. Set `DText(y: <ink top PNG>)` — konvensi DText: tinta mendarat di y.
+4. Rebuild, screenshot, OCR posisi awal kata, koreksi x/y.
+
+Belum dikerjakan: 54 layar lain, `Transform.scale`/ketajaman teks, verifikasi
+viewport 320/360/600 dp untuk semua layar.
+
+## Catatan UI Kelompok 4 — Firmware (15 Des 16:20)
+
+- Commit Kelompok 3 `f948646` sudah di-push; HEAD local = origin/master.
+- `update fimware.png` diperbaiki: nilai versi rata kanan, bagian "Sebelum
+  memperbarui" + 3 syarat, kotak catatan krem #F8EED8 (warna diukur), tombol
+  "Update firmware" y817, tautan "Kembali ke detail". Versi & baterai `--`.
+- Tiga state (Memperbarui/Berhasil/Gagal) tetap fixture; tidak ada klaim OTA.
+- Uji: analyze 0 error 0 warning; `flutter test` **297 lulus** (+9 tes
+  `firmware_update_test.dart`).
+- Emulator: 4 layar Firmware dibuka lewat UI Preview; kartu 320-521 vs 320-522,
+  kotak catatan piksel identik. Bukti `visual_check/k4_2_update_final.png`.
 
 ## Catatan UI Kelompok 3 — Wi-Fi (15 Des 15:45)
 

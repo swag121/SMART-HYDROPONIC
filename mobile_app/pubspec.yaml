@@ -78,6 +78,20 @@ flutter:
     - assets/images/notif/
     - assets/images/onboarding/
 
+  # Font desain Figma resmi: Urbanist (terverifikasi dari node 128:1522
+  # "font-['Urbanist:SemiBold']"). Berkas dari CDN resmi Google Fonts.
+  fonts:
+    - family: Urbanist
+      fonts:
+        - asset: assets/fonts/Urbanist-400.ttf
+          weight: 400
+        - asset: assets/fonts/Urbanist-500.ttf
+          weight: 500
+        - asset: assets/fonts/Urbanist-600.ttf
+          weight: 600
+        - asset: assets/fonts/Urbanist-700.ttf
+          weight: 700
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

@@ -30,20 +30,26 @@ class DesignCanvas extends StatelessWidget {
     // PNG 412x917 sudah memuat status bar (jam 09:30 di y=15) -> TIDAK pakai
     // SafeArea, kalau tidak seluruh isi bergeser setinggi status bar.
     // Padding bawah hanya untuk keyboard supaya field terakhir tetap terjangkau.
-    return SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Center(
-        child: SizedBox(
-          width: width * scale,
-          height: height * scale,
-          child: Transform.scale(
-            scale: scale,
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: width,
-              height: height,
-              child: Stack(children: children),
+    return Material(
+      // Layar tanpa Scaffold (9 layar) tetap butuh Material: tanpa itu setiap
+      // Text digambar Flutter dengan garis kuning ganda saat debug.
+      type: MaterialType.transparency,
+      child: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: Center(
+          child: SizedBox(
+            width: width * scale,
+            height: height * scale,
+            child: Transform.scale(
+              scale: scale,
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: Stack(children: children),
+              ),
             ),
           ),
         ),

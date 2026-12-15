@@ -37,7 +37,8 @@ void main() {
 
     expect(find.text('Update Firmware'), findsOneWidget);
     expect(find.text('--'), findsNWidgets(2));
-    expect(find.text('Perbarui sekarang'), findsOneWidget);
+    // Label tombol mengikuti PNG: "Update firmware".
+    expect(find.text('Update firmware'), findsOneWidget);
   });
 
   testWidgets('enam state perangkat dirender tanpa data karangan',

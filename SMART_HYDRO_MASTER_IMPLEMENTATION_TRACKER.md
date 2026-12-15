@@ -2,7 +2,7 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 15 Desember 2026 · Tahap **UI Kelompok 3 (Wi-Fi) final** · **Git: HEAD = origin/master = `f44f942`** (Kelompok 2) · perubahan Kelompok 3 **belum di-commit**
+Diperbarui: 15 Desember 2026 · Tahap **UI FASE 2: font Urbanist terpasang + layar Firmware direkonstruksi ke ukuran Figma** · **Git: HEAD = origin/master = `f948646`** (Kelompok 3) · perubahan Kelompok 4 **belum di-commit**
 
 ## Audit stabilitas 15 Desember (ringkas)
 
@@ -26,8 +26,8 @@ karena ESP32 belum ada.
 
 | Keadaan | Jumlah |
 |---|---|
-| **Status UI** — selesai (elemen & state PNG lengkap) | **51** |
-| **Status UI** — sebagian (ada elemen/state PNG yang belum dibuat) | **4** |
+| **Status UI** — selesai (elemen & state PNG lengkap) | **52** |
+| **Status UI** — sebagian (ada elemen/state PNG yang belum dibuat) | **3** |
 | **Status UI** — belum (state layar belum ada) | **0** |
 | **Status fungsi** — selesai (navigasi + backend nyata, tanpa hardware) | **30** |
 | **Status fungsi** — sebagian (UI jalan; backend/hardware belum) | **25** |
@@ -38,14 +38,13 @@ karena ESP32 belum ada.
 | Memerlukan ESP32 untuk dinyatakan benar | 23 |
 | Hardware terverifikasi | 0 |
 
-### Yang masih menahan status UI (4 berkas)
+### Yang masih menahan status UI (3 berkas)
 
 | Berkas | Status UI | Alasan |
 |---|---|---|
 | menejemen perangkat.png | sebagian | baris nama kebun (tabel gardens) belum ada di backend |
 | Pengaturan awal · Sambungkan Wi-Fi.png | sebagian | daftar jaringan butuh pemindaian ESP32 + endpoint provisioning |
 | ganti wifi.png | sebagian | daftar jaringan + label tombol "Sambungkan ke Wi-Fi" belum sama |
-| update fimware.png | sebagian | label tombol "Update firmware" vs "Perbarui sekarang" |
 
 Rincian metode & bukti: `TAHAP_UI_AUTH_1_REPORT.md` dan `TAHAP_UI_BERANDA_1_REPORT.md`.
 
