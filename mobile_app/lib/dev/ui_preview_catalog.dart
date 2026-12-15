@@ -8,6 +8,7 @@ import '../screens/auth/password_success_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/auth/reset_password_screen.dart';
 import '../screens/dashboard/dashboard_screen.dart';
+import 'dashboard_preview_states.dart';
 import '../screens/garden/detail_tanaman_screen.dart';
 import '../screens/garden/kebun_saya_screen.dart';
 import '../screens/garden/tambah_tanaman_screen.dart';
@@ -93,12 +94,12 @@ final List<PreviewGroup> previewCatalog = [
     PreviewEntry(png: 'register.png', title: "Registrasi", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const RegisterScreen(), writeAction: true, note: ''),
   ]),
   PreviewGroup('Beranda', [
-    PreviewEntry(png: 'Beranda · Kebun Mary.png', title: "Beranda Kebun Mary", ui: PreviewStatus.sebagian, fungsi: PreviewStatus.selesai, builder: () => const DashboardScreen(), writeAction: false, note: ''),
-    PreviewEntry(png: 'Beranda · Kebun Mary-1.png', title: "Beranda Kebun Mary 1", ui: PreviewStatus.belum, fungsi: PreviewStatus.sebagian, builder: null, writeAction: false, note: ''),
-    PreviewEntry(png: 'Beranda · Kebun Mary-2.png', title: "Beranda Kebun Mary 2", ui: PreviewStatus.belum, fungsi: PreviewStatus.sebagian, builder: null, writeAction: false, note: ''),
-    PreviewEntry(png: 'beranda 2.png', title: "Beranda (varian 2)", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const DashboardScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'Beranda · Kebun Mary.png', title: "Beranda Kebun Mary", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: syncFailedDashboardPreview, writeAction: false, note: ''),
+    PreviewEntry(png: 'Beranda · Kebun Mary-1.png', title: "Beranda Kebun Mary 1", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: offlineDashboardPreview, writeAction: false, note: ''),
+    PreviewEntry(png: 'Beranda · Kebun Mary-2.png', title: "Beranda Kebun Mary 2", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: noInternetDashboardPreview, writeAction: false, note: ''),
+    PreviewEntry(png: 'beranda 2.png', title: "Beranda (varian 2)", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: loadingDashboardPreview, writeAction: false, note: ''),
     PreviewEntry(png: 'beranda.png', title: "Beranda", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const DashboardScreen(), writeAction: false, note: ''),
-    PreviewEntry(png: 'kebun marry.png', title: "Beranda Kebun (terisi)", ui: PreviewStatus.sebagian, fungsi: PreviewStatus.sebagian, builder: () => const DashboardScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'kebun marry.png', title: "Beranda Kebun (terisi)", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: onlineDashboardPreview, writeAction: false, note: 'nilai mengikuti sensor nyata (TDS ppm, level air belum ada sensor)'),
   ]),
   PreviewGroup('Kontrol', [
     PreviewEntry(png: 'kontrol perangkat.png', title: "Kontrol Perangkat", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: () => const KontrolTabScreen(), writeAction: true, note: '3 aktuator belum punya perintah'),

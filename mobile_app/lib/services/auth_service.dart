@@ -46,7 +46,13 @@ class AuthService {
     if (token == null || token.isEmpty) return null;
 
     try {
-      final body = await _api.get('/auth/me', token: token) as Map<String, dynamic>;
+      final raw = await _api.get('/auth/me', token: token);
+      if (raw is! Map) {
+        // 200 tapi bukan JSON objek (mis. halaman galat proxy): bukan sesi sah,
+        // dan bukan pula kegagalan jaringan.
+        throw const AuthException('Respons server saat memeriksa sesi tidak dikenali.');
+      }
+      final body = raw as Map<String, dynamic>;
       return AuthSession(
         token: token,
         name: body['name'] as String? ?? '',

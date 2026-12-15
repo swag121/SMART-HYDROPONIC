@@ -12,9 +12,9 @@ void main() {
     });
 
     test('status UI dan fungsi dipisah sesuai audit Auth-1', () {
-      expect(previewCountUi(PreviewStatus.selesai), 45);
-      expect(previewCountUi(PreviewStatus.sebagian), 8);
-      expect(previewCountUi(PreviewStatus.belum), 2);
+      expect(previewCountUi(PreviewStatus.selesai), 49);
+      expect(previewCountUi(PreviewStatus.sebagian), 6);
+      expect(previewCountUi(PreviewStatus.belum), 0);
       expect(previewCountFungsi(PreviewStatus.selesai), 30);
       expect(previewCountFungsi(PreviewStatus.sebagian), 25);
       expect(previewCountFungsi(PreviewStatus.belum), 0);
@@ -54,7 +54,7 @@ void main() {
       expect(tanpaPembuka, isEmpty);
     });
 
-    test('setiap desain belum diimplementasikan menyebut berkas PNG', () {
+    test('setiap entri katalog menunjuk berkas PNG resmi', () {
       for (final g in previewCatalog) {
         for (final e in g.entries) {
           expect(e.png.toLowerCase().endsWith('.png'), isTrue,
@@ -74,7 +74,7 @@ void main() {
 
       expect(find.text('UI Preview'), findsOneWidget);
       expect(
-          find.text('UI: 45 selesai, 8 sebagian, 2 belum\n'
+          find.text('UI: 49 selesai, 6 sebagian, 0 belum\n'
               'Fungsi: 30 selesai, 25 sebagian, 0 belum'),
           findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -92,7 +92,7 @@ void main() {
     test('setiap layar yang bisa dibuka dapat dibangun', () {
       final entries =
           previewCatalog.expand((g) => g.entries).where((e) => e.builder != null);
-      expect(entries.length, 50);
+      expect(entries.length, 52);
       for (final e in entries) {
         expect(e.builder!(), isNotNull, reason: e.png);
       }

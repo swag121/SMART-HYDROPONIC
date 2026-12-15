@@ -100,6 +100,23 @@ void main() {
     expect(store2.token, isNull, reason: 'token basi harus dihapus dari penyimpanan');
   });
 
+  test('restore: 200 tanpa objek JSON bukan sesi sah dan bukan galat jaringan', () async {
+    final store = _MemoryStore()..token = 'token-abc';
+
+    await expectLater(
+      _service(store, body: jsonEncode([1, 2, 3])).restoreSession(),
+      throwsA(isA<AuthException>()),
+    );
+    expect(store.token, 'token-abc', reason: 'token tidak dihapus karena sesi tidak terbukti basi');
+  });
+
+  test('restore: server mati melempar ApiException tanpa status, bukan AuthException', () async {
+    await expectLater(
+      _service(_MemoryStore()..token = 'token-abc', offline: true).restoreSession(),
+      throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', isNull)),
+    );
+  });
+
   test('logout tetap membersihkan token walau server tidak bisa dihubungi', () async {
     final store = _MemoryStore()..token = 'token-abc';
 

@@ -66,7 +66,7 @@ void main() {
     // 4 sel sensor (pH, suhu, nutrisi, level air) + 4 ubin kontrol cepat.
     expect(find.text('--'), findsNWidgets(8));
     expect(find.text('Belum ada data sensor'), findsOneWidget);
-    expect(find.text('Terhubung'), findsOneWidget);
+    expect(find.textContaining('Terhubung'), findsOneWidget);
   });
 
   testWidgets('dashboard renders real values from the API', (tester) async {
@@ -90,7 +90,7 @@ void main() {
     expect(find.textContaining('6.4', findRichText: true), findsOneWidget);
     expect(find.textContaining('781', findRichText: true), findsOneWidget);
     expect(find.textContaining('27.3', findRichText: true), findsOneWidget);
-    expect(find.text('Terhubung'), findsOneWidget);
+    expect(find.textContaining('Terhubung'), findsOneWidget);
     expect(sensor.askedDeviceId, 1);
   });
 
@@ -106,7 +106,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Gagal menyinkronkan data'), findsOneWidget);
+    // Tanpa respons HTTP sama sekali = layar "tidak ada koneksi internet"
+    // (Beranda · Kebun Mary-2.png), bukan klaim perangkat offline.
+    expect(find.text('Tidak ada koneksi internet'), findsOneWidget);
     expect(find.text('Coba Lagi'), findsOneWidget);
   });
 

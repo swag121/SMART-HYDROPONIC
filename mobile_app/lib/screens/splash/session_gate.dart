@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../routes/app_routes.dart';
+import '../../services/api_client.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 
@@ -37,6 +38,7 @@ class _SessionGateState extends State<SessionGate> {
       Navigator.pushReplacementNamed(
         context,
         session == null ? AppRoutes.login : AppRoutes.mainNavigation,
+        arguments: session,
       );
     } on AuthException catch (error) {
       if (!mounted) return;
@@ -44,13 +46,31 @@ class _SessionGateState extends State<SessionGate> {
         _error = error.message;
         _checking = false;
       });
-    } catch (_) {
+    } on ApiException catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = 'Tidak dapat memeriksa sesi. Periksa koneksi ke server.';
+        _error = _messageFor(error);
+        _checking = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      // Galat tak dikenal (mis. penyimpanan token) bukan alasan menyalahkan
+      // jaringan, jadi pesannya tidak menyebut koneksi.
+      setState(() {
+        _error = 'Terjadi kesalahan saat memeriksa sesi. Coba lagi atau masuk manual.';
         _checking = false;
       });
     }
+  }
+
+  /// Galat tanpa respons HTTP = koneksi; ada respons 4xx/5xx = server.
+  /// Tanpa pemisahan ini, server 500 dilaporkan sebagai "periksa koneksi".
+  String _messageFor(ApiException error) {
+    final code = error.statusCode;
+    if (code == null) {
+      return 'Tidak dapat terhubung ke server. Periksa jaringan lalu coba lagi.';
+    }
+    return 'Server sedang bermasalah (HTTP-$code). Coba lagi beberapa saat lagi.';
   }
 
   @override

@@ -1,6 +1,42 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 14 Desember 2026, 15:10 (B12.2 diverifikasi ulang; belum di-commit)
+Diperbarui: 15 Desember 2026, 14:40 (UI Kelompok 1 Beranda final; belum di-commit)
+
+## Catatan UI Kelompok 1 — Beranda (15 Des 14:40)
+
+- 6 desain Beranda diperiksa terhadap PNG: sapaan+nama, tagline, kartu perangkat,
+  kartu putih + ilustrasi + chip kode (gagal sinkron), skeleton memuat, ilustrasi
+  tanpa internet. Ilustrasi dipotong dari PNG resmi jadi aset.
+- Katalog: UI **49 selesai / 6 sebagian / 0 belum**; fungsi tetap 30 / 25 / 0.
+- Uji: `flutter analyze` 89 info / 0 error / 0 warning; `flutter test` **275 lulus**.
+- Emulator: 6 keadaan Beranda dibuka lewat UI Preview dan dibandingkan pitanya
+  (selisih 1-3 px). Bukti: `visual_check/k1_*.png`.
+- Laporan: `TAHAP_UI_BERANDA_FINAL_REPORT.md`; matriks 55:
+  `SMART_HYDRO_55_UI_VERIFICATION_MATRIX.md`. Kelompok 2 belum dikerjakan.
+
+## Catatan audit stabilitas (15 Des 13:05)
+
+- Keluhan "Tidak dapat memeriksa sesi…": backend (port 8000) dan MySQL (3306) mati,
+  bukan salah alamat API. Bukti logcat 12:36:22 `Connection refused … 10.0.2.2:8000/api/auth/me`.
+- Kode diperbaiki: `SessionGate` memisahkan galat jaringan vs server (`HTTP-<status>`);
+  `restoreSession` menolak 200 non-objek sebagai `AuthException`; "Hubungi Bantuan"
+  membuka `PanduanBantuanScreen` (rute `/help` memang tidak terdaftar).
+- Backend/MySQL dinyalakan lewat `scripts/start_backend.bat` (datadir `mysql-8`).
+  `/api/auth/me` & `/api/devices` tanpa token = 401. `migrate:status` semua Ran.
+- Uji: Flutter **272 lulus** (analyze 89 info / 0 error / 0 warning);
+  Laravel **170 lulus, 695 assertion** — `DeviceRateLimitTest` sempat gagal sekali (200 vs 201).
+- Emulator `emulator-5554`: `flutter run` → aplikasi masuk Beranda tanpa galat.
+- Laporan: `SMART_HYDRO_STABILITY_AUDIT_REPORT.md`.
+
+## Catatan UI Beranda-1 (16:xx)
+
+- Tiga keadaan Beranda diimplementasikan: perangkat offline (status + `last_seen`),
+  tanpa internet (tanpa respons HTTP), gagal sinkron (kode `HTTP-<status>` nyata).
+- Katalog: **UI 48 selesai / 7 sebagian / 0 belum**; fungsi 30/25/0; builder 52.
+- Tes: Flutter **265 lulus**; analyze 89 info / 0 error / 0 warning. Belum di-commit.
+- Laporan: `TAHAP_UI_BERANDA_1_REPORT.md`.
+- Verifikasi pasca-recovery 15 Des 12:36: HEAD `e9fbd01`, analyze 89 info / 0 error / 0 warning,
+  `flutter test` **265 lulus**; tidak ada pekerjaan yang hilang, tidak ada kode diubah. Belum di-commit.
 
 ## Catatan audit UI Auth-1 (15:xx)
 

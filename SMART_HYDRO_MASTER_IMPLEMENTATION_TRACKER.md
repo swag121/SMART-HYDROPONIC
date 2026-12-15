@@ -2,7 +2,20 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 14 Desember 2026 · Tahap **UI Auth-1** · **Git: HEAD = origin/master = `4c8da8c`** · B12/B12.1/B12.2 sudah di-commit & push; perubahan Auth-1 **belum di-commit**
+Diperbarui: 15 Desember 2026 · Tahap **UI Kelompok 1 (Beranda) final** · **Git: HEAD = origin/master = `e9fbd01`** · semua perubahan **belum di-commit**
+
+## Audit stabilitas 15 Desember (ringkas)
+
+- Penyebab pesan "Tidak dapat memeriksa sesi…": **backend & MySQL mati** (bukan bug
+  koneksi aplikasi). Bukti logcat: `Connection refused … 10.0.2.2:8000/api/auth/me`.
+- Perbaikan kode: `SessionGate` membedakan jaringan vs galat server (`HTTP-<status>`);
+  `restoreSession` menolak respons 200 non-objek sebagai `AuthException`; tombol
+  "Hubungi Bantuan" membuka `PanduanBantuanScreen` (rute `/help` tidak pernah ada).
+- Uji: Flutter **272 lulus**, analyze 89 info / 0 error / 0 warning; Laravel
+  **170 lulus, 695 assertion** (`DeviceRateLimitTest` pernah gagal sekali, lulus saat diulang).
+- Emulator: aplikasi start → Beranda tanpa galat setelah backend hidup.
+- Status UI tetap **48 / 7 / 0**; fungsi 30 / 25 / 0.
+- Rincian: `SMART_HYDRO_STABILITY_AUDIT_REPORT.md`.
 
 ## Ringkasan status
 
@@ -13,9 +26,9 @@ karena ESP32 belum ada.
 
 | Keadaan | Jumlah |
 |---|---|
-| **Status UI** — selesai (elemen & state PNG lengkap) | **45** |
-| **Status UI** — sebagian (ada elemen/state PNG yang belum dibuat) | **8** |
-| **Status UI** — belum (state layar belum ada) | **2** |
+| **Status UI** — selesai (elemen & state PNG lengkap) | **49** |
+| **Status UI** — sebagian (ada elemen/state PNG yang belum dibuat) | **6** |
+| **Status UI** — belum (state layar belum ada) | **0** |
 | **Status fungsi** — selesai (navigasi + backend nyata, tanpa hardware) | **30** |
 | **Status fungsi** — sebagian (UI jalan; backend/hardware belum) | **25** |
 | **Status fungsi** — belum | **0** |
@@ -25,21 +38,17 @@ karena ESP32 belum ada.
 | Memerlukan ESP32 untuk dinyatakan benar | 23 |
 | Hardware terverifikasi | 0 |
 
-### Yang masih menahan status UI (10 berkas)
+### Yang masih menahan status UI (6 berkas)
 
 | Berkas | Status UI | Alasan |
 |---|---|---|
-| Beranda · Kebun Mary.png | sebagian | state gagal sinkron baru punya judul + "Coba Lagi"; "Kode: SYNC-504", "Hubungi Bantuan", catatan data tersimpan, waktu sinkron belum ada |
-| Beranda · Kebun Mary-1.png | belum | state "Perangkat offline" + "Periksa Koneksi" belum ada |
-| Beranda · Kebun Mary-2.png | belum | layar "Tidak ada koneksi internet" belum ada |
-| kebun marry.png | sebagian | greeting, tagline, satuan (mS/cm vs ppm), Level air berbeda; nilai sensor tidak dipalsukan |
 | detail perangkat bibit.png | sebagian | tidak punya layar/state sendiri (varian 4,1% dari detail perangkat) |
 | menejemen perangkat.png / -1 | sebagian | baris nama kebun (tabel gardens) belum ada |
 | Pengaturan awal · Sambungkan Wi-Fi.png | sebagian | daftar jaringan belum dirender |
 | ganti wifi.png | sebagian | daftar jaringan + label tombol "Sambungkan ke Wi-Fi" belum sama |
 | update fimware.png | sebagian | label tombol "Update firmware" vs "Perbarui sekarang" |
 
-Rincian metode & bukti: `TAHAP_UI_AUTH_1_REPORT.md`.
+Rincian metode & bukti: `TAHAP_UI_AUTH_1_REPORT.md` dan `TAHAP_UI_BERANDA_1_REPORT.md`.
 
 ### Kategori 55 berkas (bukan jumlah halaman)
 

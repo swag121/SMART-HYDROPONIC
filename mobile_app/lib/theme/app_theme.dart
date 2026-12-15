@@ -69,6 +69,17 @@ class AppColors {
   static const Color buttonPrimaryInk = Color(0xFF166B3F); // teks tombol sekunder
   static const Color buttonOutline = Color(0xFF52B285); // garis tombol sekunder
   static const Color softCard = Color(0xFFE2EBDF); // kartu tanaman (kebun marry.png)
+
+  // Beranda offline & status (diukur dari Beranda · Kebun Mary-1/-2.png)
+  static const Color bannerFill = Color(0xFFFFF3DF); // pita "Perangkat offline"
+  static const Color bannerBorder = Color(0xFFF1D4A4);
+  static const Color bannerInk = Color(0xFFE39A1B); // ikon & tombol pita
+  static const Color staleCard = Color(0xFFF9F8F5); // kartu air saat offline
+  static const Color darkBar = Color(0xFF1F2937); // bilah "Menunggu koneksi..."
+  static const Color darkBarMuted = Color(0xFF9CA3AF);
+  static const Color skeleton = Color(0xFFE7E5DD); // blok skeleton beranda 2.png
+  static const Color codeChip = Color(0xFFF3F1EA); // chip "Kode: …" beranda gagal
+  static const Color noteInk = Color(0xFF7A4B05); // teks kotak catatan krem
 }
 
 class AppTextStyles {

@@ -1,0 +1,64 @@
+# SMART HYDRO — MATRIKS VERIFIKASI 55 DESAIN UI
+
+Diperbarui: 15 Desember 2026 · HEAD `e9fbd01` · perubahan belum di-commit.
+
+Kolom: PNG → halaman Flutter → cara membuka → status UI → status fungsi → status uji emulator → bukti screenshot → hasil banding visual → bug → kendala.
+Status uji: PASS / FAIL / BLOCKED / NOT TESTED. Hanya Kelompok 1 (Beranda) yang diuji di emulator pada tahap ini.
+
+| # | PNG | Halaman Flutter | Cara membuka | UI | Fungsi | Uji | Bukti | Banding visual | Bug | Kendala |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Buat Pw baru.png | Buat Password Baru | Profil → UI Preview (debug) → Autentikasi → Buat Password Baru | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 2 | login 1.png | Login (varian 1) | Profil → UI Preview (debug) → Autentikasi → Login (varian 1) | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 3 | login.png | Login | Profil → UI Preview (debug) → Autentikasi → Login | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 4 | login-1.png | Login (varian 2) | Profil → UI Preview (debug) → Autentikasi → Login (varian 2) | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 5 | login-2.png | Login (varian 3) | Profil → UI Preview (debug) → Autentikasi → Login (varian 3) | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 6 | Lupa Password.png | Lupa Password | Profil → UI Preview (debug) → Autentikasi → Lupa Password | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 7 | OTP Lup Pw.png | OTP Lupa Password | Profil → UI Preview (debug) → Autentikasi → OTP Lupa Password | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 8 | OTP.png | Verifikasi OTP | Profil → UI Preview (debug) → Autentikasi → Verifikasi OTP | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 9 | Pw berhasil diganti.png | Password Berhasil Diganti | Profil → UI Preview (debug) → Autentikasi → Password Berhasil Diganti | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 10 | register.png | Registrasi | Profil → UI Preview (debug) → Autentikasi → Registrasi | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 11 | Beranda · Kebun Mary.png | Beranda Kebun Mary | Profil → UI Preview (debug) → Beranda → Beranda Kebun Mary | selesai | selesai | PASS | k1_53_syncfail_final.png | kartu 227-626 & judul 177-194 = desain 178-194; catatan krem tidak tampil (tanpa data) | - | kotak catatan krem belum terlihat di pratinjau |
+| 12 | Beranda · Kebun Mary-1.png | Beranda Kebun Mary 1 | Profil → UI Preview (debug) → Beranda → Beranda Kebun Mary 1 | selesai | sebagian | PASS | k1_11_mary1.png | seluruh pita y dalam 1-3 px desain | - | - |
+| 13 | Beranda · Kebun Mary-2.png | Beranda Kebun Mary 2 | Profil → UI Preview (debug) → Beranda → Beranda Kebun Mary 2 | selesai | sebagian | PASS | k1_52_mary2_final.png | ilustrasi & tombol = desain (lihat laporan) | - | - |
+| 14 | beranda 2.png | Beranda (varian 2) | Profil → UI Preview (debug) → Beranda → Beranda (varian 2) | selesai | selesai | PASS | k1_22_loading.png | 7 blok skeleton & teks y761 vs 763 | - | - |
+| 15 | beranda.png | Beranda | Profil → UI Preview (debug) → Beranda → Beranda | selesai | selesai | PASS | k1_00_start.png | pita 1-3 px; tombol 591-646/660-716 = desain | - | - |
+| 16 | kebun marry.png | Beranda Kebun (terisi) | Profil → UI Preview (debug) → Beranda → Beranda Kebun (terisi) | selesai | sebagian | PASS | k1_23_terisi.png | sapaan/tagline/kartu perangkat = desain; nilai sensor kosong | - | satuan ppm & level air -- (sensor nyata) |
+| 17 | kontrol perangkat.png | Kontrol Perangkat | Profil → UI Preview (debug) → Kontrol → Kontrol Perangkat | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 18 | jadwal perangkat.png | Jadwal Perangkat | Profil → UI Preview (debug) → Jadwal → Jadwal Perangkat | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 19 | tambah jadwal.png | Tambah Jadwal | Profil → UI Preview (debug) → Jadwal → Tambah Jadwal | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 20 | Analisis AI · Kebun Mary.png | Analisis AI | Profil → UI Preview (debug) → Statistik → Analisis AI | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 21 | laporan panen.png | Laporan Panen | Profil → UI Preview (debug) → Statistik → Laporan Panen | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 22 | riwayat aktifitas.png | Riwayat Aktivitas | Profil → UI Preview (debug) → Statistik → Riwayat Aktivitas | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 23 | detail perangkat bibit.png | Detail Perangkat Bibit | Profil → UI Preview (debug) → Perangkat → Detail Perangkat Bibit | sebagian | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 24 | detail perangkat.png | Detail Perangkat | Profil → UI Preview (debug) → Perangkat → Detail Perangkat | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 25 | ganti nama perangkat.png | Ganti Nama Perangkat | Profil → UI Preview (debug) → Perangkat → Ganti Nama Perangkat | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 26 | hapus perangkat.png | Hapus Perangkat | Profil → UI Preview (debug) → Perangkat → Hapus Perangkat | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 27 | menejemen perangkat.png | Manajemen Perangkat | Profil → UI Preview (debug) → Perangkat → Manajemen Perangkat | sebagian | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 28 | menejemen perangkat-1.png | Manajemen Perangkat (varian) | Profil → UI Preview (debug) → Perangkat → Manajemen Perangkat (varian) | sebagian | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 29 | Pengaturan awal · Hubungkan perangkat.png | Onboarding: Hubungkan Perangkat | Profil → UI Preview (debug) → Perangkat → Onboarding: Hubungkan Perangkat | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 30 | Pengaturan awal · Kebun siap.png | Onboarding: Kebun Siap | Profil → UI Preview (debug) → Perangkat → Onboarding: Kebun Siap | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 31 | Pengaturan awal · Sambungkan Wi-Fi.png | Onboarding: Sambungkan Wi-Fi | Profil → UI Preview (debug) → Perangkat → Onboarding: Sambungkan Wi-Fi | sebagian | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 32 | pengaturan sensor.png | Pengaturan Sensor | Profil → UI Preview (debug) → Perangkat → Pengaturan Sensor | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 33 | detail sensor.png | Detail Sensor | Profil → UI Preview (debug) → Sensor → Detail Sensor | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 34 | kebun saya 1.png | Kebun Saya (isi) | Profil → UI Preview (debug) → Kebun → Kebun Saya (isi) | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 35 | kebun saya 2.png | Kebun Saya (kosong) | Profil → UI Preview (debug) → Kebun → Kebun Saya (kosong) | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 36 | smarthydro_detail_tanaman 1.png | Detail Tanaman | Profil → UI Preview (debug) → Tanaman → Detail Tanaman | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 37 | smarthydro_tambah_tanaman 1.png | Tambah Tanaman | Profil → UI Preview (debug) → Tanaman → Tambah Tanaman | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 38 | detail peringatan.png | Detail Peringatan | Profil → UI Preview (debug) → Notifikasi → Detail Peringatan | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 39 | notifikasi peringatan.png | Notifikasi Peringatan | Profil → UI Preview (debug) → Notifikasi → Notifikasi Peringatan | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 40 | notifikasi.png | Notifikasi | Profil → UI Preview (debug) → Notifikasi → Notifikasi | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 41 | perangkat notifikasi.png | Perangkat Notifikasi | Profil → UI Preview (debug) → Notifikasi → Perangkat Notifikasi | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 42 | peringatan mati pompa iar.png | Peringatan Pompa Mati | Profil → UI Preview (debug) → Notifikasi → Peringatan Pompa Mati | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 43 | edit foto profile.png | Edit Profil | Profil → UI Preview (debug) → Profil → Edit Profil | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 44 | ubah pw keamanan akun.png | Ubah Password Keamanan Akun | Profil → UI Preview (debug) → Profil → Ubah Password Keamanan Akun | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 45 | berhasil di ganti.png | Berhasil Diganti | Profil → UI Preview (debug) → Wi-Fi → Berhasil Diganti | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 46 | Ganti Wi-Fi · Berhasil.png | Ganti Wi-Fi: Berhasil | Profil → UI Preview (debug) → Wi-Fi → Ganti Wi-Fi: Berhasil | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 47 | Ganti Wi-Fi · Gagal.png | Ganti Wi-Fi: Gagal | Profil → UI Preview (debug) → Wi-Fi → Ganti Wi-Fi: Gagal | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 48 | Ganti Wi-Fi · Menghubungkan.png | Ganti Wi-Fi: Menghubungkan | Profil → UI Preview (debug) → Wi-Fi → Ganti Wi-Fi: Menghubungkan | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 49 | ganti wifi.png | Ganti Wi-Fi | Profil → UI Preview (debug) → Wi-Fi → Ganti Wi-Fi | sebagian | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 50 | update fimware.png | Update Firmware | Profil → UI Preview (debug) → Firmware → Update Firmware | sebagian | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 51 | Update Firmware · Berhasil.png | Firmware: Berhasil | Profil → UI Preview (debug) → Firmware → Firmware: Berhasil | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 52 | Update Firmware · Gagal.png | Firmware: Gagal | Profil → UI Preview (debug) → Firmware → Firmware: Gagal | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 53 | Update Firmware · Memperbarui.png | Firmware: Memperbarui | Profil → UI Preview (debug) → Firmware → Firmware: Memperbarui | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
+| 54 | panduan & bantuan.png | Panduan dan Bantuan | Profil → UI Preview (debug) → Bantuan → Panduan dan Bantuan | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 55 | Bottom navigation.png | Navigasi 5 tab | Profil → UI Preview (debug) → Navigasi → Navigasi 5 tab | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |

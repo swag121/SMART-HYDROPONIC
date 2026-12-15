@@ -57,12 +57,14 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _submitting = true);
 
     try {
-      await _authService.login(
+      final session = await _authService.login(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
       if (!mounted) return;
-      Navigator.pushReplacementNamed(context, AppRoutes.mainNavigation);
+      // Nama sesi dipakai sapaan Beranda; tidak ada permintaan tambahan.
+      Navigator.pushReplacementNamed(context, AppRoutes.mainNavigation,
+          arguments: session);
     } on AuthException catch (error) {
       if (!mounted) return;
       // Pesan dari AuthService sudah ramah pengguna; tidak ada pesan mentah.

@@ -3,11 +3,13 @@ import 'package:intl/intl.dart';
 
 import '../../models/device.dart';
 import '../../models/sensor_data.dart';
+import '../../services/api_client.dart';
 import '../../services/device_service.dart';
 import '../../services/sensor_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/design_canvas.dart';
 import '../garden/tambah_tanaman_screen.dart';
+import '../settings/panduan_bantuan_screen.dart';
 
 /// Beranda sesuai kanvas desain resmi.
 ///
@@ -15,10 +17,19 @@ import '../garden/tambah_tanaman_screen.dart';
 /// bawah adalah piksel desain 412x921 hasil pengukuran PNG; angka bertanda
 /// "ukur" berasal dari pita piksel/OCR, bukan perkiraan.
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, this.sensorService, this.deviceService});
+  const DashboardScreen({
+    super.key,
+    this.sensorService,
+    this.deviceService,
+    this.userName,
+  });
 
   final SensorService? sensorService;
   final DeviceService? deviceService;
+
+  /// Nama pengguna untuk sapaan desain ("Selamat pagi, Mary"). Null = belum
+  /// diketahui, dan sapaan tetap ditampilkan tanpa nama.
+  final String? userName;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -33,7 +44,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<Device> _devices = const [];
   SensorData? _latest;
   bool _loading = true;
-  bool _failed = false;
+
+  /// Galat muat terakhir. `null` = tidak ada galat.
+  ///
+  /// `statusCode == null` berarti tidak ada respons HTTP sama sekali (koneksi
+  /// gagal) — itu satu-satunya dasar layar "tidak ada koneksi internet".
+  ApiException? _error;
+
+  /// Waktu sukses muat terakhir di sesi ini; dipakai label "Terakhir sinkron".
+  DateTime? _lastSyncedAt;
 
   /// Tinggi kanvas = 921 px desain dikurangi bilah navigasi 84 px.
   static const double _canvasHeight = 921 - 84;
@@ -47,7 +66,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _load() async {
     setState(() {
       _loading = true;
-      _failed = false;
+      _error = null;
     });
     try {
       final devices = await _deviceService.list();
@@ -60,12 +79,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
       setState(() {
         _devices = devices;
         _latest = latest;
+        _lastSyncedAt = DateTime.now();
+        _loading = false;
+      });
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      // Data lama sengaja tidak dibuang: refresh gagal bukan alasan menghapus
+      // angka yang memang pernah dimuat di sesi ini.
+      setState(() {
+        _error = error;
         _loading = false;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _failed = true;
+        _error = ApiException('Tidak dapat terhubung ke server');
         _loading = false;
       });
     }
@@ -83,10 +111,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             if (_loading)
               ..._loadingState()
-            else if (_failed)
-              ..._failedState()
+            else if (_error != null)
+              ...(_devices.isEmpty && _error!.statusCode == null
+                  // Tanpa respons HTTP dan tanpa data: benar-benar offline.
+                  ? _noInternetState()
+                  : _syncFailedState())
             else if (_devices.isEmpty)
               ..._emptyState()
+            else if (!_devices.first.isOnline)
+              ..._offlineState(_devices.first)
             else
               ..._filledState(_devices.first),
           ],
@@ -142,6 +175,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required Color fill,
     required Color ink,
     Color? outline,
+    double fontSize = 15,
     VoidCallback? onTap,
   }) {
     return DesignAt(
@@ -165,7 +199,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: fontSize,
               height: 1,
               fontWeight: FontWeight.w600,
               color: ink,
@@ -191,45 +225,340 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // ----------------------------------------------------------------- keadaan
 
+  /// `beranda 2.png`: kerangka skeleton + teks "Memuat data kebun," di bawah.
+  /// Pita diukur dari PNG (412x921): blok-blok samar lalu teks di y763.
   List<Widget> _loadingState() => [
-        _text('Beranda', 36, 79, 22,
-            color: AppColors.headingGreen,
-            weight: FontWeight.w700,
-            width: 200),
-        _text('Memuat data kebun...', 63, 470, 14,
+        for (final band in const [
+          [82.0, 101.0],
+          [117.0, 124.0],
+          [154.0, 294.0],
+          [323.0, 398.0],
+          [426.0, 589.0],
+          [611.0, 668.0],
+          [688.0, 745.0],
+        ])
+          DesignAt(
+            x: 35,
+            y: band[0],
+            width: 341,
+            height: band[1] - band[0],
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.skeleton,
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+        _text('Memuat data kebun,', 61, 763, 13,
             color: AppColors.emptyBody, width: 290, align: TextAlign.center),
       ];
 
-  List<Widget> _failedState() => [
-        _text('Beranda', 36, 79, 22,
-            color: AppColors.headingGreen,
-            weight: FontWeight.w700,
-            width: 200),
-        _text('Gagal menyinkronkan data', 63, 466, 19,
+  /// `Beranda · Kebun Mary.png`: server menjawab galat, atau refresh gagal.
+  ///
+  /// Kode yang ditampilkan berasal dari respons sebenarnya (`HTTP-<status>`),
+  /// bukan kode karangan. Tanpa respons HTTP sama sekali, baris kode diganti
+  /// "Tidak dapat terhubung".
+  List<Widget> _syncFailedState() {
+    final code = _error?.statusCode;
+    final synced = _lastSyncedAt;
+    final punyaData = _devices.isNotEmpty;
+    return [
+      // Kartu putih + ilustrasi: diukur dari PNG (kartu y227-626, gambar
+      // 150..261 x 271..382).
+      _card(31, 227, 349, 400, AppColors.surface),
+      // Ilustrasi galat: potongan PNG resmi 150..261 x 271..382 di atas kartu
+      // putih (latar potongan juga putih).
+      DesignAt(
+        x: 150,
+        y: 271,
+        width: 112,
+        height: 112,
+        child: Image.asset('assets/images/dashboard/illus_sync_failed.png',
+            fit: BoxFit.contain),
+      ),
+      _text('Beranda', 43, 182, 18,
+          color: AppColors.headingGreen,
+          weight: FontWeight.w700,
+          width: 200),
+      _text('Gagal menyinkronkan data', 61, 415, 20,
+          color: AppColors.headingGreen,
+          weight: FontWeight.w700,
+          width: 290,
+          align: TextAlign.center),
+      _text(
+          'Kami tidak dapat mengambil data terbaru\ndari kebunmu. Silakan coba lagi.',
+          61,
+          447,
+          13,
+          color: AppColors.emptyBody,
+          width: 290,
+          align: TextAlign.center,
+          lineHeight: 1.38,
+          maxLines: 2),
+      // Chip kode: PNG y491-516, x135-276, isi #F3F1EA.
+      DesignAt(
+        x: 135,
+        y: 491,
+        width: 141,
+        height: 25,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.codeChip,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Center(
+            child: Text(
+              code == null ? 'Tidak dapat terhubung' : 'Kode: HTTP-$code',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 11, height: 1, color: AppColors.emptyBody),
+            ),
+          ),
+        ),
+      ),
+      _pillButton(
+        label: 'Coba Lagi',
+        x: 61,
+        y: 539,
+        w: 289,
+        h: 49,
+        fill: AppColors.buttonPrimary,
+        ink: Colors.white,
+        onTap: _load,
+      ),
+      DesignAt(
+        x: 61,
+        y: 596,
+        width: 290,
+        height: 26,
+        child: Center(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const PanduanBantuanScreen(),
+            )),
+            child: Text('Hubungi Bantuan',
+                style: TextStyle(
+                    fontSize: 12,
+                    height: 1,
+                    color: AppColors.inkLink,
+                    fontWeight: FontWeight.w600)),
+          ),
+        ),
+      ),
+      if (punyaData) ...[
+        // Kotak catatan krem: PNG y647-702, teks #7A4B05 di y664 & y680.
+        _card(31, 647, 349, 55, AppColors.bannerFill),
+        _text('Menampilkan data tersimpan', 61, 664, 12,
+            color: AppColors.noteInk, width: 290, align: TextAlign.center),
+        _text(
+            synced == null
+                ? 'Terakhir sinkron --'
+                : 'Terakhir sinkron hari ini, ${DateFormat('HH:mm').format(synced)}',
+            61,
+            680,
+            11,
+            color: AppColors.noteInk,
+            width: 290,
+            align: TextAlign.center),
+      ],
+    ];
+  }
+
+  /// `Beranda · Kebun Mary-1.png`: perangkat terdaftar tapi tidak online.
+  List<Widget> _offlineState(Device device) {
+    final since = device.lastSeen?.toLocal();
+    final readAt = _latest?.recordedAt?.toLocal();
+    return [
+      _text(device.name, 36, 143, 20,
+          color: AppColors.inkLink, weight: FontWeight.w700, width: 340),
+      _text('SmartHydro Kebun', 36, 169, 12,
+          color: AppColors.inkMuted, width: 300),
+      DesignAt(
+        x: 33,
+        y: 196,
+        width: 346,
+        height: 98,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.bannerFill,
+            border: Border.all(color: AppColors.bannerBorder, width: 1.5),
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
+      ),
+      DesignAt(
+        x: 56,
+        y: 212,
+        width: 26,
+        height: 26,
+        child: Icon(Icons.wifi_off, size: 24, color: AppColors.bannerInk),
+      ),
+      _text('Perangkat offline', 96, 215, 15,
+          color: AppColors.inkStrong, weight: FontWeight.w700, width: 240),
+      _text(
+          since == null
+              ? 'Perangkat belum pernah terhubung.'
+              : 'Terputus sejak ${DateFormat('HH:mm').format(since)}. Data yang tampil\nbelum diperbarui.',
+          96,
+          234,
+          11.5,
+          color: AppColors.inkMuted,
+          width: 264,
+          lineHeight: 1.35,
+          maxLines: 2),
+      _pillButton(
+        label: 'Periksa Koneksi',
+        x: 53,
+        y: 267,
+        w: 112,
+        h: 26,
+        fill: AppColors.bannerInk,
+        ink: Colors.white,
+        fontSize: 11,
+        onTap: _load,
+      ),
+      _card(31, 326, 349, 96, AppColors.staleCard),
+      _text('pH Larutan', 48, 328, 12,
+          color: AppColors.inkMuted, width: 200),
+      _text(_fmt(_latest?.ph, 1), 48, 352, 26,
+          color: _latest?.ph == null ? AppColors.inkMuted : AppColors.inkStrong,
+          weight: FontWeight.w700,
+          width: 160),
+      _text(
+          readAt == null
+              ? 'Terakhir --'
+              : 'Terakhir ${DateFormat('HH:mm').format(readAt)}',
+          89,
+          408,
+          10,
+          color: AppColors.inkMuted,
+          width: 250),
+      _card(31, 455, 349, 70, AppColors.staleCard),
+      _SensorCell('Suhu', _fmt(_latest?.waterTemp, 1), '°C', 167, 473,
+          width: 110),
+      _SensorCell('Level air', '--', null, 288, 473, width: 100),
+      _card(31, 562, 349, 150, Colors.white),
+      _text('Kontrol Perangkat', 48, 581, 15,
+          color: AppColors.inkStrong, weight: FontWeight.w600, width: 240),
+      ..._offlineControlRow(
+          'assets/images/dashboard/ctrl_pompa.png', 'Pompa Nutrisi', 612),
+      ..._offlineControlRow(
+          'assets/images/dashboard/ctrl_lampu.png', 'Lampu Grow', 648),
+      _text('Kontrol aktif kembali saat perangkat online.', 48, 682, 11,
+          color: AppColors.inkMuted, width: 300),
+    ];
+  }
+
+  /// Baris kontrol tanpa status palsu: perangkat tidak mengirim keadaan
+  /// aktuator, jadi yang ditampilkan garis "—", bukan sakelar mati.
+  List<Widget> _offlineControlRow(String icon, String label, double y) => [
+        DesignAt(
+          x: 48,
+          y: y,
+          width: 20,
+          height: 20,
+          child: Image.asset(icon, fit: BoxFit.contain),
+        ),
+        _text(label, 88, y + 2, 13,
+            color: AppColors.inkStrong, weight: FontWeight.w600, width: 200),
+        _text('—', 320, y + 2, 13,
+            color: AppColors.inkMuted, width: 40, align: TextAlign.right),
+      ];
+
+  /// `Beranda · Kebun Mary-2.png`: tidak ada respons HTTP sama sekali.
+  List<Widget> _noInternetState() => [
+        // Ilustrasi: dipotong dari PNG resmi (128..283 x 152..307), latar
+        // kremnya sama dengan latar layar jadi menyatu tanpa edit.
+        DesignAt(
+          x: 128,
+          y: 152,
+          width: 155,
+          height: 155,
+          child: Image.asset('assets/images/dashboard/illus_no_internet.png',
+              fit: BoxFit.contain),
+        ),
+        _text('Tidak ada koneksi internet', 61, 337, 20,
             color: AppColors.headingGreen,
             weight: FontWeight.w700,
             width: 290,
             align: TextAlign.center),
-        _text(
-            'Kami tidak dapat mengambil data terbaru dari kebunmu.\nSilakan coba lagi.',
-            63,
-            517,
-            14,
+        _text('Periksa Wi-Fi atau data seluler mu, lalu\ncoba lagi.', 61, 372, 13,
             color: AppColors.emptyBody,
             width: 290,
             align: TextAlign.center,
-            lineHeight: 1.45,
+            lineHeight: 1.35,
             maxLines: 2),
         _pillButton(
           label: 'Coba Lagi',
           x: 61,
-          y: 591,
+          y: 428,
           w: 290,
-          h: 55,
+          h: 50,
           fill: AppColors.buttonPrimary,
           ink: Colors.white,
           onTap: _load,
         ),
+        _text('Coba langkah berikut', 47, 528, 13,
+            color: AppColors.inkStrong, weight: FontWeight.w600, width: 260),
+        for (var i = 0; i < 3; i++)
+          ..._stepRow(i, const [
+            'Nyalakan Wi-Fi atau data seluler',
+            'Matikan mode pesawat',
+            'Dekatkan ke router lalu muat ulang',
+          ][i], 555 + i * 28.0),
+        DesignAt(
+          x: 31,
+          y: 760,
+          width: 350,
+          height: 32,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.darkBar,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Row(
+                children: [
+                  const Text('Menunggu koneksi...',
+                      style: TextStyle(
+                          fontSize: 11.5, height: 1, color: Colors.white)),
+                  const Spacer(),
+                  Text('Offline',
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1,
+                          color: AppColors.darkBarMuted)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ];
+
+  List<Widget> _stepRow(int index, String text, double y) => [
+        DesignAt(
+          x: 44,
+          y: y,
+          width: 20,
+          height: 20,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+                color: AppColors.softCard, shape: BoxShape.circle),
+            child: Center(
+              child: Text('${index + 1}',
+                  style: const TextStyle(
+                      fontSize: 11,
+                      height: 1,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.inkStrong)),
+            ),
+          ),
+        ),
+        _text(text, 74, y + 3, 12.5,
+            color: AppColors.inkMuted, width: 280),
       ];
 
   /// `beranda.png`: kanvas kosong saat belum ada perangkat.
@@ -296,10 +625,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<Widget> _filledState(Device device) {
     final updated = _latest?.recordedAt;
     return [
-      _text('Selamat datang', 34, 51, 13,
+      // PNG: "Selamat pagi, Mary" y50; nama kebun y75; tagline y112.
+      _text(sapaanBeranda(DateTime.now(), widget.userName), 34, 51, 13,
           color: AppColors.inkMuted, width: 300),
       _text(device.name, 35, 75, 20,
           color: AppColors.inkLink, weight: FontWeight.w700, width: 300),
+      _text('Kebun kecil tumbuh bersama.', 35, 112, 12,
+          color: AppColors.inkMuted, width: 300),
       _card(33, 136, 348, 222, AppColors.surface),
       // Kartu "Kondisi air" membuka Detail Sensor; sasaran ketuk tidak
       // mengubah gambar karena duduk di bawah teks kartu.
@@ -384,21 +716,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Image.asset('assets/images/dashboard/device_leaf.png',
             fit: BoxFit.contain),
       ),
-      _text(device.name, 86, 754, 13,
-          color: AppColors.inkStrong, weight: FontWeight.w600, width: 220),
+      // PNG: "SmartHydro" y754, "Terhubung <kebun>" y775, status y791.
+      _text('SmartHydro', 86, 754, 12,
+          color: AppColors.inkMuted, width: 220),
       _text(
           device.isOnline
-              ? 'Terhubung${device.ipAddress == null ? '' : ' ${device.ipAddress}'}'
-              : 'Tidak terhubung',
+              ? 'Terhubung ${device.name}'
+              : 'Belum terhubung',
           86,
           775,
           12,
-          color: AppColors.inkMuted,
+          color: AppColors.inkStrong,
           width: 220),
       _text(
-          device.lastSeen == null
-              ? 'Belum pernah terhubung'
-              : 'Terakhir online ${DateFormat('dd/MM HH:mm').format(device.lastSeen!.toLocal())}',
+          device.isOnline
+              ? 'Siap menerima pengaturan'
+              : (device.lastSeen == null
+                  ? 'Belum pernah terhubung'
+                  : 'Terakhir online ${DateFormat('dd/MM HH:mm').format(device.lastSeen!.toLocal())}'),
           86,
           791,
           12,
@@ -457,18 +792,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 }
 
+/// Sapaan beranda sesuai desain `kebun marry.png` ("Selamat pagi, Mary").
+///
+/// Tanpa nama, sapaan tetap ditampilkan tanpa koma — bukan nama karangan.
+String sapaanBeranda(DateTime waktu, String? nama) {
+  final jam = waktu.hour;
+  final bagian = jam >= 4 && jam < 11
+      ? 'pagi'
+      : jam < 15
+          ? 'siang'
+          : jam < 19
+              ? 'sore'
+              : 'malam';
+  final sapaan = 'Selamat $bagian';
+  return nama == null || nama.isEmpty ? sapaan : '$sapaan, $nama';
+}
+
 /// Sel nilai sensor di dalam kartu "Kondisi air".
 ///
 /// Label di y pita, nilai 28 px mulai 20 px di bawah label (ukur: label
 /// y216..227, nilai y236..258).
 class _SensorCell extends StatelessWidget {
-  const _SensorCell(this.label, this.value, this.unit, this.x, this.y);
+  const _SensorCell(this.label, this.value, this.unit, this.x, this.y,
+      {this.width = 160});
 
   final String label;
   final String value;
   final String? unit;
   final double x;
   final double y;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -476,7 +829,7 @@ class _SensorCell extends StatelessWidget {
       Positioned(
         left: x,
         top: y - 13 * 0.22,
-        width: 160,
+        width: width,
         height: 20,
         child: Text(label,
             maxLines: 1,

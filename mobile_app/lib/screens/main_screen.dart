@@ -31,10 +31,14 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Nama pengguna untuk sapaan Beranda; datang dari sesi yang lolos gerbang.
+    final args = ModalRoute.of(context)?.settings.arguments;
+    final userName = args is AuthSession ? args.name : null;
+
     // Navigasi resmi 5 tab (Bottom navigation.png). Perangkat, Notifikasi dan
     // Pengaturan tetap dapat diakses lewat tab Profil.
     final screens = [
-      const DashboardScreen(),
+      DashboardScreen(userName: userName),
       KontrolTabScreen(
         onOpenJadwal: () => setState(() => _currentIndex = 2),
       ),
