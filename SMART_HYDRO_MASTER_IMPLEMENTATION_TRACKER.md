@@ -2,7 +2,7 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 15 Desember 2026 · Tahap **UI Kelompok 2 (Perangkat & Onboarding) final** · **Git: HEAD = origin/master = `ea9acf9`** (Kelompok 1) · perubahan Kelompok 2 **belum di-commit**
+Diperbarui: 15 Desember 2026 · Tahap **UI Kelompok 3 (Wi-Fi) final** · **Git: HEAD = origin/master = `f44f942`** (Kelompok 2) · perubahan Kelompok 3 **belum di-commit**
 
 ## Audit stabilitas 15 Desember (ringkas)
 

@@ -1,6 +1,19 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 15 Desember 2026, 15:10 (Kelompok 1 ter-commit `ea9acf9` & pushed; Kelompok 2 final, belum di-commit)
+Diperbarui: 15 Desember 2026, 15:45 (Kelompok 2 ter-commit `f44f942` & pushed; Kelompok 3 final, belum di-commit)
+
+## Catatan UI Kelompok 3 — Wi-Fi (15 Des 15:45)
+
+- Commit Kelompok 2 `f44f942` sudah di-push; HEAD local = origin/master.
+- `ganti wifi.png` diperbaiki: kartu perangkat 128-201, kartu "Jaringan saat ini"
+  hijau muda 320-381, kartu daftar 398-568, label sandi 590, kolom putih 608-657,
+  Batal 887, tombol "Sambungkan ke Wi-Fi" 817 (abu sampai provisioning ada).
+- Lima PNG kelompok ini diperiksa; `berhasil di ganti.png` ternyata layar sukses
+  registrasi (bukan Wi-Fi) dan sudah selesai sejak tahap Auth.
+- Uji: analyze 0 error 0 warning; `flutter test` **288 lulus** (+6 tes baru
+  `wifi_ganti_test.dart`, termasuk 320/412/600 px tanpa overflow).
+- Emulator: 4 layar Wi-Fi dibuka lewat UI Preview, selisih pita 1-7 px.
+  Bukti `visual_check/k3_11_gantiwifi_final.png`, `k3_1_*.png`.
 
 ## Catatan UI Kelompok 2 — Perangkat & Onboarding (15 Des 15:10)
 
