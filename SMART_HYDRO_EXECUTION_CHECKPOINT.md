@@ -1,6 +1,22 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 15 Desember 2026, 17:10 (FASE 2 — font Urbanist + rekonstruksi layar Firmware; belum di-commit)
+Diperbarui: 15 Desember 2026, 17:45 (FASE 2 — font Urbanist; Firmware + **login 1.png** terverifikasi; commit `9176f5d`)
+
+## KELOMPOK 5 — LOGIN
+
+- `login 1.png` SELESAI DAN TERVERIFIKASI (bbox tinta ≤4 px): judul 26 px
+  (bukan 29,5 Roboto di FittedBox yang mengecil 0,79x), hint "Email atau
+  nomor HP" 16 px, "Ingat saya" 18, "Lupa password?" 15, label sosial 20,
+  "atau" 18, footer 19, kartu input 61 px radius 12 garis 1 px, tombol
+  43/601 326x57 radius 18.
+- `login.png` dan `login-2.png` ternyata FRAME KOSONG (masing-masing 1 warna);
+  status PASS lama di matriks dikoreksi.
+- `login-1.png` (splash) dan `register.png` BELUM dikerjakan. `register.png`
+  sudah diukur: judul tinta y228 lebar 226 (25 px), label 17 px, 4 kartu putih
+  h50 di y369/452/539/618, tombol y717-776, footer 22 px.
+- Metode wajib: ukuran huruf = cocokkan lebar tinta PNG dengan metrik
+  `Urbanist-*.ttf` (MCP Figma diblokir paket Starter). Bukti:
+  `docs/ui_full_reconstruction/03_KELOMPOK_LOGIN.md`.
 
 ## CHECKPOINT FASE 2 (lanjutkan dari sini)
 

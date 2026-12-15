@@ -158,6 +158,7 @@ class SocialLoginButton extends StatelessWidget {
     required this.logoAsset,
     required this.logoWidth,
     this.logoGap = 8,
+    this.labelSize = 20,
     required this.onPressed,
   });
 
@@ -165,6 +166,8 @@ class SocialLoginButton extends StatelessWidget {
   final String logoAsset;
   final double logoWidth;
   final double logoGap; // desain: Google 9 px, Apple 17 px
+  /// Ukuran label: tinta PNG "Google" 65 px / "Apple" 53 px -> Urbanist 20 px.
+  final double labelSize;
   final VoidCallback onPressed;
 
   @override
@@ -186,9 +189,9 @@ class SocialLoginButton extends StatelessWidget {
               SizedBox(width: logoGap),
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 18, // desain 65 px lebar; Roboto lebih sempit
-                  fontWeight: FontWeight.w600,
+                style: TextStyle(
+                  fontSize: labelSize,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.authDividerText,
                 ),
               ),

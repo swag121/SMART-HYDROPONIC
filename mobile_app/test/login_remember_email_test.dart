@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/screens/auth/login_screen.dart';
 import 'package:mobile_app/services/token_store.dart';
+import 'package:mobile_app/theme/app_theme.dart';
 
 class _MemoryEmailStore extends RememberedEmailStore {
   _MemoryEmailStore([this.value]);
@@ -18,16 +19,23 @@ class _MemoryEmailStore extends RememberedEmailStore {
   Future<void> clear() async => value = null;
 }
 
+/// Warna kotak centang "Ingat saya" (kustom 29x28 sesuai PNG).
+Color? _rememberBoxColor(WidgetTester tester) {
+  final box = tester.widget<Container>(find.byKey(const ValueKey('login_remember_box')));
+  return (box.decoration as BoxDecoration?)?.color;
+}
+
 void main() {
-  testWidgets('label kolom mengikuti PNG: Email dan Password', (tester) async {
+  // Diubah mengikuti `login 1.png`: placeholder kolom pertama tertulis
+  // "Email atau nomor HP" (tinta PNG x70-224 lebar 156). Server tetap hanya
+  // menerima email; teks ini hanya placeholder, validasinya tidak berubah.
+  testWidgets('label kolom mengikuti PNG: Email atau nomor HP dan Password', (tester) async {
     await tester.pumpWidget(
         MaterialApp(home: LoginScreen(rememberedEmailStore: _MemoryEmailStore())));
     await tester.pumpAndSettle();
 
-    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Email atau nomor HP'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
-    // Backend hanya menerima email; label "Email atau nomor HP" tidak dipakai.
-    expect(find.text('Email atau nomor HP'), findsNothing);
   });
 
   testWidgets('email yang diingat mengisi kolom dan mencentang "Ingat saya"', (tester) async {
@@ -38,7 +46,7 @@ void main() {
 
     final emailField = tester.widget<TextFormField>(find.byType(TextFormField).first);
     expect(emailField.controller?.text, 'petani@contoh.id');
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    expect(_rememberBoxColor(tester), AppColors.primary);
   });
 
   testWidgets('mematikan "Ingat saya" menghapus email tersimpan', (tester) async {
@@ -47,11 +55,11 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: LoginScreen(rememberedEmailStore: store)));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byType(Checkbox));
-    await tester.tap(find.byType(Checkbox));
+    await tester.ensureVisible(find.byKey(const ValueKey('login_remember_box')));
+    await tester.tap(find.byKey(const ValueKey('login_remember_box')));
     await tester.pumpAndSettle();
 
     expect(store.value, isNull);
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+    expect(_rememberBoxColor(tester), isNot(AppColors.primary));
   });
 }

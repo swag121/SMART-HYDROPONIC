@@ -2,7 +2,7 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 15 Desember 2026 · Tahap **UI FASE 2: font Urbanist terpasang + layar Firmware direkonstruksi ke ukuran Figma** · **Git: HEAD = origin/master = `f948646`** (Kelompok 3) · perubahan Kelompok 4 **belum di-commit**
+Diperbarui: 15 Desember 2026 · Tahap **UI FASE 2: font Urbanist resmi; Firmware + Login terverifikasi (2 desain), 53 belum** · **Git: HEAD = origin/master = `f948646`** (Kelompok 3) · perubahan Kelompok 4 **belum di-commit**
 
 ## Audit stabilitas 15 Desember (ringkas)
 
