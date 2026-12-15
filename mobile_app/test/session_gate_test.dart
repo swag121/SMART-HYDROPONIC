@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/screens/splash/session_gate.dart';
@@ -25,6 +27,15 @@ class _FakeAuthService extends AuthService {
   }
 }
 
+class _PendingAuthService extends AuthService {
+  _PendingAuthService();
+
+  Completer<AuthSession?> completer = Completer<AuthSession?>();
+
+  @override
+  Future<AuthSession?> restoreSession() => completer.future;
+}
+
 void main() {
   const session = AuthSession(token: 'token-uji', name: 'Petani', email: 'petani@contoh.id');
 
@@ -37,6 +48,22 @@ void main() {
       },
     );
   }
+
+  testWidgets('splash menampilkan wordmark selama sesi diperiksa', (tester) async {
+    final service = _PendingAuthService();
+    await tester.pumpWidget(app(service));
+    await tester.pump();
+
+    expect(find.text('SmartHydro'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/images/auth/login1_splash_logo.png')),
+      findsOneWidget,
+    );
+
+    service.completer.complete(session);
+    await tester.pumpAndSettle();
+    expect(find.text('MAIN_STUB'), findsOneWidget);
+  });
 
   testWidgets('token sah langsung masuk ke halaman utama', (tester) async {
     await tester.pumpWidget(app(_FakeAuthService(session: session)));

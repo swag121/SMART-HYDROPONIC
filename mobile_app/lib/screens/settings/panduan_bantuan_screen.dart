@@ -90,9 +90,10 @@ class _PanduanBantuanScreenState extends State<PanduanBantuanScreen> {
     final footerY = faqY + 40 > 712 ? faqY + 12 : 712.0;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      // Desain 54 berlatar krem #F3F1EA, bukan putih.
+      backgroundColor: const Color(0xFFF3F1EA),
       body: ColoredBox(
-      color: Colors.white,
+      color: const Color(0xFFF3F1EA),
       child: DesignCanvas(
         width: 390,
         height: math.max(844.0, footerY + 112),

@@ -1,6 +1,112 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 15 Desember 2026, 18:40 (FASE 2 — Autentikasi: 5 layar direkonstruksi, commit `a3c6fbe` + kelompok ini)
+Diperbarui: 16 Desember 2026, 06:20 (**TAHAP 2 = PRESISI AUTENTIKASI SELESAI**; commit Tahap 1+2 dibuat & di-push)
+
+## TAHAP 2 — PRESISI AUTENTIKASI (06:20)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_2_AUTH_PRECISION_REPORT.md`.
+- Pendekatan B: `DesignCanvas` `scale = min(lebar/lebarFrame, 1.0)` (tidak memperbesar).
+  Panduan: selisih y +5…+12 px -> -2…+1 px, huruf seukuran desain; Login tidak berubah.
+- Registrasi footer 802->805 (teks 811,4 vs desain 811); label/kotak/field dikunci tes.
+- OTP 6 kotak 52x56 jeda 66 y474 (desain 53x57 jeda 65,3 y474); countdown & tombol sesuai.
+- 6 tes regresi baru `test/auth_precision_test.dart`; total `flutter test` **417 lulus**;
+  `flutter analyze` 0 error / 0 warning / 95 info.
+- Emulator: Login, OTP, Registrasi, Kebun kosong, Panduan di-capture ulang; bukti
+  `docs/ui_full_reconstruction/evidence/tahap2/`.
+- Sisa: UI-AUTH-011 (wordmark splash), 019 (skala 1,5x), 020 (hint=label), 021 (login ±6 px),
+  UI-SCALE-002 (turun-skala 320 dp).
+
+
+
+## TAHAP 1 — PERBAIKAN FONDASI (05:40)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_1_FOUNDATION_AUDIT_REPORT.md`.
+8 perbaikan kode + 1 tes foundation:
+`AppTheme.data` (tema satu sumber), `test/flutter_test_config.dart` (Urbanist di
+widget test), padding bawah `DesignCanvas` = viewPadding, latar opak Detail
+Peringatan, tombol ganda Kebun Saya, latar Panduan `#F3F1EA`, tombol firmware
+887->881, import tak terpakai dihapus.
+Hasil: `flutter analyze` **0 error/0 warning** (94 info deprecated);
+`flutter test` **411 lulus** (dulu 410 + 1 gagal); matriks responsif 765/765.
+**Koreksi audit sebelumnya:** "pengaturan sensor overflow 58 px" adalah false
+positive font tes - setelah tema+Urbanist dimuat, tes lulus tanpa ubah layar.
+Visual: GAGAL 2 -> 0 (35 & 38 naik ke SEBAGIAN); SESUAI 12, SEBAGIAN 31,
+BUTUH DATA 8, TIDAK BISA DIBUKA 2, FRAME KOSONG 2.
+Terbuka: UI-SCALE-001 (frame 390 px diskalakan +5,6% -> butuh keputusan A/B/C),
+39 (+34 px), 42 (dialog +344 px), 24 & 55 (tanpa preview), 8 layar BUTUH DATA.
+Aplikasi terpasang & jalan di emulator (dipulihkan setelah `flutter drive`).
+
+
+
+## TAHAP 1 — AUDIT 55 UI (22:15)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_1_AUDIT_55_UI.md`.
+Cara: tes integrasi `integration_test/audit_capture_test.dart` membuka 55 entri galeri di
+emulator, screenshot 1080x2400 ke `visual_check/tahap1_emu/`, tekan kembali sistem, hitung pop.
+Perbandingan PNG diukur via OCR (Windows.Media.Ocr) + MAE/IoU/palet (model vision offline,
+3 percobaan gagal - tidak ada klaim "mata manusia").
+
+- 55/55 dibuka; 55/55 kembali dengan 1 pop; 0 overflow di 412 dp.
+- Visual: SESUAI 12, SEBAGIAN 29, BUTUH DATA 8, GAGAL 2 (`detail peringatan` latar transparan,
+  `kebun saya 2` dua tombol Tambah Tanaman), TIDAK BISA DIBUKA 2 (`detail perangkat` builder null,
+  `Bottom navigation` tanpa layar), FRAME KOSONG 2.
+- Responsif: 51 layar x 5 lebar x 3 skala teks (765) -> 1 overflow: pengaturan sensor 320 dp/1,3x (58 px).
+- `flutter analyze lib test`: 0 error, 1 warning (`unused_import` session_gate), 94 info, exit 1.
+- `flutter test`: 410 lulus + 1 gagal (tes overflow baru di `test/ui_preview_test.dart`).
+- Bug P0 lain: tombol bawah `update fimware` y887-927 (melewati kanvas 921) dan `Batal` ganti wifi y887-911.
+- Berkas baru (belum commit): `integration_test/audit_capture_test.dart`, `test_driver/audit_driver.dart`,
+  `pubspec.yaml` (+integration_test), 5 skrip `scripts/tahap1_*.py`, data `visual_check/tahap1_*.json`,
+  bukti `visual_check/tahap1_emu/`, `visual_check/evidence/tahap1_pairs/`.
+- Tidak ada perubahan backend/MySQL/firmware, tidak ada penghapusan, tidak ada commit.
+
+
+
+## TAHAP 1 — VERIFIKASI FINAL (20:35)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_1_VERIFIKASI_FINAL.md`.
+PASCA verifikasi, 4 bug baru ditutup: UI-AUTH-014 (bobot huruf isi w500/w600), 015 (kotak pwok 40->46,
+teks terpotong), 016 (kotak subjudul register 44->50), 017 (subjudul OTP y401->397).
+Status visual: 10/10 PASS. Terbuka: 009/010 (teks contoh PNG beda), 011 (wordmark splash),
+012 (label kolom +4/+5), 013 (splash tak tampil saat start), 018 (lebar teks 2-3% lebih sempit - beda metrik
+mesin huruf; bentuk solid cocok 0-2 px).
+Asersi 53->51 diverifikasi sah: katalog tetap 55 entri, 4 builder null (2 lama + login.png/login-2.png 1 warna).
+Tes final: `flutter test` **410 lulus**; `flutter analyze lib test` 0 error/0 warning.
+File siap commit: 13 diubah + 10 baru (lihat laporan bagian 10).
+
+## TAHAP 1 — AUTENTIKASI (PARTIAL, selesai dikerjakan)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_1_AUTH_FINAL_REPORT.md`.
+10 desain diperiksa: visual PASS 10 (2 frame kosong), FAIL 0, NOT TESTED 0.
+Bug ditutup: UI-AUTH-001 (+001b), 002, 003, 004a/b/c, 005, 006, 007, 008.
+Terbuka: 009/010 (teks contoh PNG beda dari teks aplikasi), 011 (wordmark splash lebih sempit),
+012 (label kolom +4/+5 px), 013 (splash tidak pernah tampil saat start: tidak ada token tersimpan).
+BLOCKED fungsi: lupa password, OTP, reset password (endpoint tidak ada di `routes/api.php`).
+
+Perubahan kode: reset (judul 385/29, body 46), otp (judul 352/29, resend x125), password_success
+(body 200x40, 2 baris), register (x20 w353, judul 220, footer x16), session_gate (SplashBrandView
+bg #0C5A2E + logo 254x197 y319 + wordmark y523), ui_preview_catalog (login-1 = Splash,
+login.png/login-2.png = belum/frame kosong), tes: auth_font_scale 6 lebar, auth_navigation baru,
+session_gate splash, ui_preview hitungan 50/3/2 & 51 layar.
+
+Tes: `flutter test` **410 lulus**; `flutter analyze lib test` 0 error/0 warning.
+Screenshot: `t2_reset/otp/pwok/register/forgot`, `t7_splash`, bukti gabungan `evidence/05_*`.
+Asset baru: `assets/images/auth/login1_splash_logo.png` (crop dari PNG resmi).
+
+Belum: commit (menunggu izin). TAHAP 2 belum dimulai.
+
+## TAHAP 0 — AUDIT INDUK (selesai)
+
+Laporan: `docs/ui_full_reconstruction/00_MASTER_AUDIT_55.md` (55 baris, status PASS/FAIL/BLOCKED/NOT TESTED).
+Data mesin: `visual_check/catalog_rows.json`, `visual_check/_master_table.md`.
+
+Hasil: Visual PASS 3 (+2 frame kosong), FAIL 4, NOT TESTED 46. Responsif PASS 9 (6 layar auth). Navigasi 0 diuji.
+Fungsi BLOCKED 35 (butuh ESP32/endpoint yang belum ada), NOT TESTED 20. API PASS 2 (login, register).
+Katalog UI Preview mengklaim 52 selesai — tidak dapat dipertahankan (UI-GLOBAL-001).
+Backend tidak punya endpoint: lupa password, OTP, reset password, firmware/OTA, provisioning Wi-Fi.
+Seluruh bukti screenshot + `figma_spec.json` masih untracked (UI-GLOBAL-002).
+
+Sistem kerja baru berlaku: satu tahap per siklus, berhenti minta persetujuan, tanpa commit tanpa izin.
+TAHAP berikutnya menunggu persetujuan user (usulan: Tahap 1 Autentikasi).
 
 ## KELOMPOK 6 — AUTENTIKASI (lanjutan)
 

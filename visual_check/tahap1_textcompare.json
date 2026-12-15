@@ -1,0 +1,1589 @@
+[
+ {
+  "id": "01",
+  "png": "Buat Pw baru.png",
+  "design_lines": 8,
+  "app_lines": 7,
+  "matched": 6,
+  "missing": [
+   "09:30",
+   "e"
+  ],
+  "extra": [
+   "Belum tersedia di server: kata sandi baru tidak dapat disimpan."
+  ],
+  "median_dy": 2.1999999999999886,
+  "max_dy": 4.2000000000000455
+ },
+ {
+  "id": "02",
+  "png": "login 1.png",
+  "design_lines": 12,
+  "app_lines": 11,
+  "matched": 11,
+  "missing": [
+   "o"
+  ],
+  "extra": [],
+  "median_dy": 1.1000000000000227,
+  "max_dy": 6.100000000000023
+ },
+ {
+  "id": "03",
+  "png": "login.png",
+  "design_lines": 0,
+  "app_lines": 38,
+  "matched": 0,
+  "missing": [],
+  "extra": [
+   "login.png",
+   "Splash",
+   "Login (varian 3)",
+   "login-2.png",
+   "Lupa Password",
+   "Lupa Password.png",
+   "OTP Lupa Password",
+   "OTP Lup Pw.png",
+   "Login",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Belum diimplementasikan. Desain",
+   "resminya: login.png",
+   "Frame kosong: PNG 412x917 hanya 1 warna",
+   "#0C5A2E, tidak ada Ul untuk dicocokkan.",
+   "Ber",
+   "Beranda Kebun Mary",
+   "Beranda \u0007 Kebun Mary.png",
+   "Beranda Kebun Mary 1",
+   "Beranda \u0007 Kebun Mary-I .png",
+   "Beranda Kebun Mary 2",
+   "Beranda \u0007 Kebun Mary-2.png",
+   "Beranda (varian 2)",
+   "beranda 2.png",
+   "Tutup",
+   "6",
+   "Ul Selesai",
+   "Fungsi Selesai",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Selesai"
+  ],
+  "median_dy": null,
+  "max_dy": null
+ },
+ {
+  "id": "04",
+  "png": "login-1.png",
+  "design_lines": 2,
+  "app_lines": 1,
+  "matched": 0,
+  "missing": [
+   "Smart",
+   "Hydro"
+  ],
+  "extra": [
+   "SmartHydro"
+  ],
+  "median_dy": null,
+  "max_dy": null
+ },
+ {
+  "id": "05",
+  "png": "login-2.png",
+  "design_lines": 0,
+  "app_lines": 40,
+  "matched": 0,
+  "missing": [],
+  "extra": [
+   "login-2.png",
+   "Lupa Password",
+   "Lupa Password.png",
+   "OTP Lupa Password",
+   "OTP Lup Pw.png",
+   "Verifikasi OTP",
+   "OTP.png",
+   "Password Berhasil Diganti",
+   "Pw berhasil diganti.png",
+   "Login (varian 3)",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Selesai",
+   "Belum diimplementasikan. Desain",
+   "resminya: login-2.png",
+   "Frame kosong: PNG 412x917 hanya 1 warna",
+   "#FI EFE8, tidak ada Ul untuk dicocokkan.",
+   "Tutup",
+   "6",
+   "Beranda Kebun Mary 2",
+   "Beranda \u0007 Kebun Mary-2.png",
+   "Beranda (varian 2)",
+   "beranda 2.png",
+   "Beranda",
+   "beranda.png",
+   "Beranda Kebun (terisi)",
+   "kebun marry.png",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Selesai",
+   "Ul Selesai",
+   "Fungsi Selesai",
+   "Ul Selesai",
+   "Fungsi Sebagian"
+  ],
+  "median_dy": null,
+  "max_dy": null
+ },
+ {
+  "id": "06",
+  "png": "Lupa Password.png",
+  "design_lines": 8,
+  "app_lines": 8,
+  "matched": 6,
+  "missing": [
+   "09:30",
+   "Q."
+  ],
+  "extra": [
+   "Belum tersedia di server: tidak ada email atau kode OTP yang",
+   "dikirim."
+  ],
+  "median_dy": 2.1999999999999886,
+  "max_dy": 4.5
+ },
+ {
+  "id": "07",
+  "png": "OTP Lup Pw.png",
+  "design_lines": 10,
+  "app_lines": 7,
+  "matched": 4,
+  "missing": [
+   "09:30",
+   "6",
+   "dikirimkan ke yamut123@gmaiLcom",
+   "9",
+   "3",
+   "5"
+  ],
+  "extra": [
+   "dikirimkan ke email Anda",
+   "Belum tersedia di server: belum ada endpoint pengiriman maupun",
+   "verifikasi OT P."
+  ],
+  "median_dy": 1.0,
+  "max_dy": 2.0
+ },
+ {
+  "id": "08",
+  "png": "OTP.png",
+  "design_lines": 10,
+  "app_lines": 7,
+  "matched": 4,
+  "missing": [
+   "09:30",
+   "6",
+   "dikirimkan ke yamut123@gmaiLcom",
+   "9",
+   "3",
+   "5"
+  ],
+  "extra": [
+   "dikirimkan ke email Anda",
+   "Belum tersedia di server: belum ada endpoint pengiriman maupun",
+   "verifikasi OT P."
+  ],
+  "median_dy": 1.0,
+  "max_dy": 2.0
+ },
+ {
+  "id": "09",
+  "png": "Pw berhasil diganti.png",
+  "design_lines": 5,
+  "app_lines": 4,
+  "matched": 4,
+  "missing": [
+   "09:30"
+  ],
+  "extra": [],
+  "median_dy": 0.7000000000000455,
+  "max_dy": 1.3999999999999773
+ },
+ {
+  "id": "10",
+  "png": "register.png",
+  "design_lines": 13,
+  "app_lines": 14,
+  "matched": 8,
+  "missing": [
+   "09:30",
+   "Kami siap membantu menyelesaikan arget",
+   "olahraga & diet Anda",
+   "Mary Elliot",
+   "mary.elliot@mail.com"
+  ],
+  "extra": [
+   "Daftar sekarang untuk mulai memantau dan",
+   "mengelola sistem hidroponik Anda.",
+   "Nama I pnakan",
+   "Email",
+   "Kata Sandi",
+   "Illanai Kata Randi"
+  ],
+  "median_dy": 1.3000000000000114,
+  "max_dy": 38.200000000000045
+ },
+ {
+  "id": "11",
+  "png": "Beranda · Kebun Mary.png",
+  "design_lines": 14,
+  "app_lines": 8,
+  "matched": 7,
+  "missing": [
+   "09:30",
+   "Kode: SYNC-504",
+   "Menampilkan data tersimpan",
+   "Terakhir sinkron hari ini, 14:20",
+   "Kebu n",
+   "La pora n",
+   "Akun"
+  ],
+  "extra": [
+   "Kode: HTTP-503"
+  ],
+  "median_dy": 1.3000000000000114,
+  "max_dy": 2.8999999999999773
+ },
+ {
+  "id": "12",
+  "png": "Beranda · Kebun Mary-1.png",
+  "design_lines": 20,
+  "app_lines": 14,
+  "matched": 12,
+  "missing": [
+   "09:30",
+   "Terputus sejak 14:20. Data yang tampil",
+   "belum diperbarui.",
+   "24,50",
+   "Kebu n",
+   "La pora n",
+   "78%",
+   "Akun"
+  ],
+  "extra": [
+   "Perangkat belum pernah terhubung.",
+   "0"
+  ],
+  "median_dy": 1.5,
+  "max_dy": 2.1999999999999886
+ },
+ {
+  "id": "13",
+  "png": "Beranda · Kebun Mary-2.png",
+  "design_lines": 12,
+  "app_lines": 13,
+  "matched": 10,
+  "missing": [
+   "09:30",
+   "9"
+  ],
+  "extra": [
+   "1",
+   "2",
+   "3"
+  ],
+  "median_dy": 1.3999999999999773,
+  "max_dy": 3.6000000000000227
+ },
+ {
+  "id": "14",
+  "png": "beranda 2.png",
+  "design_lines": 2,
+  "app_lines": 1,
+  "matched": 1,
+  "missing": [
+   "09:30"
+  ],
+  "extra": [],
+  "median_dy": 1.2000000000000455,
+  "max_dy": 1.2000000000000455
+ },
+ {
+  "id": "15",
+  "png": "beranda.png",
+  "design_lines": 11,
+  "app_lines": 8,
+  "matched": 1,
+  "missing": [
+   "09:30",
+   "Selamat datang di SmartHydro",
+   "Belum ada perangkat",
+   "Hubungkan perangkat SmartHydro pertamamu",
+   "untuk mulai memantau kebun dan tanamanmu.",
+   "+ Tambah Perangkat",
+   "Tambah Tanaman Manual",
+   "Kebu n",
+   "La pora n",
+   "Akun"
+  ],
+  "extra": [
+   "x",
+   "Gagal menyinkronkan data",
+   "Kami tidak dapat mengambil data terbaru",
+   "dari kebunmu. Silakan coba lagi.",
+   "Kode: HTTP-401",
+   "Coba Lagi",
+   "Hubungi Bantuan"
+  ],
+  "median_dy": 99.30000000000001,
+  "max_dy": 99.30000000000001
+ },
+ {
+  "id": "16",
+  "png": "kebun marry.png",
+  "design_lines": 33,
+  "app_lines": 22,
+  "matched": 21,
+  "missing": [
+   "09:30",
+   "Diperbarui 0900",
+   "6.1",
+   "24.5",
+   "1.8",
+   "78",
+   "mS/cm",
+   "Mati",
+   "Mati",
+   "Mati",
+   "S i Oga",
+   "Profil"
+  ],
+  "extra": [
+   "Belum ada data sensor"
+  ],
+  "median_dy": 1.4000000000000057,
+  "max_dy": 7.2999999999999545
+ },
+ {
+  "id": "17",
+  "png": "kontrol perangkat.png",
+  "design_lines": 22,
+  "app_lines": 12,
+  "matched": 5,
+  "missing": [
+   "Semua perangkat terhubung",
+   "O",
+   "�rakhir \u0007 tetik 'alu",
+   "Pompa Air",
+   "\u0007 Aktif \u0007 tana",
+   "Atur",
+   "Pompa Nutrisi",
+   "Aktif \u0007 '*W.yalurkan nutm",
+   "Atur",
+   "Grow Light",
+   "\u0007 Aktlf \u0007 pe",
+   "Kipas",
+   "\u0007 Nonaktif \u0007 Siaga",
+   "Atur",
+   "ta",
+   "Online",
+   "Profil"
+  ],
+  "extra": [
+   "Server tidak terjangkau",
+   "Tarik lagi atau periksa jaringan",
+   "Otomatis",
+   "Belum ada perangkat",
+   "Belum ada",
+   "Hubungkan perangkat SmartHydro melalui Pengaturan awal",
+   "agar kontrol pompa dapat dipakai."
+  ],
+  "median_dy": 1.4000000000000057,
+  "max_dy": 4.799999999999997
+ },
+ {
+  "id": "18",
+  "png": "jadwal perangkat.png",
+  "design_lines": 22,
+  "app_lines": 6,
+  "matched": 4,
+  "missing": [
+   "3 jatwal aktif dari jamv",
+   "pompa Air",
+   "g 07:00",
+   "Setiap hari \u0007 IO merit",
+   "Pompa Nutrisi",
+   "08:30",
+   "Sen, Ran,",
+   "\u0007 Axtif",
+   "Grow Light",
+   "18:00",
+   "Setiap hari \u0007",
+   ". Autif",
+   "Kipas",
+   "12:oo",
+   "Setiap nari \u0007 IS menit",
+   "esuyi",
+   "Atu'",
+   "Atw"
+  ],
+  "extra": [
+   "Gagal memuat jadwal. Periksa koneksi server.",
+   "O jadwal"
+  ],
+  "median_dy": 0.5,
+  "max_dy": 0.6000000000000014
+ },
+ {
+  "id": "19",
+  "png": "tambah jadwal.png",
+  "design_lines": 15,
+  "app_lines": 27,
+  "matched": 12,
+  "missing": [
+   "Pompa Air",
+   "Pompa Air aktif 07:00",
+   "setiap Senin samp"
+  ],
+  "extra": [
+   "Tentukan perangkat dan waktu operasional",
+   "Perangkat",
+   "Belum ada perangkat",
+   "Jam mulai",
+   "Lama perangkat aktif",
+   "Sen",
+   "Sei",
+   "Rab",
+   "Kam",
+   "Jum",
+   "Sab",
+   "Pilih semua",
+   "Min",
+   "Perangkat aktif pukul 07:00 selama 10 menit, setiap hari.",
+   "Jadwal dapat diubah kapan saja"
+  ],
+  "median_dy": 1.2999999999999972,
+  "max_dy": 15.5
+ },
+ {
+  "id": "20",
+  "png": "Analisis AI · Kebun Mary.png",
+  "design_lines": 85,
+  "app_lines": 5,
+  "matched": 2,
+  "missing": [
+   "9:41",
+   "Kebun Mary",
+   "+ RINGRASAN Al",
+   "Perlu perhatian",
+   "Data contah . 09,a1",
+   "1100 2 parameter di luar rentang ideal.",
+   "Kondisi saat ini",
+   "pH air",
+   "5,1",
+   "Rendah \u0007 ideal",
+   "Suhu air",
+   "24 oc",
+   "Ideal \u0007 lg-26 ec",
+   "Tren sensor",
+   "pH air",
+   "dalam 7 hari",
+   "I oes",
+   "4 sensor",
+   "g Des",
+   "Nutrisi (TDS)",
+   "1.450 ppm",
+   "Tinggi ideal 560-g40",
+   "Kelembapan",
+   "68%",
+   "Ideal \u0007 60-gox",
+   "1-7 Des 2026",
+   "7 oes",
+   "pH turun di bawah batas ideal sejak 8 Oes_",
+   "Nutrisi (TDS)",
+   "670 ppm dalam 7 hari",
+   "l_ooc",
+   "I oes",
+   "g Des",
+   "1.450 ppm",
+   "7 oes",
+   "TDS melampaui rentang ideal seiak 3 Oes_",
+   "Area hijau = rentang ideal untuk gelada",
+   "Simulasi pengukuran bukan data sensor aktual_",
+   "Mengapa ini terjadi?",
+   "Dugaan AI \u0007 perlu diperiksa di kebun",
+   "pH air terus menurun",
+   "Pola: \u0007i selama 7 hari.",
+   "Perubahan komposisi larutan atau aktivitas akar dapat",
+   "memengaruhi keasaman.",
+   "Cek kalibrasi sensor dan ukur pH secara manual.",
+   "Larutan nutrisi makin pekat",
+   "Pola: TDS 780 1.450 ppm-",
+   "Air yang berkurang karena penguapan atau penambahan",
+   "nutrisi berlebih bisa menaikkan TOS.",
+   "Cek volume tandon dan riwayat pemberian nutrisi.",
+   "Rekomendasi Al",
+   "Sesuaikan pH air",
+   "2",
+   "Periksa pH dengan alat ukur, lalu sesuaikan",
+   "bertahap ke �ntang",
+   "Kurangi konsentrasi nutrisi",
+   "Tambahkan air bersih secara bertahap,",
+   "lalu Okur kembali TDS larutan.",
+   "Prediksi panen",
+   "Selada \u0007 Rak A",
+   "15-19 Des 2026",
+   "Sekitar 8-12 hari lagi",
+   "2 tindakan",
+   "Simulasi Al",
+   "Vegetatif",
+   "USia 24 hari",
+   "Semai",
+   "Estimasi bersyarat",
+   "per n be saran",
+   "panen 32-36 hari",
+   "pane n",
+   "Dengan asumsi pH dan TDS kembali ideaL Jika kondisi",
+   "belum membaik, Waktu panen dapat mundur.",
+   "Contoh usia tanaman dan rentang panen; seguaikan dengan varietas,",
+   "tanggal tanam, dan kandisi figik_",
+   "e Analisis ulang",
+   "Saran Al adalah Verifikasi kondisi kebun",
+   "melakukan penyesuaian.",
+   "Beranda",
+   "Kontrol",
+   "J ad Wal",
+   "statistik",
+   "Profil"
+  ],
+  "extra": [
+   "Gaga' memuat analisis",
+   "Server menolak permintaan (401)",
+   "Coba Lagi"
+  ],
+  "median_dy": 0.5,
+  "max_dy": 0.5
+ },
+ {
+  "id": "21",
+  "png": "laporan panen.png",
+  "design_lines": 28,
+  "app_lines": 20,
+  "matched": 15,
+  "missing": [
+   "09:30",
+   "a 24Nov",
+   "- 30 Nov 2026",
+   "48",
+   "35 har,",
+   "sen",
+   "Sel",
+   "Rab",
+   "5,7kg",
+   "Kam",
+   "Jum",
+   "Sab",
+   "Min"
+  ],
+  "extra": [
+   "- 9 Desember 2026 s.d. 15 Desember 2026",
+   "O catatan panen",
+   "hari",
+   "Sesi berakhir. Masuk ulang untuk memuat laporan panen.",
+   "Coba Lagi"
+  ],
+  "median_dy": 0.8000000000000114,
+  "max_dy": 7.0
+ },
+ {
+  "id": "22",
+  "png": "riwayat aktifitas.png",
+  "design_lines": 37,
+  "app_lines": 12,
+  "matched": 10,
+  "missing": [
+   "09:30",
+   "30 Nov 2026",
+   "Jenis aklivitas",
+   "HARI INI 30 NOVEMBER 2026",
+   "Penyiraman otomatis dimulai",
+   "Sistem menyiram area Kebun A",
+   "Pelaku: SmartHydro System",
+   "09:32",
+   "Status pompa diubah",
+   "Pompa air 01 dinyalakan",
+   "Pelaku: Admin Kebun",
+   "08:45",
+   "Kelembapan tanah rendah",
+   "Sensor mendeteksi kelembapan 28%",
+   "Pelaku: sensor Tanah 01",
+   "07:58",
+   "Otomatis",
+   "Manual",
+   "Sistem",
+   "KEMARIN \u0007 29 NOVEMBER 2026",
+   "Manual",
+   "Jadwal penyiraman diperbarui",
+   "+ Jadwal Kebun B diubah menjadi 06:30",
+   "Pelaku: Admin Kebun 16:20 WIB",
+   "B",
+   "A",
+   "profil"
+  ],
+  "extra": [
+   "Semua tanggal",
+   "Gagal memuat riwayat aktivitas."
+  ],
+  "median_dy": 4.300000000000011,
+  "max_dy": 79.19999999999999
+ },
+ {
+  "id": "23",
+  "png": "detail perangkat bibit.png",
+  "design_lines": 23,
+  "app_lines": 23,
+  "matched": 16,
+  "missing": [
+   "09:30",
+   "SH-002948",
+   "Terakhir online Nari ini. 0815",
+   "Rumah Mary",
+   "Tidak terhubung",
+   "24% \u0007 Data terakhir",
+   "Menghapus perangkat akan memutus dari kgbun"
+  ],
+  "extra": [
+   "ID. #2948",
+   "Offline \u0007 terakhir 5 jam lalu",
+   "Belum dilaporkan",
+   "Belum dilaporkan",
+   "Belum dilaporkan",
+   "Belum dilaporkan",
+   "Menghapus perangkat melepasnya dari kebun ini. Hubungkan ulang untuk mem..."
+  ],
+  "median_dy": 3.2000000000000455,
+  "max_dy": 9.700000000000045
+ },
+ {
+  "id": "24",
+  "png": "detail perangkat.png",
+  "design_lines": 21,
+  "app_lines": 40,
+  "matched": 2,
+  "missing": [
+   "09:30",
+   "Online",
+   "SmartHydro Kebun",
+   "SH-OOlB26",
+   "Terhubung Diperborui beberapa detik lalu",
+   "Joringan Wi-Fi",
+   "\u0007e Sinyal",
+   "Baterai",
+   "Firmware",
+   "Pengaturan Perangkat",
+   "Rumah Mary",
+   "Kuat -48 dBm",
+   "\u0007 Kondisi baik",
+   "c",
+   "Ganti nama",
+   "Ganti Wi-Fi",
+   "Update firmware",
+   "Versi baru tersedia",
+   "Menghapus perangkat akan memutus dari kgbun"
+  ],
+  "extra": [
+   "detail perangkat.png",
+   "Ganti Nama Perangkat",
+   "ganti nama perangkat.png",
+   "hapus perangkat.png",
+   "Manajemen Perangkat",
+   "menejemen perangkat.png",
+   "Manajemen Perangkat (varian)",
+   "menejemen perangkat-l .png",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Selesai",
+   "Ul Selesai",
+   "Fungsi Selesai",
+   "Ul Sebagian",
+   "Fungsi Selesai",
+   "Ul Selesai",
+   "Fungsi Selesai",
+   "Belum diimplementasikan. Desain",
+   "resminya: detail perangkat.png",
+   "SSID/RSSl/baterai/firmware belum dilaporkan",
+   "enga uran ensor",
+   "pengaturan sensor.png",
+   "Sensor",
+   "Detail Sensor",
+   "detail sensor.png",
+   "Kebun",
+   "Kebun Saya (isi)",
+   "kebun saya l.png",
+   "Kebun Saya (kosong)",
+   "Tutup",
+   "ai",
+   "Fungsi Selesai",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "z",
+   "Ul Selesai",
+   "Fungsi Selesai",
+   "Ul Selesai"
+  ],
+  "median_dy": 671.7,
+  "max_dy": 671.7
+ },
+ {
+  "id": "25",
+  "png": "ganti nama perangkat.png",
+  "design_lines": 14,
+  "app_lines": 13,
+  "matched": 8,
+  "missing": [
+   "09:30",
+   "SmartHydro Kebun",
+   "SH-OOlB26 Online",
+   "mudah ditemukan di kebunmu",
+   "SmartHydro Utama",
+   "moupun jadwal perangkat."
+  ],
+  "extra": [
+   "Perangkat",
+   "ID. \u0007 Offline",
+   "kebunmu.",
+   "Perangkat",
+   "perangkat."
+  ],
+  "median_dy": 2.1999999999999886,
+  "max_dy": 3.5
+ },
+ {
+  "id": "26",
+  "png": "hapus perangkat.png",
+  "design_lines": 18,
+  "app_lines": 13,
+  "matched": 11,
+  "missing": [
+   "09:30",
+   "II",
+   "kebun?",
+   "dan Kebun Mary",
+   "SmartHydro Kebun",
+   "SH-OOlB26 Online",
+   "pengaturan awal_"
+  ],
+  "extra": [
+   "Perangkat",
+   "ID. \u0007 Offline"
+  ],
+  "median_dy": 0.7999999999999545,
+  "max_dy": 3.3999999999999773
+ },
+ {
+  "id": "27",
+  "png": "menejemen perangkat.png",
+  "design_lines": 19,
+  "app_lines": 22,
+  "matched": 10,
+  "missing": [
+   "09:30",
+   "Kebun Mary",
+   "2 perangkat - I online , I offline",
+   "SH-OOlB26",
+   "Online kuat -4B dBm",
+   "SH-002948",
+   "\"1.23",
+   "\"1.23",
+   "perangkat ke router untuk torhubung kembol["
+  ],
+  "extra": [
+   "\u0007 1 online",
+   "1 offline",
+   "2 perangkat",
+   "ID. 826",
+   "Online",
+   "Belum pernah terhubung",
+   "ID. #2948 \u0007 bibit",
+   "Offline",
+   "Belum pernah terhubung",
+   "Terhubung ke server",
+   "192.168.1",
+   "untuk terhubung kembali."
+  ],
+  "median_dy": 1.5,
+  "max_dy": 56.80000000000001
+ },
+ {
+  "id": "28",
+  "png": "menejemen perangkat-1.png",
+  "design_lines": 15,
+  "app_lines": 17,
+  "matched": 7,
+  "missing": [
+   "09:30",
+   "Kebun Mary",
+   "I perangkat - O online I offline",
+   "SmartHydr0 Bibit",
+   "SH-002948",
+   "Offline Tidak terhubung",
+   "\"1.23",
+   "perangkat ke router untuk torhubung kembol["
+  ],
+  "extra": [
+   "\u0007 1 online",
+   "O offline",
+   "1 perangkat",
+   "SmartHydro Kebun",
+   "ID. 826",
+   "Online",
+   "Belum pernah terhubung",
+   "Terhubung ke server",
+   "192.168.1",
+   "untuk terhubung kembali."
+  ],
+  "median_dy": 1.3999999999999986,
+  "max_dy": 56.80000000000001
+ },
+ {
+  "id": "29",
+  "png": "Pengaturan awal · Hubungkan perangkat.png",
+  "design_lines": 21,
+  "app_lines": 19,
+  "matched": 17,
+  "missing": [
+   "09:30",
+   "e",
+   "Halo. Mary!",
+   "Sebelum mulai"
+  ],
+  "extra": [
+   "Halo!",
+   "3"
+  ],
+  "median_dy": 1.2999999999999545,
+  "max_dy": 8.5
+ },
+ {
+  "id": "30",
+  "png": "Pengaturan awal · Kebun siap.png",
+  "design_lines": 19,
+  "app_lines": 16,
+  "matched": 11,
+  "missing": [
+   "09:30",
+   "e",
+   "Berhasil terhubung",
+   "SmartHydro sudah terhubung ke WI-Fi",
+   "Beri nama kebunmu untuk mulai memantau.",
+   "Kebun Mary",
+   "Tert-ubung ke Rumoh Mary",
+   "Siop nwmontau kebunm\u0007u"
+  ],
+  "extra": [
+   "Menunggu perangkat terhubung",
+   "Langkah ini selesai setelah perangkat benar-benar",
+   "terhubung ke Wi-Fi.",
+   "Menunggu perangkat",
+   "Belum terhubung ke jaringan"
+  ],
+  "median_dy": 3.3999999999999773,
+  "max_dy": 9.399999999999977
+ },
+ {
+  "id": "31",
+  "png": "Pengaturan awal · Sambungkan Wi-Fi.png",
+  "design_lines": 23,
+  "app_lines": 19,
+  "matched": 15,
+  "missing": [
+   "09:30",
+   "Rumah Mary",
+   "24 GHz Sinyal kuat",
+   "SmartHome",
+   "24 GHz Sinyal sedang",
+   "Rumah Mary_5G",
+   "Tidak didukung S GHz",
+   "Llntuk jaringan Rumoh Mary"
+  ],
+  "extra": [
+   "aftar jaringan belum tersedia",
+   "Pemindaian dilakukan perangkat. Endpoint provisioning Wi-Fi belum ada,",
+   "jadi tidak ada jaringan yang bisa dipilih.",
+   "Pilih jaringan dulu"
+  ],
+  "median_dy": 2.6000000000000227,
+  "max_dy": 8.800000000000011
+ },
+ {
+  "id": "32",
+  "png": "pengaturan sensor.png",
+  "design_lines": 18,
+  "app_lines": 27,
+  "matched": 16,
+  "missing": [
+   "800",
+   "1.200"
+  ],
+  "extra": [
+   "Belum diatur",
+   "Belum diatur",
+   "Belum diatur",
+   "ppm",
+   "Belum diatur",
+   "Belum diatur",
+   "Belum diatur",
+   "PH",
+   "ppm",
+   "C",
+   "Pilih perangkat dulu untuk mengatur ambang batas."
+  ],
+  "median_dy": 1.0,
+  "max_dy": 3.7000000000000455
+ },
+ {
+  "id": "33",
+  "png": "detail sensor.png",
+  "design_lines": 27,
+  "app_lines": 33,
+  "matched": 12,
+  "missing": [
+   "Normal",
+   "nila.",
+   "Olco",
+   "Diperoarui",
+   "onco",
+   "oauo",
+   "menggunakan conm",
+   "6.3",
+   "6.8",
+   "loco",
+   "5.9",
+   "09:40:12",
+   "lsco",
+   "6.4",
+   "Profil"
+  ],
+  "extra": [
+   "Gagal memuat",
+   "Hari",
+   "TDS",
+   "Air",
+   "Belum ada pembacaan",
+   "Minggu",
+   "Perubahan nilai sensor dari waktu ke waktu",
+   "1.2",
+   "0.5",
+   "-0.2",
+   "00.00",
+   "Belum ada pembacaan pada rentang ini.",
+   "06.00",
+   "12.00",
+   "18.00",
+   "Bulan",
+   "00.00",
+   "Grafik memakai pembacaan nyata dari perangkat.",
+   "Belum ada pembacaan",
+   "mengirim data sensor.",
+   "Terendah"
+  ],
+  "median_dy": 0.5999999999999943,
+  "max_dy": 3.6999999999999993
+ },
+ {
+  "id": "34",
+  "png": "kebun saya 1.png",
+  "design_lines": 17,
+  "app_lines": 11,
+  "matched": 6,
+  "missing": [
+   "og:dl",
+   "S iap",
+   "Selada Keriting",
+   "24 hari",
+   "progres pan",
+   "Pakcoy",
+   "18 hari",
+   "progres pan",
+   "Kangkung",
+   "31 hari",
+   "progres panen"
+  ],
+  "extra": [
+   "Semua",
+   "Siap Panen",
+   "O tanaman",
+   "Sesi berakhir. Masuk ulang untuk memuat kebunmu.",
+   "Coba Lagi"
+  ],
+  "median_dy": 7.5,
+  "max_dy": 39.200000000000045
+ },
+ {
+  "id": "35",
+  "png": "kebun saya 2.png",
+  "design_lines": 10,
+  "app_lines": 11,
+  "matched": 5,
+  "missing": [
+   "og:dl",
+   "S iap",
+   "Belum Ada Tanaman",
+   "masih kOSOng_",
+   "Yuk. tambahkar\u0007, tar,aman pertamamu!"
+  ],
+  "extra": [
+   "Semua",
+   "Tanaman Aktif",
+   "Siap Panen",
+   "O tanaman",
+   "Sesi berakhir. Masuk ulang untuk memuat kebunmu.",
+   "Coba Lagi"
+  ],
+  "median_dy": 4.799999999999997,
+  "max_dy": 149.20000000000005
+ },
+ {
+  "id": "36",
+  "png": "smarthydro_detail_tanaman 1.png",
+  "design_lines": 27,
+  "app_lines": 26,
+  "matched": 12,
+  "missing": [
+   "09:30",
+   "Selada Keriting",
+   "24 hari \u0007 RakA/ Tingkat 1",
+   "tanam: 6 2026",
+   "Vegetatif",
+   "pH",
+   "850 ppm",
+   "29\u0007c",
+   "O",
+   "Tera?r,ir diperoa� og:ac",
+   "goo- 1.200",
+   "muLai lebat_ Perikga Suhu air",
+   "agar tetap dalarn rentang ideaL",
+   "Pe nutrisi",
+   "Hari cg:ls \u0007 TCs"
+  ],
+  "extra": [
+   "Belum ada tanaman",
+   "Tanaman belum dipilih",
+   "Tanpa data tanaman",
+   "Selesai",
+   "Berjalan",
+   "Suhu",
+   "Panen",
+   "Menunggu",
+   "Belum ada data sensor",
+   "IDEAL",
+   "800 - 1.200",
+   "Belum ada catatan tanaman.",
+   "Belum ada riwayat perawatan",
+   "Ketuk untuk menambah catatan pemupukan atau pengecekan."
+  ],
+  "median_dy": 24.5,
+  "max_dy": 183.89999999999998
+ },
+ {
+  "id": "37",
+  "png": "smarthydro_tambah_tanaman 1.png",
+  "design_lines": 22,
+  "app_lines": 31,
+  "matched": 15,
+  "missing": [
+   "09:30",
+   "dan dapat ditzmbat-,kan",
+   "Tanggal",
+   "go November 2026",
+   "nem 2027",
+   "n wdan Denar",
+   "OTON All s"
+  ],
+  "extra": [
+   "Estimasi panen dihitung otomatis",
+   "Keriting",
+   "Daun",
+   "Hijau",
+   "Jenis lain seperti bayam dan sawi dapat ditambahkan.",
+   "Nama Tanaman",
+   "Tanggal tanam",
+   "15 Desember 2026",
+   "24",
+   "Perangkat",
+   "unit",
+   "Posisi rak",
+   "Tidak dapat dimuat",
+   "*Estimasi",
+   "Perkiraan panen: 19 Januari 2027",
+   "Pastikan informasi tanaman sudah benar"
+  ],
+  "median_dy": 17.600000000000023,
+  "max_dy": 63.10000000000002
+ },
+ {
+  "id": "38",
+  "png": "detail peringatan.png",
+  "design_lines": 25,
+  "app_lines": 2,
+  "matched": 1,
+  "missing": [
+   "09:30",
+   "\u0007 BAHAYA",
+   "pH air terlalu rendah",
+   "Kadar pH pada tandon utama berada di bawah",
+   "rentang ideal untuk pertumbuhan tanaman_",
+   "Terdeteksi hari ini. 10.42 \u0007 Tandon Utama",
+   "Data sensor",
+   "NILAI TERDETEKSI",
+   "Di bata s",
+   "Saran tindakan",
+   "Saat peringatan muncul",
+   "BATAS IDEAL",
+   "Rentang pH",
+   "Periksa kondisi larutan",
+   "Pastikan sensor pH bersih dan terpasang",
+   "dengan benar sebelum melakukan penyesuaian.",
+   "Sesuaikan pH secara bertahap",
+   "Gunakan larutan pH up sesuai petunjuk produk.",
+   "Aksi cepat",
+   "d) Matikan pompa",
+   "Abaikan",
+   "Buka Kontrol",
+   "Selesai",
+   "Status peringatan dapat diperbarui dari halaman ini."
+  ],
+  "extra": [
+   "Pilih peringatan dari daftar notifikasi untuk melihat detailnya."
+  ],
+  "median_dy": 1.5999999999999943,
+  "max_dy": 1.5999999999999943
+ },
+ {
+  "id": "39",
+  "png": "notifikasi peringatan.png",
+  "design_lines": 10,
+  "app_lines": 7,
+  "matched": 6,
+  "missing": [
+   "09:30",
+   "T idak ada peringatan",
+   "Kondisi kebunmu aman saat ini.",
+   "Peringatan baru akan muncul di Sini."
+  ],
+  "extra": [
+   "Tidak dapat memuat notifikasi. Periksa koneksi server."
+  ],
+  "median_dy": 34.099999999999994,
+  "max_dy": 34.80000000000001
+ },
+ {
+  "id": "40",
+  "png": "notifikasi.png",
+  "design_lines": 23,
+  "app_lines": 7,
+  "matched": 6,
+  "missing": [
+   "09:30",
+   "pH air terlalu rendah",
+   "pH terdeteksi 5,1_ Periksa larutan nutrisi",
+   "dan sesuaikan hingga rentang ideal.",
+   "garu saja",
+   "TDS melebihi batas",
+   "Nilai TDS mencapai 1.450 ppm pada",
+   "tandan utama. Cek konsentrasi nutrisi.",
+   "12 menit lalu",
+   "Jadwal pompa aktif",
+   "Pompa nutrisi berjalan sesuai jadwal",
+   "otomatis pada pukul 10.00.",
+   "1 jam lalu",
+   "Tanaman siap dipanen",
+   "Selada di Rak A telah memasuki masa",
+   "panen_ Saatnya menikmati hasil kebun!",
+   "Kemarin, 16.20"
+  ],
+  "extra": [
+   "Tidak dapat memuat notifikasi. Periksa koneksi server."
+  ],
+  "median_dy": 0.8000000000000114,
+  "max_dy": 3.9000000000000057
+ },
+ {
+  "id": "41",
+  "png": "perangkat notifikasi.png",
+  "design_lines": 24,
+  "app_lines": 6,
+  "matched": 3,
+  "missing": [
+   "09:30",
+   "dari SmartHydro.",
+   "JENIS NOTIFIKASI",
+   "Peringatan Sensor",
+   "PH, EC. Suhu & level air di luar batas",
+   "Perangkat Offline",
+   "Saat perangkat kebun terputus",
+   "Jadwal",
+   "Pengingat penyiraman 8 nutrisi",
+   "Tips & Edukasi",
+   "Tips merawat tanaman hidroponik",
+   "Peringatan sensor sangat disarankan tetap aktii",
+   "JAM TENANG",
+   "Jam Tenang",
+   "Jangan ganggu (Do Not Disturb)",
+   "Mulai",
+   "22:00",
+   "Selesai",
+   "06:00",
+   "Peringatan kritis tetap dikirim saat jam tenang.",
+   "Simpan Pengaturan"
+  ],
+  "extra": [
+   "Preferensi notifikasi tidak dapat dimuat",
+   "Server menolak permintaan (401)",
+   "Coba Iaai"
+  ],
+  "median_dy": 0.7999999999999972,
+  "max_dy": 1.0
+ },
+ {
+  "id": "42",
+  "png": "peringatan mati pompa iar.png",
+  "design_lines": 5,
+  "app_lines": 6,
+  "matched": 5,
+  "missing": [],
+  "extra": [
+   "Batal"
+  ],
+  "median_dy": 344.1,
+  "max_dy": 361.5
+ },
+ {
+  "id": "43",
+  "png": "edit foto profile.png",
+  "design_lines": 18,
+  "app_lines": 16,
+  "matched": 13,
+  "missing": [
+   "09:30",
+   "Muhammad Rafif Rabbani",
+   "rafif@email.com",
+   "812-3456-7890",
+   "Riwayat"
+  ],
+  "extra": [
+   "Nama lengkap",
+   "Belum ada di backend - tidak dapat diubah dari aplikasi.",
+   "Gaga' memuat profil."
+  ],
+  "median_dy": 0.8000000000000114,
+  "max_dy": 4.600000000000023
+ },
+ {
+  "id": "44",
+  "png": "ubah pw keamanan akun.png",
+  "design_lines": 13,
+  "app_lines": 15,
+  "matched": 9,
+  "missing": [
+   "09:30",
+   "Cunakan",
+   "ingan 'aim",
+   "dan"
+  ],
+  "extra": [
+   "Gunakan password yang kuat dan",
+   "jangan bagikan kepada orang lain.",
+   "Minimal 8 karakter",
+   "Ulangi password baru",
+   "Password disimpan di server SmartHydro dan tidak pernah ditampilkan",
+   "kembali di aplikasi."
+  ],
+  "median_dy": 0.5,
+  "max_dy": 113.29999999999995
+ },
+ {
+  "id": "45",
+  "png": "berhasil di ganti.png",
+  "design_lines": 4,
+  "app_lines": 3,
+  "matched": 2,
+  "missing": [
+   "09:30",
+   "Kembali ke Halaman Login"
+  ],
+  "extra": [
+   "Lanjut ke Beranda"
+  ],
+  "median_dy": 1.0,
+  "max_dy": 1.0
+ },
+ {
+  "id": "46",
+  "png": "Ganti Wi-Fi · Berhasil.png",
+  "design_lines": 16,
+  "app_lines": 13,
+  "matched": 8,
+  "missing": [
+   "09:30",
+   "SmartHydro Kebun",
+   "SH-OOlB26 Online",
+   "SmartHydro Kebun kini terhubung ke SmartHome",
+   "dan siap digunakan",
+   "S martHome",
+   "2.4 GHz",
+   "Online"
+  ],
+  "extra": [
+   "Perangkat",
+   "D. SH--",
+   "Belum dilaporkan",
+   "Perangkat kini terhubung ke jaringan baru dan siap digunakan.",
+   "Belum dilaporkan"
+  ],
+  "median_dy": 0.7999999999999545,
+  "max_dy": 3.3999999999999773
+ },
+ {
+  "id": "47",
+  "png": "Ganti Wi-Fi · Gagal.png",
+  "design_lines": 15,
+  "app_lines": 15,
+  "matched": 10,
+  "missing": [
+   "09:30",
+   "SmartHydro Kebun",
+   "SmartHydro belum terhubung ke SmartHome",
+   "Periksa jaringan, lalu coba logi.",
+   "perangkat sebelum mergirim perintah"
+  ],
+  "extra": [
+   "Perangkat",
+   "D. SH--",
+   "Perangkat belum terhubung ke jaringan tujuan. Periksa jaringan,",
+   "lalu coba lagi.",
+   "sebelum mencoba lagi."
+  ],
+  "median_dy": 0.8000000000000114,
+  "max_dy": 3.1999999999999886
+ },
+ {
+  "id": "48",
+  "png": "Ganti Wi-Fi · Menghubungkan.png",
+  "design_lines": 18,
+  "app_lines": 17,
+  "matched": 14,
+  "missing": [
+   "09:30",
+   "SmartHydro Kebun",
+   "Sedang menyambungkan SmartHydro Kebun ke",
+   "SmartHome Tunggu sebentar,"
+  ],
+  "extra": [
+   "Perangkat",
+   "Sedang menyambungkan Perangkat ke jaringan tujuan. Tunggu",
+   "sebentar."
+  ],
+  "median_dy": 0.7000000000000455,
+  "max_dy": 6.5
+ },
+ {
+  "id": "49",
+  "png": "ganti wifi.png",
+  "design_lines": 18,
+  "app_lines": 19,
+  "matched": 9,
+  "missing": [
+   "09:30",
+   "SmartHydro Kebun",
+   "SH-OOlB26 Online",
+   "Rumah Mary",
+   "SmartHome",
+   "24 GHz Sinyal kuat",
+   "Rumah Mary",
+   "24 GHz Sedang digunakan",
+   "Llntuk jaringan SmartHome"
+  ],
+  "extra": [
+   "Perangkat",
+   "Offline",
+   "SH--",
+   "SSID belum dilaporkan perangkat",
+   "Daftar jaringan belum tersedia",
+   "Pemindaian jaringan dilakukan Oleh perangkat. Server belum",
+   "menyediakan endpoint provisioning Wi-Fi, jadi jaringan tidak ditampilkan",
+   "dan tidak ada yang bisa dipilih.",
+   "Pilih jaringan dulu",
+   "Untuk jaringan yang dipilih di daftar atas"
+  ],
+  "median_dy": 1.2000000000000455,
+  "max_dy": 6.399999999999977
+ },
+ {
+  "id": "50",
+  "png": "update fimware.png",
+  "design_lines": 23,
+  "app_lines": 21,
+  "matched": 17,
+  "missing": [
+   "09:30",
+   "SmartHydro Kebun",
+   "SH-OOlB26 Online",
+   "Baterai 86% Minimum",
+   "vl.2.3",
+   "vl.2.4"
+  ],
+  "extra": [
+   "Perangkat",
+   "-- \u0007 Offline",
+   "ID: SH",
+   "e Baterai belum dilaporkan perangkat"
+  ],
+  "median_dy": 1.3000000000000114,
+  "max_dy": 6.399999999999977
+ },
+ {
+  "id": "51",
+  "png": "Update Firmware · Berhasil.png",
+  "design_lines": 15,
+  "app_lines": 14,
+  "matched": 9,
+  "missing": [
+   "09:30",
+   "SmartHydro Kebun",
+   "SH-OOlB26 Online",
+   "Pembaruan selesai SmartHydro Kebun kembali",
+   "online dan siap merawat kebunmu",
+   "Online"
+  ],
+  "extra": [
+   "Perangkat",
+   "D. SH--",
+   "Belum dilaporkan",
+   "Pembaruan selesai. Perangkat siap digunakan kembali.",
+   "Belum dilaporkan"
+  ],
+  "median_dy": 0.7000000000000028,
+  "max_dy": 3.3999999999999773
+ },
+ {
+  "id": "52",
+  "png": "Update Firmware · Gagal.png",
+  "design_lines": 15,
+  "app_lines": 15,
+  "matched": 11,
+  "missing": [
+   "09:30",
+   "SmartHydro Kebun",
+   "SH-OOIB26 Korwksi terputus",
+   "perangkat tidak berubah"
+  ],
+  "extra": [
+   "Perangkat",
+   "D. SH--",
+   "Koneksi terputus",
+   "berubah."
+  ],
+  "median_dy": 0.8000000000000114,
+  "max_dy": 3.1999999999999886
+ },
+ {
+  "id": "53",
+  "png": "Update Firmware · Memperbarui.png",
+  "design_lines": 18,
+  "app_lines": 17,
+  "matched": 13,
+  "missing": [
+   "09:30",
+   "SmartHydro Kebun",
+   "SH-OOIB26 Memporbarui",
+   "Memulai ulang perangkat",
+   "perangkat atau putuskan Wi-Fi"
+  ],
+  "extra": [
+   "Perangkat",
+   "D. SH-- \u0007 Memperbarui",
+   "secara otomatis.",
+   "putuskan Wi-Fi."
+  ],
+  "median_dy": 0.7000000000000028,
+  "max_dy": 193.70000000000005
+ },
+ {
+  "id": "54",
+  "png": "panduan & bantuan.png",
+  "design_lines": 29,
+  "app_lines": 30,
+  "matched": 28,
+  "missing": [
+   "09:30"
+  ],
+  "extra": [
+   "Q",
+   "- 11.00"
+  ],
+  "median_dy": 16.0,
+  "max_dy": 26.899999999999977
+ },
+ {
+  "id": "55",
+  "png": "Bottom navigation.png",
+  "design_lines": 1,
+  "app_lines": 36,
+  "matched": 0,
+  "missing": [
+   "Profil"
+  ],
+  "extra": [
+   "Ganti Wi-Fi: Berhasil",
+   "Ganti Wi-Fi \u0007 Berhasil.png",
+   "Ganti Wi-Fi: Gaga'",
+   "Ganti Wi-Fi \u0007 Gagal.png",
+   "Ganti Wi-Fi: Menghubungkan",
+   "Ganti Wi-Fi \u0007 Menghubungkan.png",
+   "Ganti Wi-Fi",
+   "ganti wifi.png",
+   "Firmware",
+   "Navigasi 5 tab",
+   "Belum diimplementasikan. Desain",
+   "resminya: Bottom navigation.png",
+   "Firmware: Memperbarui",
+   "Update Firmware \u0007 Memperbarui.png",
+   "Bantuan",
+   "Panduan dan Bantuan",
+   "panduan & bantuan.png",
+   "Navigasi",
+   "Navigasi 5 tab",
+   "Bottom navigation.png",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Sebagian",
+   "Fungsi Sebagian",
+   "4",
+   "Tutup",
+   "Ul Selesai",
+   "Fungsi Sebagian",
+   "Ul Selesai",
+   "Fungsi Selesai",
+   "Ul Selesai",
+   "Fungsi Selesai"
+  ],
+  "median_dy": null,
+  "max_dy": null
+ }
+]

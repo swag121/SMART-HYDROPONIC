@@ -261,16 +261,20 @@ class _KebunSayaScreenState extends State<KebunSayaScreen> {
             ),
           ],
 
-          DButton(
-            x: 124,
-            y: 710,
-            width: 241,
-            height: 48,
-            radius: 24,
-            fontSize: 12,
-            label: 'Tambah Tanaman',
-            onPressed: _tambah,
-          ),
+          // Desain `kebun saya 2.png` (kosong) hanya punya satu CTA di y601;
+          // tombol bawah y710 milik desain berisi. Menampilkan keduanya =
+          // dua tombol "Tambah Tanaman" (UI-GARD-002).
+          if (!kosong)
+            DButton(
+              x: 124,
+              y: 710,
+              width: 241,
+              height: 48,
+              radius: 24,
+              fontSize: 12,
+              label: 'Tambah Tanaman',
+              onPressed: _tambah,
+            ),
 
           // Pita putih dasar PNG.
           const DBox(x: 0, y: 829, width: 390, height: 69, radius: 0),

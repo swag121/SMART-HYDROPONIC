@@ -111,9 +111,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ),
             const DesignAt(
-              x: 40,
-              y: 222,
-              width: 312,
+              x: 20,
+              y: 220,
+              width: 353,
               height: 26,
               child: Center(
                 child: Text(
@@ -129,10 +129,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             // Subjudul: dua baris glif desain y259-283, x40-352.
             const DesignAt(
-              x: 40,
+              x: 20,
               y: 255,
-              width: 312,
-              height: 44,
+              width: 353,
+              // 2 baris x 17 px x 1,4 = 47,6 px; kotak 44 px memotong baris kedua.
+              height: 50,
               child: Text(
                 'Daftar sekarang untuk mulai memantau dan mengelola sistem hidroponik Anda.',
                 textAlign: TextAlign.center,
@@ -235,8 +236,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ),
             DesignAt(
-              x: 28,
-              y: 802,
+              x: 16,
+              y: 805,
               width: 336,
               height: 26,
               child: Center(

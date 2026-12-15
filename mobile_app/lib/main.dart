@@ -18,22 +18,7 @@ class SmartHydroponicApp extends StatelessWidget {
     return MaterialApp(
       title: 'Smart Hydroponic System',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        // Font Figma resmi (Urbanist) dipakai lewat textTheme; lihat pubspec.
-        fontFamily: 'Urbanist',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
-          primary: AppColors.primary,
-          surface: AppColors.background,
-        ),
-        scaffoldBackgroundColor: AppColors.background,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.topBar,
-          foregroundColor: AppColors.textPrimary,
-          elevation: 0,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.data,
       initialRoute: AppRoutes.splash,
       routes: AppRoutes.getRoutes(authService: authService),
     );

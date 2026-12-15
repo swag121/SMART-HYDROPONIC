@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/dev/ui_preview_catalog.dart';
 import 'package:mobile_app/screens/preview/ui_preview_gallery_screen.dart';
+import 'package:mobile_app/theme/app_theme.dart';
 
 void main() {
   group('katalog UI Preview', () {
@@ -12,12 +13,14 @@ void main() {
     });
 
     test('status UI dan fungsi dipisah sesuai audit Auth-1', () {
-      expect(previewCountUi(PreviewStatus.selesai), 52);
+      // Dikoreksi TAHAP 1: login.png & login-2.png adalah frame kosong, jadi
+      // tidak lagi dihitung "selesai" (bug UI-AUTH-005).
+      expect(previewCountUi(PreviewStatus.selesai), 50);
       expect(previewCountUi(PreviewStatus.sebagian), 3);
-      expect(previewCountUi(PreviewStatus.belum), 0);
-      expect(previewCountFungsi(PreviewStatus.selesai), 30);
-      expect(previewCountFungsi(PreviewStatus.sebagian), 25);
-      expect(previewCountFungsi(PreviewStatus.belum), 0);
+      expect(previewCountUi(PreviewStatus.belum), 2);
+      expect(previewCountFungsi(PreviewStatus.selesai), 27);
+      expect(previewCountFungsi(PreviewStatus.sebagian), 26);
+      expect(previewCountFungsi(PreviewStatus.belum), 2);
     });
 
     test('UI selesai tidak diturunkan hanya karena fungsi sebagian', () {
@@ -74,8 +77,8 @@ void main() {
 
       expect(find.text('UI Preview'), findsOneWidget);
       expect(
-          find.text('UI: 52 selesai, 3 sebagian, 0 belum\n'
-              'Fungsi: 30 selesai, 25 sebagian, 0 belum'),
+          find.text('UI: 50 selesai, 3 sebagian, 2 belum\n'
+              'Fungsi: 27 selesai, 26 sebagian, 2 belum'),
           findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -92,7 +95,9 @@ void main() {
     test('setiap layar yang bisa dibuka dapat dibangun', () {
       final entries =
           previewCatalog.expand((g) => g.entries).where((e) => e.builder != null);
-      expect(entries.length, 53);
+      // 51: dua frame kosong (login.png, login-2.png) tidak lagi punya builder
+      // sejak TAHAP 1; dialog 'Belum diimplementasikan' yang tampil.
+      expect(entries.length, 51);
       for (final e in entries) {
         expect(e.builder!(), isNotNull, reason: e.png);
       }
@@ -106,7 +111,7 @@ void main() {
 
       for (final e
           in previewCatalog.expand((g) => g.entries).where((x) => x.builder != null)) {
-        await tester.pumpWidget(MaterialApp(home: e.builder!()));
+        await tester.pumpWidget(MaterialApp(theme: AppTheme.data, home: e.builder!()));
         await tester.pump(const Duration(milliseconds: 120));
         expect(tester.takeException(), isNull, reason: 'render ${e.png}');
       }
@@ -130,6 +135,46 @@ void main() {
       }
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+    });
+
+    // Audit Tahap 1: 5 lebar x 3 skala teks untuk setiap layar yang punya builder.
+    testWidgets('setiap layar tanpa overflow di 5 lebar dan 3 skala teks',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const ukuran = [
+        Size(320, 568),
+        Size(360, 800),
+        Size(393, 851),
+        Size(412, 915),
+        Size(600, 960),
+      ];
+      final gagal = <String>[];
+      for (final e
+          in previewCatalog.expand((g) => g.entries).where((x) => x.builder != null)) {
+        for (final uk in ukuran) {
+          for (final skala in const [1.0, 1.3, 1.5]) {
+            tester.view.physicalSize = uk;
+            await tester.pumpWidget(MaterialApp(
+              theme: AppTheme.data,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(skala)),
+                child: child!,
+              ),
+              home: e.builder!(),
+            ));
+            await tester.pump(const Duration(milliseconds: 120));
+            final err = tester.takeException();
+            if (err != null) {
+              gagal.add('${e.png} @ ${uk.width.toInt()}px skala $skala: $err');
+            }
+          }
+        }
+      }
+      expect(gagal, isEmpty, reason: gagal.join('\n'));
     });
   });
 }

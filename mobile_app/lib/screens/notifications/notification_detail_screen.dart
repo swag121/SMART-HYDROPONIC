@@ -206,14 +206,19 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => DesignCanvas(
-        height: 921,
-        children: [
-          DBack(x: 18, y: 100, onTap: () => Navigator.maybePop(context)),
-          const DText('Detail Peringatan',
-              x: 56, y: 112, size: 16, weight: FontWeight.w700),
-          ..._isi(),
-        ],
+  Widget build(BuildContext context) => ColoredBox(
+        // Tanpa latar opak layar ini dirender transparan -> tampil hitam di
+        // perangkat (UI-NOTIF-006).
+        color: DColor.bg,
+        child: DesignCanvas(
+          height: 921,
+          children: [
+            DBack(x: 18, y: 100, onTap: () => Navigator.maybePop(context)),
+            const DText('Detail Peringatan',
+                x: 56, y: 112, size: 16, weight: FontWeight.w700),
+            ..._isi(),
+          ],
+        ),
       );
 
   List<Widget> _isi() {

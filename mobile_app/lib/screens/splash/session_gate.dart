@@ -4,6 +4,7 @@ import '../../routes/app_routes.dart';
 import '../../services/api_client.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/design_canvas.dart';
 
 /// Gerbang sesi: token lokal divalidasi ke server sebelum masuk ke aplikasi.
 class SessionGate extends StatefulWidget {
@@ -76,31 +77,46 @@ class _SessionGateState extends State<SessionGate> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Center(
-          child: _checking
-              ? const CircularProgressIndicator()
-              : Padding(
+      backgroundColor: const Color(0xFF0C5A2E),
+      // Layar splash resmi (login-1.png): latar hijau, logo 254x197 di y319,
+      // wordmark "SmartHydro" y541 lebar 353 (Urbanist 700 @62 px).
+      body: _checking
+          ? const SplashBrandView()
+          : SafeArea(
+              child: Center(
+                child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.cloud_off, size: 44, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.cloud_off,
+                        size: 44,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         _error ?? 'Tidak dapat memeriksa sesi.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          TextButton(onPressed: _check, child: const Text('Coba lagi')),
+                          TextButton(
+                            onPressed: _check,
+                            child: const Text('Coba lagi'),
+                          ),
                           const SizedBox(width: 8),
                           TextButton(
-                            onPressed: () => Navigator.pushReplacementNamed(context, AppRoutes.login),
+                            onPressed: () => Navigator.pushReplacementNamed(
+                              context,
+                              AppRoutes.login,
+                            ),
                             child: const Text('Masuk'),
                           ),
                         ],
@@ -108,7 +124,55 @@ class _SessionGateState extends State<SessionGate> {
                     ],
                   ),
                 ),
-        ),
+              ),
+            ),
+    );
+  }
+}
+
+/// Tampilan splash resmi (login-1.png) tanpa pemeriksaan sesi.
+///
+/// Dipakai [SessionGate] saat memeriksa token dan dipakai galeri UI Preview
+/// untuk membandingkan langsung dengan PNG desain.
+class SplashBrandView extends StatelessWidget {
+  const SplashBrandView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      // Warna latar desain; dibutuhkan saat SplashBrandView dibuka sendiri
+      // (galeri UI Preview), di luar Scaffold hijau SessionGate.
+      color: Color(0xFF0C5A2E),
+      child: DesignCanvas(
+        height: 917,
+        children: [
+          DesignAt(
+            x: 69,
+            y: 319,
+            width: 254,
+            height: 197,
+            child: Image(
+              image: AssetImage('assets/images/auth/login1_splash_logo.png'),
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+          DesignAt(
+            x: 0,
+            y: 523,
+            width: 412,
+            height: 82,
+            child: Center(
+              child: Text(
+                'SmartHydro',
+                style: TextStyle(
+                  fontSize: 62,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFF5F5F0),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

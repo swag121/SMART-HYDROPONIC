@@ -48,15 +48,17 @@ class PasswordSuccessScreen extends StatelessWidget {
           ),
           // Teks isi desain (band y 501-512, lebar 184).
           const DesignAt(
-            x: 0,
-            y: 499,
-            width: 412,
-            height: 18,
+            x: 106,
+            y: 496,
+            width: 200,
+            // 2 baris x 14 px x 1,6 = 44,8 px; kotak 40 px memotong baris kedua.
+            height: 46,
             child: Center(
               child: Text(
                 'Password anda telah sukses diubah.',
-                maxLines: 1,
-                style: TextStyle(fontSize: 14, color: AppColors.fieldHintAlt),
+                textAlign: TextAlign.center,
+                // Bobot 500: lebar tinta PNG 184 px = Urbanist 500 @14 (182 px).
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.6, color: AppColors.fieldHintAlt),
               ),
             ),
           ),

@@ -21,7 +21,7 @@ void main() {
   };
 
   for (final scale in [1.0, 1.3, 1.5]) {
-    for (final width in [320.0, 360.0, 412.0, 600.0]) {
+    for (final width in [320.0, 360.0, 393.0, 412.0, 480.0, 600.0]) {
       for (final entry in screens.entries) {
         testWidgets('${entry.key} teks ${scale}x di $width dp',
             (tester) async {

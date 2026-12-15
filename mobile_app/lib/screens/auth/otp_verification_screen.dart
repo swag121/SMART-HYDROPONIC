@@ -54,7 +54,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           ),
           const DesignAt(
             x: 40,
-            y: 354,
+            y: 352,
             width: 332,
             height: 32,
             child: Center(
@@ -62,7 +62,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 'Verifikasi OTP',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 29,
                   fontWeight: FontWeight.w700,
                   color: AppColors.authTitle,
                 ),
@@ -73,13 +73,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           // Alamat email contoh di PNG tidak ditampilkan (data karangan).
           const DesignAt(
             x: 76,
-            y: 401,
+            y: 397,
             width: 260,
             height: 44,
             child: Text(
               'silakan masukan kode OTP yang telah dikirimkan ke email Anda',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textSecondary),
+              // Bobot 500: baris 1 PNG 245 px (teks sama), app 400 @14 = 240 px.
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.45, color: AppColors.textSecondary),
             ),
           ),
           DesignAt(
@@ -90,9 +91,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             child: OtpBoxes(controller: _otpController),
           ),
           DesignAt(
-            x: 200,
+            x: 125,
             y: 560,
-            width: 160,
+            width: 148,
             height: 20,
             child: Align(
               alignment: Alignment.centerRight,

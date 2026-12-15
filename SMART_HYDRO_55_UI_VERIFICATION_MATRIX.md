@@ -1,22 +1,71 @@
 # SMART HYDRO — MATRIKS VERIFIKASI 55 DESAIN UI
 
-Diperbarui: 15 Desember 2026 · HEAD `e9fbd01` · perubahan belum di-commit.
+Diperbarui: 15 Desember 2026 · HEAD `75a2a9a` (= origin/master) · TAHAP 0 audit induk selesai.
+
+**Mulai TAHAP 0, sumber kebenaran status = `docs/ui_full_reconstruction/00_MASTER_AUDIT_55.md`.**
+Matriks ini tetap dipertahankan untuk catatan per-desain, tetapi ID desain (`UI-AUTH-01` … `UI-NAV-01`), kolom Tahap,
+dan status PASS/FAIL/BLOCKED/NOT TESTED yang berlaku ada di dokumen audit induk. Baris di bawah yang masih memakai
+status lama ("selesai") tanpa bukti ukur piksel **tidak sah** sampai diverifikasi ulang di tahapnya masing-masing.
 
 Kolom: PNG → halaman Flutter → cara membuka → status UI → status fungsi → status uji emulator → bukti screenshot → hasil banding visual → bug → kendala.
 Status uji: PASS / FAIL / BLOCKED / NOT TESTED. Kelompok 1 (Beranda) dan Kelompok 2 (10 desain Perangkat & Onboarding) sudah diuji di emulator; 43 desain lain belum.
 
+## TAHAP 2 — PRESISI AUTENTIKASI + SKALA FRAME (16 Des 2026, 06:20)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_2_AUTH_PRECISION_REPORT.md`.
+- `DesignCanvas` kini `scale = min(lebar/lebarFrame, 1.0)` → frame 390/413/430 px tidak lagi
+  diperbesar 5,6%; di Panduan selisih y turun dari +5…+12 px menjadi −2…+1 px, huruf seukuran desain.
+- Registrasi: footer 802→805 (teks 811,4 vs desain 811); label/kotak/field/button dikunci tes.
+- OTP: 6 kotak 52×56 jeda 66 (desain 53×57 jeda 65,3), y474; countdown & tombol sesuai.
+- 6 tes regresi baru (`test/auth_precision_test.dart`). `flutter test` **417 lulus**;
+  analyze 0 error/0 warning (95 info). Emulator: 5 layar di-capture ulang.
+- Sisa: UI-AUTH-011 (wordmark splash), 019 (1,5× teks), 020 (hint=label), 021 (login ±6 px),
+  UI-SCALE-002 (turun-skala 320 dp).
+
+## TAHAP 1 — PERBAIKAN FONDASI UI (16 Des 2026, 05:40)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_1_FOUNDATION_AUDIT_REPORT.md`.
+8 perbaikan kode: `AppTheme.data` (tema satu sumber), Urbanist dimuat untuk semua widget test
+(`test/flutter_test_config.dart`), padding bawah `DesignCanvas` = `viewPadding` (area gestur),
+latar opak Detail Peringatan, CTA ganda Kebun Saya, latar Panduan `#F3F1EA`, tombol firmware
+`887→881`, import tak terpakai dihapus. Bukti sebelum/sesudah: `docs/ui_full_reconstruction/evidence/tahap1_2/`.
+
+- `flutter analyze`: **0 error, 0 warning**, 94 info. `flutter test`: **411 lulus** (dulu 410 + 1 gagal).
+- Matriks responsif: **765/765** tanpa overflow.
+- Visual: GAGAL **2 → 0**; SESUAI 12, SEBAGIAN 31, BUTUH DATA 8, TIDAK BISA DIBUKA 2, FRAME KOSONG 2.
+- **Koreksi**: "pengaturan sensor overflow 58 px @320/1,3×" = false positive font tes, bukan bug layar.
+- Terbuka: UI-SCALE-001 (7 layar ber-frame 390/413/430 px diskalakan +5,6% di 412 dp → perlu
+  keputusan A/B/C), 39 (+34 px), 42 (dialog +344 px), 24 & 55 (tanpa preview), 8 layar BUTUH DATA.
+
+## TAHAP 1 — AUDIT PENUH 55 UI (15 Des 2026, 22:15)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_1_AUDIT_55_UI.md`. Semua **55 entri dibuka di emulator**
+(`visual_check/tahap1_emu/`), teks dibandingkan lewat OCR, piksel lewat MAE/IoU, warna lewat
+palet dominan. Kolom "Uji" dan "Banding visual" di tabel bawah **masih status Tahap 0** dan
+tidak sah untuk 44 desain non-auth.
+
+- Visual terukur: **SESUAI 12 · SEBAGIAN 29 · BUTUH DATA 8 · GAGAL 2 · TIDAK BISA DIBUKA 2 ·
+  FRAME KOSONG 2**. GAGAL: `detail peringatan.png` (latar transparan/hitam),
+  `kebun saya 2.png` (dua tombol Tambah Tanaman).
+- Navigasi: **55/55 pop=1** untuk tombol kembali sistem (tes integrasi lulus).
+- Responsif: 51 layar × 5 lebar (320/360/393/412/600) × 3 skala teks = 765 kombinasi,
+  **1 overflow**: `pengaturan sensor.png` @320 dp skala 1,3 (58 px ke kanan).
+- `flutter analyze`: 0 error, 1 warning, 94 info. `flutter test`: 410 lulus, 1 gagal (tes overflow baru).
+- Fungsi: hardware 0 terintegrasi; endpoint OTP/reset, OTA, provisioning Wi-Fi, foto profil, nomor HP belum ada.
+
+
 | # | PNG | Halaman Flutter | Cara membuka | UI | Fungsi | Uji | Bukti | Banding visual | Bug | Kendala |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Buat Pw baru.png | Buat Password Baru | Profil → UI Preview (debug) → Autentikasi → Buat Password Baru | sebagian | sebagian | PASS (sebagian) | g6_reset.png / evidence 04_buat_pw_design_vs_app.png | judul y398 vs PNG 393 (+5), lebar 252 vs 259; body y438 vs 436; tombol y647 vs 648 | judul 20 -> 28 (tinta PNG 259 px), body 13 -> 15 | judul masih 5 px terlalu bawah; teks desain berbahasa Inggris (sisa template) tidak dipakai |
-| 2 | login 1.png | Login (varian 1) | Profil → UI Preview (debug) → Autentikasi → Login (varian 1) | selesai | selesai | PASS | g5_login_final.png (bukti: docs/ui_full_reconstruction/evidence/03_login_1_design_before_after.png) | judul y318-360 x67-326 (PNG 320-360 x66-326); tombol 600-657 x43-368 = PNG 601-657 x43-368; garis/'atau' 686-698 x46-365 = PNG; hint 403-414 = PNG 403-414; footer x75 ✓ | tipografi lama: judul 29,5 Roboto + FittedBox (mengecil 0,79x), hint 'Email' bukan 'Email atau nomor HP', caption 12 vs 16, 'atau' 20,5 vs 18, tombol 42/600/326x58 r14 -> diperbaiki jadi 26/18/16 px Urbanist, tombol 43/601/326x57 r18 | sisa: hint x73 vs PNG x70 (+3), baris Google/Apple x72 vs 68 (+4), baris status bar sistem (y5-18) tidak ada di PNG; ukuran huruf diukur dari PNG, bukan angka Figma (MCP kena batas Starter) |
-| 3 | login.png | Login | Profil → UI Preview (debug) → Autentikasi → Login | tidak ada isi | selesai | PASS (frame kosong) | - | PNG hanya 1 warna (12,90,46) 412x917 - tidak ada teks/komponen | tidak ada yang bisa direkonstruksi: frame Figma kosong, bukan layar | koreksi: klaim PASS lama tidak sah; tidak ada UI untuk diverifikasi |
-| 4 | login-1.png | Login (varian 2) | Profil → UI Preview (debug) → Autentikasi → Login (varian 2) | sebagian | selesai | NOT TESTED | - | PNG = splash hijau (12,90,46) + wordmark 'Smart Hydro' (y533-560, logo 245,245,240 / 124,200,58) | layar splash belum disamakan tipografi/logo terhadap PNG ini | belum diuji emulator |
-| 5 | login-2.png | Login (varian 3) | Profil → UI Preview (debug) → Autentikasi → Login (varian 3) | tidak ada isi | selesai | PASS (frame kosong) | - | PNG hanya 1 warna (241,239,232) - frame kosong total | tidak ada yang bisa direkonstruksi | koreksi: klaim PASS lama tidak sah |
-| 6 | Lupa Password.png | Lupa Password | Profil → UI Preview (debug) → Autentikasi → Lupa Password | selesai | sebagian | PASS | g6_forgot.png / evidence 04_lupa_password_design_vs_app.png | semua baris selisih <=2 px; kolom input y581-627 x30 w350 vs PNG 582-627 x31 w349; label y515 vs 516 | body 13 -> 14, hint 14 -> 18 | body 1 meleset 13 px lebarnya (pemenggalan teks), bukan ukuran |
-| 7 | OTP Lup Pw.png | OTP Lupa Password | Profil → UI Preview (debug) → Autentikasi → OTP Lupa Password | sebagian | sebagian | BLOCKED | g6_otp.png | PNG identik dengan OTP.png; layar OTP dipakai untuk keduanya | - | belum diverifikasi terpisah |
-| 8 | OTP.png | Verifikasi OTP | Profil → UI Preview (debug) → Autentikasi → Verifikasi OTP | sebagian | sebagian | PASS (sebagian) | g6_otp.png / evidence 04_otp_design_vs_app.png | judul y362 vs 360, lebar 178 vs 184 (-6); subjudul baru 2 baris (dulu tidak ada) | judul 20 -> 28, subjudul 14 ditambahkan, kirim ulang 12 -> 16 | baris kotak OTP (PNG y494-509) tidak terdeteksi di bbox; email contoh PNG tidak ditampilkan (data karangan) |
-| 9 | Pw berhasil diganti.png | Password Berhasil Diganti | Profil → UI Preview (debug) → Autentikasi → Password Berhasil Diganti | sebagian | selesai | PASS (sebagian) | g6_pwok.png / evidence 04_pw_berhasil_design_vs_app.png | ilustrasi identik; judul y462 vs 461 lebar 203 vs 199; tombol y557 vs 559 | judul 21 -> 26, body 12 -> 14 | body 1 baris vs 2 baris di PNG ('diubah.') |
-| 10 | register.png | Registrasi | Profil → UI Preview (debug) → Autentikasi → Registrasi | sebagian | selesai | PASS (sebagian) | g6_register.png / evidence 04_register_design_vs_app.png | judul y230 vs 228; label y350/434/519/598 vs 351/434/521/600; tombol y715 w337 vs 717 w335; footer y807 x98 vs 810 x87 | subjudul 13,5 -> 17, label 12 -> 17, footer 12 -> 16 | subjudul memenggal 2 baris beda; kolom kosong di pratinjau membuat lebar isi tidak sebanding; teks contoh 'olahraga & diet' di PNG tidak dipakai |
+| 1 | Buat Pw baru.png | Buat Password Baru | UI Preview → Autentikasi | selesai | sebagian | PASS | t9_reset.png / evidence/05_reset_design_vs_app.png | judul y393 x76 w260 = PNG (0/0/0); body 2 baris 435-450 & 457-472 vs 435-451 & 460-475; tombol 647-693 vs 648-693; ilustrasi 93-357 = PNG | UI-AUTH-001 (judul 390->385, 28->29), -001b (kotak deskripsi 34->46, teks terpotong), weight body 600 | sisa: body baris 1 w322 vs 330 (mesin huruf Flutter vs Figma, -2,4%); label kolom +4/+5 px; penanda 'Belum tersedia di server' y715 (disengaja, backend belum ada) |
+| 2 | login 1.png | Login (varian 1) | UI Preview → Autentikasi | selesai | selesai | PASS (visual) | g5_login_final.png / evidence/03_login_1_design_before_after.png (commit a3c6fbe) | tombol 600-657 x43-368 = PNG 601-657 x43-368; hint y403-414 = PNG; garis 'atau' 686-698 x46-365 = PNG; footer x75 | - (PASS valid, tidak diubah pada TAHAP 1) | sisa lama: hint +3 px, baris Google/Apple +4 px |
+| 3 | login.png | — (frame kosong) | UI Preview → Login (dialog) | tidak ada isi | belum | PASS (frame kosong) | analisis warna: 412x917 hanya 1 warna #0C5A2E (377.804 px) | tidak ada UI untuk diukur | UI-AUTH-005: katalog dulu menandai selesai & membuka LoginScreen; kini builder null + status belum | tidak ada yang bisa direkonstruksi |
+| 4 | login-1.png | Splash | rute /splash (SessionGate) + UI Preview → Autentikasi → Splash | selesai | sebagian | PASS (visual, tanpa screenshot emulator) | analisis pita: latar #0C5A2E, logo y319-515 x69 w254, wordmark 'SmartHydro' y541-597 x22-374 w353 | UI-AUTH-007: dulu dipetakan ke LoginScreen; kini SplashBrandView (bg #0C5A2E, logo 254x197 y319, wordmark Urbanist 700 @62) | splash tidak tertangkap adb: restoreSession selesai tanpa jaringan (<1 frame); bukti = tes widget session_gate_test ('SmartHydro' + AssetImage) |
+| 5 | login-2.png | — (frame kosong) | UI Preview → Login (dialog) | tidak ada isi | belum | PASS (frame kosong) | analisis warna: 412x917 hanya 1 warna #F1EFE8 (377.804 px) | tidak ada UI untuk diukur | UI-AUTH-005: dulu selesai + LoginScreen; kini builder null + status belum | tidak ada yang bisa direkonstruksi |
+| 6 | Lupa Password.png | Lupa Password | UI Preview → Autentikasi | selesai | sebagian | PASS | t9_forgot.png / evidence/05_lupa_password_design_vs_app.png | judul 385-410 vs 385-415; body 2 baris 428-442 & 448-461 vs 426-441 & 449-464; label 514-529 vs 516-533; kolom 581-627 = PNG 582-627 | weight body 500 (lebar 311 vs 320) | sisa: baris 2 body w346 vs 357 (-3%); judul -4; penanda backend y651/667 (disengaja) |
+| 7 | OTP Lup Pw.png | OTP Lupa Password | UI Preview → Autentikasi | selesai | sebagian | PASS (identik OTP.png) | ukur PNG: pita tinta sama dengan OTP.png | UI-AUTH-006: PNG hanya beda nama frame, layar OTP yang sama dipakai; catatan ditambahkan di katalog | endpoint kirim/verifikasi OTP belum ada (BLOCKED) |
+| 8 | OTP.png | Verifikasi OTP | UI Preview → Autentikasi | selesai | sebagian | PASS | t9_otp.png / evidence/05_otp_design_vs_app.png | judul 360-383 x113 w186 vs w184; subjudul 401-415 & 421-431 vs 401-416 & 424-439; kotak OTP 474-528 x14 w382 vs 474-530 x15 w380; resend 564-579 x135 vs 563-581 x135; tombol 605-651 vs 606-651 | UI-AUTH-002 (judul 28->29, y 354->352), UI-AUTH-008 (kotak terukur & cocok), subjudul y 401->397, weight 500 | sisa: baris 2 subjudul beda teks (app 'email Anda' vs desain 'yamut123@gmail.com') sehingga x+36 w-74; resend w137 vs 142 |
+| 9 | Pw berhasil diganti.png | Password Berhasil Diganti | UI Preview → Autentikasi | selesai | sebagian | PASS | t9_pwok.png / evidence/05_pw_berhasil_design_vs_app.png | ilustrasi 265-426 = PNG (0/0/0); judul 462-481 x105 w203 vs 461-481 w200; body 2 baris 502-512 & 524-534 vs 500-512 & 523-535; tombol 557-603 vs 559-604 | UI-AUTH-003 (maxLines 1 dihapus, kotak 412x18 -> 200x46, weight 500) | sisa: body baris 1 w178 vs 184 (-3%); tombol -2 y |
+| 10 | register.png | Registrasi | UI Preview → Autentikasi | selesai | sebagian | PASS | t9_register.png / evidence/05_register_design_vs_app.png | judul 227-245 x83 w227 vs 228-250 x84 w226; subjudul 2 baris 260-277 & 284-301 (kotak 50 px, tidak terpotong); label 350-360 x49 vs 351; kartu 368-416 x28 w336; tombol 715-775 x27 w337 vs 717-776 x29 w335; footer 807 x86 w196 vs 810 x87 w194 | UI-AUTH-004a (x40 w312 -> x20 w353), -004b (footer x28 -> 16), -004c (judul y 222 -> 220), kotak subjudul 44 -> 50 | sisa: baris 2 subjudul beda teks (app vs 'olahraga & diet'); elemen bawah -2/-3 px |
 | 11 | Beranda · Kebun Mary.png | Beranda Kebun Mary | Profil → UI Preview (debug) → Beranda → Beranda Kebun Mary | selesai | selesai | PASS | k1_53_syncfail_final.png | kartu 227-626 & judul 177-194 = desain 178-194; catatan krem tidak tampil (tanpa data) | - | kotak catatan krem belum terlihat di pratinjau |
 | 12 | Beranda · Kebun Mary-1.png | Beranda Kebun Mary 1 | Profil → UI Preview (debug) → Beranda → Beranda Kebun Mary 1 | selesai | sebagian | PASS | k1_11_mary1.png | seluruh pita y dalam 1-3 px desain | - | - |
 | 13 | Beranda · Kebun Mary-2.png | Beranda Kebun Mary 2 | Profil → UI Preview (debug) → Beranda → Beranda Kebun Mary 2 | selesai | sebagian | PASS | k1_52_mary2_final.png | ilustrasi & tombol = desain (lihat laporan) | - | - |

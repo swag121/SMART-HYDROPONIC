@@ -25,8 +25,12 @@ class DesignCanvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Batas 1.25 supaya teks tidak membesar berlebihan di tablet.
-    final scale = math.min(MediaQuery.sizeOf(context).width / width, 1.25);
+    // Batas skala: TIDAK memperbesar di atas 1,0. Frame desain 390/413/430 px
+    // sebelumnya dinaikkan ke lebar perangkat (mis. 412 px -> 1,056) sehingga
+    // semua ukuran huruf ikut membesar 5,6% dan semua y bergeser +16..+33 px.
+    // Dengan batas 1,0 huruf tetap seukuran desain dan margin menyamping
+    // dibiarkan selebar selisih frame (Center di bawah).
+    final scale = math.min(MediaQuery.sizeOf(context).width / width, 1.0);
     // PNG 412x917 sudah memuat status bar (jam 09:30 di y=15) -> TIDAK pakai
     // SafeArea, kalau tidak seluruh isi bergeser setinggi status bar.
     // Padding bawah hanya untuk keyboard supaya field terakhir tetap terjangkau.
@@ -36,8 +40,13 @@ class DesignCanvas extends StatelessWidget {
       type: MaterialType.transparency,
       child: SingleChildScrollView(
         physics: const ClampingScrollPhysics(),
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        // Ruang bawah = keyboard + area sistem (gestur/nav bar). Tanpa
+        // viewPadding, tombol di y>890 tertutup navigation bar dan tidak bisa
+        // digulir ke atas.
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom +
+              MediaQuery.viewPaddingOf(context).bottom,
+        ),
         child: Center(
           child: SizedBox(
             width: width * scale,

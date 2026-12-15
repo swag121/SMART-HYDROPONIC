@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../screens/auth/forgot_password_screen.dart';
 import '../screens/ai/analisis_ai_screen.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/splash/session_gate.dart';
 import '../screens/auth/otp_verification_screen.dart';
 import '../screens/auth/password_success_screen.dart';
 import '../screens/auth/register_screen.dart';
@@ -95,11 +96,11 @@ final List<PreviewGroup> previewCatalog = [
   PreviewGroup('Autentikasi', [
     PreviewEntry(png: 'Buat Pw baru.png', title: "Buat Password Baru", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: () => const ResetPasswordScreen(), writeAction: true, note: 'audit PNG ulang'),
     PreviewEntry(png: 'login 1.png', title: "Login (varian 1)", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const LoginScreen(), writeAction: false, note: 'audit PNG ulang'),
-    PreviewEntry(png: 'login.png', title: "Login", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const LoginScreen(), writeAction: false, note: ''),
-    PreviewEntry(png: 'login-1.png', title: "Login (varian 2)", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const LoginScreen(), writeAction: false, note: ''),
-    PreviewEntry(png: 'login-2.png', title: "Login (varian 3)", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const LoginScreen(), writeAction: false, note: ''),
+    PreviewEntry(png: 'login.png', title: "Login", ui: PreviewStatus.belum, fungsi: PreviewStatus.belum, builder: null, writeAction: false, note: 'Frame kosong: PNG 412x917 hanya 1 warna #0C5A2E, tidak ada UI untuk dicocokkan.'),
+    PreviewEntry(png: 'login-1.png', title: "Splash", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: () => const SplashBrandView(), writeAction: false, note: 'Splash resmi: latar #0C5A2E, logo 254x197 di y319, wordmark SmartHydro y541. Rute /splash memeriksa token; pemeriksaan sesi butuh server.'),
+    PreviewEntry(png: 'login-2.png', title: "Login (varian 3)", ui: PreviewStatus.belum, fungsi: PreviewStatus.belum, builder: null, writeAction: false, note: 'Frame kosong: PNG 412x917 hanya 1 warna #F1EFE8, tidak ada UI untuk dicocokkan.'),
     PreviewEntry(png: 'Lupa Password.png', title: "Lupa Password", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: () => const ForgotPasswordScreen(), writeAction: true, note: ''),
-    PreviewEntry(png: 'OTP Lup Pw.png', title: "OTP Lupa Password", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: () => const OtpVerificationScreen(), writeAction: true, note: ''),
+    PreviewEntry(png: 'OTP Lup Pw.png', title: "OTP Lupa Password", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: () => const OtpVerificationScreen(), writeAction: true, note: 'PNG identik dengan OTP.png (beda hanya di nama frame), jadi layar OTP yang sama dipakai untuk keduanya. Pengiriman/verifikasi OTP: endpoint belum ada.'),
     PreviewEntry(png: 'OTP.png', title: "Verifikasi OTP", ui: PreviewStatus.selesai, fungsi: PreviewStatus.sebagian, builder: () => const OtpVerificationScreen(), writeAction: true, note: ''),
     PreviewEntry(png: 'Pw berhasil diganti.png', title: "Password Berhasil Diganti", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const PasswordSuccessScreen(), writeAction: false, note: ''),
     PreviewEntry(png: 'register.png', title: "Registrasi", ui: PreviewStatus.selesai, fungsi: PreviewStatus.selesai, builder: () => const RegisterScreen(), writeAction: true, note: ''),

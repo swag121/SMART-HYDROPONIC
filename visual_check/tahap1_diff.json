@@ -1,0 +1,497 @@
+[
+ {
+  "id": "01",
+  "png": "Buat Pw baru.png",
+  "shot": "01_buat_pw_baru.png",
+  "mae": 5.91,
+  "changed_pct": 6.07,
+  "ink_iou": 0.696,
+  "pair": "visual_check/evidence/tahap1_pairs\\01_buat_pw_baru.png"
+ },
+ {
+  "id": "02",
+  "png": "login 1.png",
+  "shot": "02_login_1.png",
+  "mae": 4.69,
+  "changed_pct": 5.58,
+  "ink_iou": 0.796,
+  "pair": "visual_check/evidence/tahap1_pairs\\02_login_1.png"
+ },
+ {
+  "id": "03",
+  "png": "login.png",
+  "shot": "03_login.png",
+  "mae": 89.62,
+  "changed_pct": 99.9,
+  "ink_iou": 0.792,
+  "pair": "visual_check/evidence/tahap1_pairs\\03_login.png"
+ },
+ {
+  "id": "04",
+  "png": "login-1.png",
+  "shot": "04_login_1.png",
+  "mae": 4.37,
+  "changed_pct": 3.53,
+  "ink_iou": 0.98,
+  "pair": "visual_check/evidence/tahap1_pairs\\04_login_1.png"
+ },
+ {
+  "id": "05",
+  "png": "login-2.png",
+  "shot": "05_login_2.png",
+  "mae": 100.45,
+  "changed_pct": 79.49,
+  "ink_iou": 0.0,
+  "pair": "visual_check/evidence/tahap1_pairs\\05_login_2.png"
+ },
+ {
+  "id": "06",
+  "png": "Lupa Password.png",
+  "shot": "06_lupa_password.png",
+  "mae": 5.18,
+  "changed_pct": 5.73,
+  "ink_iou": 0.706,
+  "pair": "visual_check/evidence/tahap1_pairs\\06_lupa_password.png"
+ },
+ {
+  "id": "07",
+  "png": "OTP Lup Pw.png",
+  "shot": "07_otp_lup_pw.png",
+  "mae": 4.91,
+  "changed_pct": 5.14,
+  "ink_iou": 0.733,
+  "pair": "visual_check/evidence/tahap1_pairs\\07_otp_lup_pw.png"
+ },
+ {
+  "id": "08",
+  "png": "OTP.png",
+  "shot": "08_otp.png",
+  "mae": 4.91,
+  "changed_pct": 5.14,
+  "ink_iou": 0.733,
+  "pair": "visual_check/evidence/tahap1_pairs\\08_otp.png"
+ },
+ {
+  "id": "09",
+  "png": "Pw berhasil diganti.png",
+  "shot": "09_pw_berhasil_diganti.png",
+  "mae": 2.86,
+  "changed_pct": 3.1,
+  "ink_iou": 0.794,
+  "pair": "visual_check/evidence/tahap1_pairs\\09_pw_berhasil_diganti.png"
+ },
+ {
+  "id": "10",
+  "png": "register.png",
+  "shot": "10_register.png",
+  "mae": 5.05,
+  "changed_pct": 5.44,
+  "ink_iou": 0.706,
+  "pair": "visual_check/evidence/tahap1_pairs\\10_register.png"
+ },
+ {
+  "id": "11",
+  "png": "Beranda · Kebun Mary.png",
+  "shot": "11_beranda_kebun_mary.png",
+  "mae": 19.41,
+  "changed_pct": 15.68,
+  "ink_iou": 0.007,
+  "pair": "visual_check/evidence/tahap1_pairs\\11_beranda_kebun_mary.png"
+ },
+ {
+  "id": "12",
+  "png": "Beranda · Kebun Mary-1.png",
+  "shot": "12_beranda_kebun_mary_1.png",
+  "mae": 6.73,
+  "changed_pct": 5.78,
+  "ink_iou": 0.219,
+  "pair": "visual_check/evidence/tahap1_pairs\\12_beranda_kebun_mary_1.png"
+ },
+ {
+  "id": "13",
+  "png": "Beranda · Kebun Mary-2.png",
+  "shot": "13_beranda_kebun_mary_2.png",
+  "mae": 9.01,
+  "changed_pct": 6.0,
+  "ink_iou": 0.63,
+  "pair": "visual_check/evidence/tahap1_pairs\\13_beranda_kebun_mary_2.png"
+ },
+ {
+  "id": "14",
+  "png": "beranda 2.png",
+  "shot": "14_beranda_2.png",
+  "mae": 5.88,
+  "changed_pct": 0.59,
+  "ink_iou": 0.096,
+  "pair": "visual_check/evidence/tahap1_pairs\\14_beranda_2.png"
+ },
+ {
+  "id": "15",
+  "png": "beranda.png",
+  "shot": "15_beranda.png",
+  "mae": 23.71,
+  "changed_pct": 19.71,
+  "ink_iou": 0.045,
+  "pair": "visual_check/evidence/tahap1_pairs\\15_beranda.png"
+ },
+ {
+  "id": "16",
+  "png": "kebun marry.png",
+  "shot": "16_kebun_marry.png",
+  "mae": 9.8,
+  "changed_pct": 8.03,
+  "ink_iou": 0.42,
+  "pair": "visual_check/evidence/tahap1_pairs\\16_kebun_marry.png"
+ },
+ {
+  "id": "17",
+  "png": "kontrol perangkat.png",
+  "shot": "17_kontrol_perangkat.png",
+  "mae": 21.25,
+  "changed_pct": 9.51,
+  "ink_iou": 0.089,
+  "pair": "visual_check/evidence/tahap1_pairs\\17_kontrol_perangkat.png"
+ },
+ {
+  "id": "18",
+  "png": "jadwal perangkat.png",
+  "shot": "18_jadwal_perangkat.png",
+  "mae": 12.28,
+  "changed_pct": 4.33,
+  "ink_iou": 0.206,
+  "pair": "visual_check/evidence/tahap1_pairs\\18_jadwal_perangkat.png"
+ },
+ {
+  "id": "19",
+  "png": "tambah jadwal.png",
+  "shot": "19_tambah_jadwal.png",
+  "mae": 11.48,
+  "changed_pct": 10.44,
+  "ink_iou": 0.467,
+  "pair": "visual_check/evidence/tahap1_pairs\\19_tambah_jadwal.png"
+ },
+ {
+  "id": "20",
+  "png": "Analisis AI · Kebun Mary.png",
+  "shot": "20_analisis_ai_kebun_mary.png",
+  "mae": 24.69,
+  "changed_pct": 15.47,
+  "ink_iou": 0.038,
+  "pair": "visual_check/evidence/tahap1_pairs\\20_analisis_ai_kebun_mary.png"
+ },
+ {
+  "id": "21",
+  "png": "laporan panen.png",
+  "shot": "21_laporan_panen.png",
+  "mae": 12.83,
+  "changed_pct": 12.18,
+  "ink_iou": 0.631,
+  "pair": "visual_check/evidence/tahap1_pairs\\21_laporan_panen.png"
+ },
+ {
+  "id": "22",
+  "png": "riwayat aktifitas.png",
+  "shot": "22_riwayat_aktifitas.png",
+  "mae": 11.81,
+  "changed_pct": 5.82,
+  "ink_iou": 0.14,
+  "pair": "visual_check/evidence/tahap1_pairs\\22_riwayat_aktifitas.png"
+ },
+ {
+  "id": "23",
+  "png": "detail perangkat bibit.png",
+  "shot": "23_detail_perangkat_bibit.png",
+  "mae": 6.46,
+  "changed_pct": 6.47,
+  "ink_iou": 0.195,
+  "pair": "visual_check/evidence/tahap1_pairs\\23_detail_perangkat_bibit.png"
+ },
+ {
+  "id": "24",
+  "png": "detail perangkat.png",
+  "shot": "24_detail_perangkat.png",
+  "mae": 108.25,
+  "changed_pct": 94.48,
+  "ink_iou": 0.028,
+  "pair": "visual_check/evidence/tahap1_pairs\\24_detail_perangkat.png"
+ },
+ {
+  "id": "25",
+  "png": "ganti nama perangkat.png",
+  "shot": "25_ganti_nama_perangkat.png",
+  "mae": 8.32,
+  "changed_pct": 6.83,
+  "ink_iou": 0.46,
+  "pair": "visual_check/evidence/tahap1_pairs\\25_ganti_nama_perangkat.png"
+ },
+ {
+  "id": "26",
+  "png": "hapus perangkat.png",
+  "shot": "26_hapus_perangkat.png",
+  "mae": 12.53,
+  "changed_pct": 9.09,
+  "ink_iou": 0.417,
+  "pair": "visual_check/evidence/tahap1_pairs\\26_hapus_perangkat.png"
+ },
+ {
+  "id": "27",
+  "png": "menejemen perangkat.png",
+  "shot": "27_menejemen_perangkat.png",
+  "mae": 23.08,
+  "changed_pct": 24.83,
+  "ink_iou": 0.026,
+  "pair": "visual_check/evidence/tahap1_pairs\\27_menejemen_perangkat.png"
+ },
+ {
+  "id": "28",
+  "png": "menejemen perangkat-1.png",
+  "shot": "28_menejemen_perangkat_1.png",
+  "mae": 22.77,
+  "changed_pct": 21.69,
+  "ink_iou": 0.01,
+  "pair": "visual_check/evidence/tahap1_pairs\\28_menejemen_perangkat_1.png"
+ },
+ {
+  "id": "29",
+  "png": "Pengaturan awal · Hubungkan perangkat.png",
+  "shot": "29_pengaturan_awal_hubungkan_perangkat.png",
+  "mae": 10.12,
+  "changed_pct": 9.53,
+  "ink_iou": 0.49,
+  "pair": "visual_check/evidence/tahap1_pairs\\29_pengaturan_awal_hubungkan_perangkat.png"
+ },
+ {
+  "id": "30",
+  "png": "Pengaturan awal · Kebun siap.png",
+  "shot": "30_pengaturan_awal_kebun_siap.png",
+  "mae": 26.12,
+  "changed_pct": 18.33,
+  "ink_iou": 0.043,
+  "pair": "visual_check/evidence/tahap1_pairs\\30_pengaturan_awal_kebun_siap.png"
+ },
+ {
+  "id": "31",
+  "png": "Pengaturan awal · Sambungkan Wi-Fi.png",
+  "shot": "31_pengaturan_awal_sambungkan_wi_fi.png",
+  "mae": 22.46,
+  "changed_pct": 15.72,
+  "ink_iou": 0.049,
+  "pair": "visual_check/evidence/tahap1_pairs\\31_pengaturan_awal_sambungkan_wi_fi.png"
+ },
+ {
+  "id": "32",
+  "png": "pengaturan sensor.png",
+  "shot": "32_pengaturan_sensor.png",
+  "mae": 11.35,
+  "changed_pct": 10.8,
+  "ink_iou": 0.437,
+  "pair": "visual_check/evidence/tahap1_pairs\\32_pengaturan_sensor.png"
+ },
+ {
+  "id": "33",
+  "png": "detail sensor.png",
+  "shot": "33_detail_sensor.png",
+  "mae": 9.3,
+  "changed_pct": 7.24,
+  "ink_iou": 0.749,
+  "pair": "visual_check/evidence/tahap1_pairs\\33_detail_sensor.png"
+ },
+ {
+  "id": "34",
+  "png": "kebun saya 1.png",
+  "shot": "34_kebun_saya_1.png",
+  "mae": 23.06,
+  "changed_pct": 15.08,
+  "ink_iou": 0.15,
+  "pair": "visual_check/evidence/tahap1_pairs\\34_kebun_saya_1.png"
+ },
+ {
+  "id": "35",
+  "png": "kebun saya 2.png",
+  "shot": "35_kebun_saya_2.png",
+  "mae": 17.07,
+  "changed_pct": 12.61,
+  "ink_iou": 0.122,
+  "pair": "visual_check/evidence/tahap1_pairs\\35_kebun_saya_2.png"
+ },
+ {
+  "id": "36",
+  "png": "smarthydro_detail_tanaman 1.png",
+  "shot": "36_smarthydro_detail_tanaman_1.png",
+  "mae": 19.66,
+  "changed_pct": 17.37,
+  "ink_iou": 0.539,
+  "pair": "visual_check/evidence/tahap1_pairs\\36_smarthydro_detail_tanaman_1.png"
+ },
+ {
+  "id": "37",
+  "png": "smarthydro_tambah_tanaman 1.png",
+  "shot": "37_smarthydro_tambah_tanaman_1.png",
+  "mae": 16.14,
+  "changed_pct": 12.52,
+  "ink_iou": 0.257,
+  "pair": "visual_check/evidence/tahap1_pairs\\37_smarthydro_tambah_tanaman_1.png"
+ },
+ {
+  "id": "38",
+  "png": "detail peringatan.png",
+  "shot": "38_detail_peringatan.png",
+  "mae": 235.89,
+  "changed_pct": 99.9,
+  "ink_iou": 0.058,
+  "pair": "visual_check/evidence/tahap1_pairs\\38_detail_peringatan.png"
+ },
+ {
+  "id": "39",
+  "png": "notifikasi peringatan.png",
+  "shot": "39_notifikasi_peringatan.png",
+  "mae": 3.25,
+  "changed_pct": 2.8,
+  "ink_iou": 0.016,
+  "pair": "visual_check/evidence/tahap1_pairs\\39_notifikasi_peringatan.png"
+ },
+ {
+  "id": "40",
+  "png": "notifikasi.png",
+  "shot": "40_notifikasi.png",
+  "mae": 9.38,
+  "changed_pct": 4.01,
+  "ink_iou": 0.071,
+  "pair": "visual_check/evidence/tahap1_pairs\\40_notifikasi.png"
+ },
+ {
+  "id": "41",
+  "png": "perangkat notifikasi.png",
+  "shot": "41_perangkat_notifikasi.png",
+  "mae": 22.02,
+  "changed_pct": 19.71,
+  "ink_iou": 0.036,
+  "pair": "visual_check/evidence/tahap1_pairs\\41_perangkat_notifikasi.png"
+ },
+ {
+  "id": "42",
+  "png": "peringatan mati pompa iar.png",
+  "shot": "42_peringatan_mati_pompa_iar.png",
+  "mae": 17.49,
+  "changed_pct": 16.43,
+  "ink_iou": 0.015,
+  "pair": "visual_check/evidence/tahap1_pairs\\42_peringatan_mati_pompa_iar.png"
+ },
+ {
+  "id": "43",
+  "png": "edit foto profile.png",
+  "shot": "43_edit_foto_profile.png",
+  "mae": 8.18,
+  "changed_pct": 6.11,
+  "ink_iou": 0.436,
+  "pair": "visual_check/evidence/tahap1_pairs\\43_edit_foto_profile.png"
+ },
+ {
+  "id": "44",
+  "png": "ubah pw keamanan akun.png",
+  "shot": "44_ubah_pw_keamanan_akun.png",
+  "mae": 11.73,
+  "changed_pct": 9.33,
+  "ink_iou": 0.501,
+  "pair": "visual_check/evidence/tahap1_pairs\\44_ubah_pw_keamanan_akun.png"
+ },
+ {
+  "id": "45",
+  "png": "berhasil di ganti.png",
+  "shot": "45_berhasil_di_ganti.png",
+  "mae": 24.07,
+  "changed_pct": 14.63,
+  "ink_iou": 0.041,
+  "pair": "visual_check/evidence/tahap1_pairs\\45_berhasil_di_ganti.png"
+ },
+ {
+  "id": "46",
+  "png": "Ganti Wi-Fi · Berhasil.png",
+  "shot": "46_ganti_wi_fi_berhasil.png",
+  "mae": 6.66,
+  "changed_pct": 5.79,
+  "ink_iou": 0.507,
+  "pair": "visual_check/evidence/tahap1_pairs\\46_ganti_wi_fi_berhasil.png"
+ },
+ {
+  "id": "47",
+  "png": "Ganti Wi-Fi · Gagal.png",
+  "shot": "47_ganti_wi_fi_gagal.png",
+  "mae": 7.34,
+  "changed_pct": 6.59,
+  "ink_iou": 0.495,
+  "pair": "visual_check/evidence/tahap1_pairs\\47_ganti_wi_fi_gagal.png"
+ },
+ {
+  "id": "48",
+  "png": "Ganti Wi-Fi · Menghubungkan.png",
+  "shot": "48_ganti_wi_fi_menghubungkan.png",
+  "mae": 15.69,
+  "changed_pct": 12.23,
+  "ink_iou": 0.021,
+  "pair": "visual_check/evidence/tahap1_pairs\\48_ganti_wi_fi_menghubungkan.png"
+ },
+ {
+  "id": "49",
+  "png": "ganti wifi.png",
+  "shot": "49_ganti_wifi.png",
+  "mae": 13.03,
+  "changed_pct": 14.26,
+  "ink_iou": 0.077,
+  "pair": "visual_check/evidence/tahap1_pairs\\49_ganti_wifi.png"
+ },
+ {
+  "id": "50",
+  "png": "update fimware.png",
+  "shot": "50_update_fimware.png",
+  "mae": 13.95,
+  "changed_pct": 12.82,
+  "ink_iou": 0.154,
+  "pair": "visual_check/evidence/tahap1_pairs\\50_update_fimware.png"
+ },
+ {
+  "id": "51",
+  "png": "Update Firmware · Berhasil.png",
+  "shot": "51_update_firmware_berhasil.png",
+  "mae": 19.69,
+  "changed_pct": 15.4,
+  "ink_iou": 0.035,
+  "pair": "visual_check/evidence/tahap1_pairs\\51_update_firmware_berhasil.png"
+ },
+ {
+  "id": "52",
+  "png": "Update Firmware · Gagal.png",
+  "shot": "52_update_firmware_gagal.png",
+  "mae": 7.67,
+  "changed_pct": 6.87,
+  "ink_iou": 0.492,
+  "pair": "visual_check/evidence/tahap1_pairs\\52_update_firmware_gagal.png"
+ },
+ {
+  "id": "53",
+  "png": "Update Firmware · Memperbarui.png",
+  "shot": "53_update_firmware_memperbarui.png",
+  "mae": 7.16,
+  "changed_pct": 6.43,
+  "ink_iou": 0.184,
+  "pair": "visual_check/evidence/tahap1_pairs\\53_update_firmware_memperbarui.png"
+ },
+ {
+  "id": "54",
+  "png": "panduan & bantuan.png",
+  "shot": "54_panduan_bantuan.png",
+  "mae": 37.74,
+  "changed_pct": 31.18,
+  "ink_iou": 0.03,
+  "pair": "visual_check/evidence/tahap1_pairs\\54_panduan_bantuan.png"
+ },
+ {
+  "id": "55",
+  "png": "Bottom navigation.png",
+  "shot": "55_bottom_navigation.png",
+  "mae": 118.0,
+  "changed_pct": 97.61,
+  "ink_iou": 0.053,
+  "pair": "visual_check/evidence/tahap1_pairs\\55_bottom_navigation.png"
+ }
+]

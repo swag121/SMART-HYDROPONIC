@@ -119,3 +119,28 @@ class AppTextStyles {
     color: AppColors.textSecondary,
   );
 }
+
+/// Satu-satunya sumber ThemeData aplikasi.
+///
+/// Sebelumnya ThemeData dibangun di `main.dart` saja, sehingga widget test
+/// (dan galeri pratinjau di tes) memakai tema bawaan tanpa Urbanist: lebar
+/// teks di tes tidak sama dengan perangkat dan tes overflow memberi hasil palsu.
+class AppTheme {
+  AppTheme._();
+
+  static ThemeData get data => ThemeData(
+        fontFamily: 'Urbanist',
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          primary: AppColors.primary,
+          surface: AppColors.background,
+        ),
+        scaffoldBackgroundColor: AppColors.background,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.topBar,
+          foregroundColor: AppColors.textPrimary,
+          elevation: 0,
+        ),
+        useMaterial3: true,
+      );
+}

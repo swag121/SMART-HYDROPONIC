@@ -80,7 +80,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               child: Text(
                 'Jangan khawatir! Hal ini memang terjadi. Silakan masukkan alamat email yang terhubung dengan akun Anda.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textSecondary),
+                // Bobot 500: baris 1 PNG 320 px = Urbanist 500 @14 (318 px).
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.45, color: AppColors.textSecondary),
               ),
             ),
             DesignAt(

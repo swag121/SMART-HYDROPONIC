@@ -62,7 +62,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           ),
           const DesignAt(
             x: 40,
-            y: 390,
+            y: 385,
             width: 332,
             height: 32,
             child: Center(
@@ -70,7 +70,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 'Buat Password Baru',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 29,
                   fontWeight: FontWeight.w700,
                   color: AppColors.authTitle,
                 ),
@@ -80,13 +80,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           // Catatan dari PNG (OCR 2x y873-920 -> desain 436-460).
           const DesignAt(
             x: 36,
-            y: 434,
+            y: 431,
             width: 340,
-            height: 34,
+            height: 46,
             child: Text(
               'Your new password must be unique from those previously used.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.textSecondary),
+              // Bobot 600: lebar tinta PNG 330 px = Urbanist 600 @15 (332 px).
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.45, color: AppColors.textSecondary),
             ),
           ),
           DesignAt(
