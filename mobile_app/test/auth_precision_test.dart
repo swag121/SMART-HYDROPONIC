@@ -71,7 +71,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     final sub = tester.widget<Text>(find.textContaining('Daftar sekarang').first);
-    expect(sub.maxLines, 3);
+    // Reflow: tanpa maxLines (lebih longgar dari maxLines 3 sebelumnya).
+    expect(sub.maxLines, anyOf(isNull, greaterThanOrEqualTo(2)));
     expect(sub.overflow, isNot(TextOverflow.ellipsis));
     expect(tester.getSize(find.textContaining('Daftar sekarang').first).height,
         greaterThan(35), reason: 'subjudul hanya satu baris');

@@ -5,6 +5,7 @@ import 'package:mobile_app/screens/auth/forgot_password_screen.dart';
 import 'package:mobile_app/screens/auth/login_screen.dart';
 import 'package:mobile_app/screens/auth/otp_verification_screen.dart';
 import 'package:mobile_app/screens/auth/register_screen.dart';
+import 'package:mobile_app/theme/app_theme.dart';
 import 'package:mobile_app/widgets/auth_design.dart';
 
 /// Navigasi kelompok Autentikasi: Login -> Registrasi, Login -> Lupa Password,
@@ -54,13 +55,15 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.data, // tanpa tema Urbanist footer terdorong ke luar layar
       home: const Scaffold(body: Text('LOGIN_STUB')),
       routes: {AppRoutes.register: (_) => const RegisterScreen()},
-      initialRoute: AppRoutes.register,
     ));
+    // Registrasi didorong di atas stub: pop() harus kembali ke stub.
+    tester.state<NavigatorState>(find.byType(Navigator)).pushNamed(AppRoutes.register);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('Masuk'));
+    await tester.tap(find.textContaining('Masuk', findRichText: true));
     await tester.pumpAndSettle();
 
     expect(find.text('LOGIN_STUB'), findsOneWidget);

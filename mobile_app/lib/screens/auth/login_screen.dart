@@ -268,7 +268,8 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             _tapText('Ingat saya',
                 x: 76,
-                y: 551,
+                y: 557, // tinta PNG y557 (551 menghasilkan 551,2)
+
                 width: 110,
                 size: 18,
                 weight: FontWeight.w500,
@@ -276,7 +277,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 onTap: () => _toggleRemember(!_remember)),
             _tapText('Lupa password?',
                 x: 250,
-                y: 551,
+                y: 557, // tinta PNG y557
+
                 width: 122,
                 size: 15,
                 weight: FontWeight.w600,

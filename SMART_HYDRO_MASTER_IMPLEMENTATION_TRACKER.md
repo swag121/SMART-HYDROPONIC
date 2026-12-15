@@ -2,7 +2,12 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 16 Desember 2026, 06:20 · **Tahap 2 (presisi Autentikasi) SELESAI.**
+Diperbarui: 16 Desember 2026, 07:10 · **Tahap 3 (responsivitas + Beranda/Kebun) SELESAI, belum di-commit.**
+Laporan: `docs/ui_full_reconstruction/TAHAP_3_DASHBOARD_GARDEN_REPORT.md`.
+Reflow Registrasi (Column+scroll) → posisi persis desain, 320 dp tidak mengecil, teks 1,5x aman.
+Splash wordmark 351,7 px (desain 352); Login 557 (desain 557); subjudul Registrasi +11 → +2 px.
+Beranda/Kebun: seluruh nilai dari API dengan fallback "--"; capture = keadaan galat HTTP-503 & kosong,
+keadaan terisi BLOCKED (tidak ada data). Tes 417 lulus, analyze 0 error/0 warning.
 Laporan: `docs/ui_full_reconstruction/TAHAP_2_AUTH_PRECISION_REPORT.md`.
 Pendekatan B diterapkan: `DesignCanvas` tidak lagi memperbesar frame (batas skala 1,0) —
 Panduan: selisih y +5…+12 px → −2…+1 px. Registrasi footer 811,4 (desain 811), label/kotak

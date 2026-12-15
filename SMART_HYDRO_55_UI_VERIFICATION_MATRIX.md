@@ -10,6 +10,18 @@ status lama ("selesai") tanpa bukti ukur piksel **tidak sah** sampai diverifikas
 Kolom: PNG → halaman Flutter → cara membuka → status UI → status fungsi → status uji emulator → bukti screenshot → hasil banding visual → bug → kendala.
 Status uji: PASS / FAIL / BLOCKED / NOT TESTED. Kelompok 1 (Beranda) dan Kelompok 2 (10 desain Perangkat & Onboarding) sudah diuji di emulator; 43 desain lain belum.
 
+## TAHAP 3 — RESPONSIVITAS + BERANDA/KEBUN (16 Des 2026, 07:10)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_3_DASHBOARD_GARDEN_REPORT.md`. **Belum di-commit (sesuai §J).**
+- Reflow Registrasi (Column + scroll): label 347/431/517/595, kotak 368/452/538/618, footer 810 —
+  persis desain; 320 dp tidak lagi mengecil 0,777; teks 1,5× tidak menabrak.
+- Splash wordmark 339 → 351,7 px (desain 352); Login "Ingat saya"/"Lupa password?" → 557 (desain 557);
+  subjudul Registrasi +11 px → +2 px.
+- Beranda: semua nilai sensor dari API, `--`/`Belum ada data sensor` bila kosong; capture menunjukkan
+  keadaan galat HTTP-503 (backend menjawab 503) → keadaan terisi BLOCKED (butuh data).
+- Kebun kosong: 8/10 baris, dy 1,3 px; filter & cari jalan; satu CTA.
+- Tes 417 lulus; analyze 0 error/0 warning. Sisa: UI-SCALE-002 (54 layar lain), 020, 022, 019, 39, 42, 24, 55.
+
 ## TAHAP 2 — PRESISI AUTENTIKASI + SKALA FRAME (16 Des 2026, 06:20)
 
 Laporan: `docs/ui_full_reconstruction/TAHAP_2_AUTH_PRECISION_REPORT.md`.

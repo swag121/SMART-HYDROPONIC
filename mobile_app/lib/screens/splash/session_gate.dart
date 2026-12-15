@@ -165,7 +165,8 @@ class SplashBrandView extends StatelessWidget {
               child: Text(
                 'SmartHydro',
                 style: TextStyle(
-                  fontSize: 62,
+                  // 65,1: tinta PNG 352 px (62 -> 339 px, 64,5 -> 348,7 px).
+                  fontSize: 65.1,
                   fontWeight: FontWeight.w700,
                   color: Color(0xFFF5F5F0),
                 ),

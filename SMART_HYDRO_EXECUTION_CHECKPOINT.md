@@ -1,6 +1,22 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 16 Desember 2026, 06:20 (**TAHAP 2 = PRESISI AUTENTIKASI SELESAI**; commit Tahap 1+2 dibuat & di-push)
+Diperbarui: 16 Desember 2026, 07:10 (**TAHAP 3 = RESPONSIVITAS + BERANDA/KEBUN SELESAI**; belum di-commit)
+
+## TAHAP 3 — RESPONSIVITAS + BERANDA/KEBUN (07:10)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_3_DASHBOARD_GARDEN_REPORT.md`.
+- Reflow Registrasi: `Column` + `SingleChildScrollView`, jarak dari geometri PNG. Label 347/431/517/595,
+  kotak 368/452/538/618, footer 810 = persis desain; 320 dp tidak lagi turun-skala 0,777; skala teks
+  1,5x tidak menabrak input. Footer jadi `TextButton` (hit-test sah).
+- Splash wordmark 339 -> 351,7 px (desain 352); Login "Ingat saya"/"Lupa password?" 551 -> 557 (desain 557);
+  subjudul Registrasi +11 -> +2 px.
+- Beranda: semua nilai dari `/sensors/latest`, `--` bila null; capture = keadaan galat HTTP-503 (backend
+  menjawab 503) sehingga keadaan terisi BLOCKED (butuh data nyata). Kebun kosong 8/10 baris, dy 1,3 px.
+- `flutter test` 417 lulus; `flutter analyze` 0 error / 0 warning / 95 info. App terpasang & jalan, 0 FATAL.
+- Sisa: UI-SCALE-002 (54 layar kanvas absolut), UI-AUTH-019/020/022, UI-NOTIF-007/008, UI-DEV-004/UI-NAV-002,
+  API-001. **Belum commit** (menunggu persetujuan Tahap 3).
+
+
 
 ## TAHAP 2 — PRESISI AUTENTIKASI (06:20)
 

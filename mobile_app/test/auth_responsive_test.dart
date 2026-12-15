@@ -48,8 +48,13 @@ void main() {
 
         expect(tester.takeException(), isNull);
         // Kanvas tetap selebar layar (tidak melebihi viewport).
-        final canvas = tester.getSize(find.byType(DesignCanvas).first);
-        expect(canvas.width, lessThanOrEqualTo(size.value.width + 0.5));
+        // Login/Lupa/BuatPassword memakai kanvas absolut; Registrasi sudah
+        // memakai reflow (Column) sehingga lebarnya dibatasi ConstrainedBox.
+        final canvasFinder = find.byType(DesignCanvas);
+        final lebar = canvasFinder.evaluate().isEmpty
+            ? tester.getSize(find.byType(Form).first).width
+            : tester.getSize(canvasFinder.first).width;
+        expect(lebar, lessThanOrEqualTo(size.value.width + 0.5));
       });
     }
   }

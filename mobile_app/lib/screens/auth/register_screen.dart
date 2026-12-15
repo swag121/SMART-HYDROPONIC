@@ -1,10 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../routes/app_routes.dart';
 import '../../utils/password_validation.dart';
 import '../../widgets/auth_design.dart';
-import '../../widgets/design_canvas.dart';
 
 /// Registrasi — tata letak mengikuti `register.png` (412x917).
 class RegisterScreen extends StatefulWidget {
@@ -80,183 +81,180 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  Widget _label(String text, double y) => DesignAt(
-        x: 48,
-        y: y,
-        width: 300,
-        height: 14,
-        child: Text(text, style: const TextStyle(fontSize: 17, height: 1.2, color: AppColors.textPrimary)),
+  // Label di atas kotak: 17 x 1,2 = 20,4 px, sama seperti tinta PNG.
+  Widget _label(String text) => Text(
+        text,
+        style: const TextStyle(fontSize: 17, height: 1.2, color: AppColors.textPrimary),
       );
+
+  Widget _field({
+    required TextEditingController controller,
+    required String hint,
+    required String? Function(String?) validator,
+    TextInputType? keyboard,
+    InputDecoration? decoration,
+  }) {
+    return SizedBox(
+      height: 50,
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboard,
+        textAlignVertical: TextAlignVertical.center,
+        style: AppTextStyles.bodyLarge,
+        decoration: decoration ??
+            designInputDecoration(
+              hint: hint,
+              fill: AppColors.surface,
+              height: 50,
+              radius: 16,
+              hintColor: AppColors.fieldHintDark,
+            ),
+        validator: validator,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    // PNG register.png sudah memuat status bar; 32 px = jarak desain.
+    final top = math.max(32.0, media.viewPadding.top + 8);
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Form(
-        key: _formKey,
-        child: DesignCanvas(
-          height: 917,
-          children: [
-            const DesignAt(x: 12, y: 38, width: 44, height: 44, child: DesignBackButton()),
-            // Maskot = crop 1:1 dari `register.png` bbox (142,32) 118x172.
-            const DesignAt(
-              x: 142,
-              y: 32,
-              width: 118,
-              height: 172,
-              child: Image(
-                image: AssetImage('assets/images/auth/register_mascot.png'),
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-            ),
-            const DesignAt(
-              x: 20,
-              y: 220,
-              width: 353,
-              height: 26,
-              child: Center(
-                child: Text(
-                  'Selamat Bergabung',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.authTitleRegister,
-                  ),
-                ),
-              ),
-            ),
-            // Subjudul: dua baris glif desain y259-283, x40-352.
-            const DesignAt(
-              x: 20,
-              y: 255,
-              width: 353,
-              // 2 baris x 17 px x 1,4 = 47,6 px; kotak 44 px memotong baris kedua.
-              height: 50,
-              child: Text(
-                'Daftar sekarang untuk mulai memantau dan mengelola sistem hidroponik Anda.',
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                style: TextStyle(fontSize: 17, height: 1.4, color: AppColors.authSubtitle),
-              ),
-            ),
-            _label('Nama Lengkap', 347),
-            DesignAt(
-              x: 28,
-              y: 368,
-              width: 336,
-              height: 50,
-              child: TextFormField(
-                controller: _nameController,
-                textAlignVertical: TextAlignVertical.center,
-                style: AppTextStyles.bodyLarge,
-                decoration: designInputDecoration(
-                  hint: 'Nama Lengkap',
-                  fill: AppColors.surface,
-                  height: 50,
-                  radius: 16,
-                  hintColor: AppColors.fieldHintDark,
-                ),
-                validator: (value) =>
-                    value == null || value.isEmpty ? 'Nama tidak boleh kosong' : null,
-              ),
-            ),
-            _label('Email', 431),
-            DesignAt(
-              x: 28,
-              y: 452,
-              width: 336,
-              height: 50,
-              child: TextFormField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                textAlignVertical: TextAlignVertical.center,
-                style: AppTextStyles.bodyLarge,
-                decoration: designInputDecoration(
-                  hint: 'Email',
-                  fill: AppColors.surface,
-                  height: 50,
-                  radius: 16,
-                  hintColor: AppColors.fieldHintDark,
-                ),
-                validator: (value) =>
-                    value == null || value.isEmpty ? 'Email tidak boleh kosong' : null,
-              ),
-            ),
-            _label('Kata Sandi', 517),
-            DesignAt(
-              x: 28,
-              y: 538,
-              width: 336,
-              height: 50,
-              child: TextFormField(
-                controller: _passwordController,
-                obscureText: _obscurePassword,
-                textAlignVertical: TextAlignVertical.center,
-                style: AppTextStyles.bodyLarge,
-                decoration: _passwordDecoration(
-                  hint: 'Kata Sandi',
-                  obscure: _obscurePassword,
-                  toggle: () => setState(() => _obscurePassword = !_obscurePassword),
-                ),
-                validator: validateNewPassword,
-              ),
-            ),
-            _label('Ulangi Kata Sandi', 595),
-            DesignAt(
-              x: 28,
-              y: 618,
-              width: 336,
-              height: 50,
-              child: TextFormField(
-                controller: _confirmPasswordController,
-                obscureText: _obscureConfirm,
-                textAlignVertical: TextAlignVertical.center,
-                style: AppTextStyles.bodyLarge,
-                decoration: _passwordDecoration(
-                  hint: 'Ulangi Kata Sandi',
-                  obscure: _obscureConfirm,
-                  toggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                ),
-                validator: (value) =>
-                    validatePasswordConfirmation(_passwordController.text, value ?? ''),
-              ),
-            ),
-            DesignAt(
-              x: 28,
-              y: 716,
-              width: 336,
-              height: 60,
-              child: DesignButton(
-                label: 'Daftar',
-                busy: _submitting,
-                radius: 24, // fit kurva PNG: 25,0 dikurangi bias fitter 0,9
-                onPressed: _handleRegister,
-              ),
-            ),
-            DesignAt(
-              x: 16,
-              y: 805,
-              width: 336,
-              height: 26,
-              child: Center(
-                child: GestureDetector(
-                  onTap: () {
-                    clearAuthNotices(context);
-                    Navigator.pop(context);
-                  },
-                  child: Text.rich(
-                    TextSpan(
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: EdgeInsets.only(
+                bottom: 24 + media.viewInsets.bottom + media.viewPadding.bottom),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 412),
+                // Kiri 28 / kanan 48 = kotak input 336 px seperti PNG.
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 28, right: 48),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const TextSpan(text: 'Sudah punya akun? ', style: TextStyle(fontSize: 16, color: Color(0xFF6B8E91))),
-                        TextSpan(
-                          text: 'Masuk',
+                        SizedBox(height: top),
+                        // Maskot = crop 1:1 dari `register.png` bbox (142,32) 118x172.
+                        const Center(
+                          child: SizedBox(
+                            width: 118,
+                            height: 172,
+                            child: Image(
+                              image: AssetImage('assets/images/auth/register_mascot.png'),
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Selamat Bergabung',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 16,
-                            color: AppColors.primary,
+                            fontSize: 25,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: 0.6,
+                            color: AppColors.authTitleRegister,
+                          ),
+                        ),
+                        // 0: judul sudah 10 px lebih tinggi dari kotak desain,
+                        // jadi subjudul langsung menyusul (tinta y259/283).
+                        const SizedBox(height: 0),
+                        const Text(
+                          'Daftar sekarang untuk mulai memantau dan mengelola sistem hidroponik Anda.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 17, height: 1.4, color: AppColors.authSubtitle),
+                        ),
+                        // 43 = 34 + 9 yang dipindahkan dari jarak judul-subjudul.
+                        const SizedBox(height: 43),
+                        _label('Nama Lengkap'),
+                        const SizedBox(height: 1),
+                        _field(
+                          controller: _nameController,
+                          hint: 'Nama Lengkap',
+                          validator: (value) =>
+                              value == null || value.isEmpty ? 'Nama tidak boleh kosong' : null,
+                        ),
+                        const SizedBox(height: 13),
+                        _label('Email'),
+                        const SizedBox(height: 1),
+                        _field(
+                          controller: _emailController,
+                          hint: 'Email',
+                          keyboard: TextInputType.emailAddress,
+                          validator: (value) =>
+                              value == null || value.isEmpty ? 'Email tidak boleh kosong' : null,
+                        ),
+                        const SizedBox(height: 15),
+                        _label('Kata Sandi'),
+                        const SizedBox(height: 1),
+                        _field(
+                          controller: _passwordController,
+                          hint: 'Kata Sandi',
+                          validator: validateNewPassword,
+                          decoration: _passwordDecoration(
+                            hint: 'Kata Sandi',
+                            obscure: _obscurePassword,
+                            toggle: () =>
+                                setState(() => _obscurePassword = !_obscurePassword),
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        _label('Ulangi Kata Sandi'),
+                        const SizedBox(height: 3),
+                        _field(
+                          controller: _confirmPasswordController,
+                          hint: 'Ulangi Kata Sandi',
+                          validator: (value) => validatePasswordConfirmation(
+                              _passwordController.text, value ?? ''),
+                          decoration: _passwordDecoration(
+                            hint: 'Ulangi Kata Sandi',
+                            obscure: _obscureConfirm,
+                            toggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                          ),
+                        ),
+                        const SizedBox(height: 48),
+                        SizedBox(
+                          height: 60,
+                          child: DesignButton(
+                            label: 'Daftar',
+                            busy: _submitting,
+                            radius: 24, // kurva PNG 25,0 dikurangi bias fitter 0,9
+                            onPressed: _handleRegister,
+                          ),
+                        ),
+                        const SizedBox(height: 34),
+                        TextButton(
+                          onPressed: () {
+                            clearAuthNotices(context);
+                            Navigator.pop(context);
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                const TextSpan(
+                                    text: 'Sudah punya akun? ',
+                                    style: TextStyle(fontSize: 16, color: Color(0xFF6B8E91))),
+                                TextSpan(
+                                  text: 'Masuk',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.6,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
                           ),
                         ),
                       ],
@@ -265,8 +263,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+          Positioned(
+            left: 12,
+            top: top + 6,
+            child: DesignBackButton(),
+          ),
+        ],
       ),
     );
   }
