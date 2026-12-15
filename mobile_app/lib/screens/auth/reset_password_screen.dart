@@ -70,7 +70,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 'Buat Password Baru',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 28,
                   fontWeight: FontWeight.w700,
                   color: AppColors.authTitle,
                 ),
@@ -86,7 +86,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             child: Text(
               'Your new password must be unique from those previously used.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.textSecondary),
             ),
           ),
           DesignAt(

@@ -85,7 +85,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         y: y,
         width: 300,
         height: 14,
-        child: Text(text, style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary)),
+        child: Text(text, style: const TextStyle(fontSize: 17, height: 1.2, color: AppColors.textPrimary)),
       );
 
   @override
@@ -137,7 +137,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 'Daftar sekarang untuk mulai memantau dan mengelola sistem hidroponik Anda.',
                 textAlign: TextAlign.center,
                 maxLines: 3,
-                style: TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.authSubtitle),
+                style: TextStyle(fontSize: 17, height: 1.4, color: AppColors.authSubtitle),
               ),
             ),
             _label('Nama Lengkap', 347),
@@ -248,12 +248,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: 'Sudah punya akun? ', style: AppTextStyles.caption),
+                        const TextSpan(text: 'Sudah punya akun? ', style: TextStyle(fontSize: 16, color: Color(0xFF6B8E91))),
                         TextSpan(
                           text: 'Masuk',
-                          style: AppTextStyles.caption.copyWith(
+                          style: TextStyle(
+                            fontSize: 16,
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
                           ),
                         ),
                       ],

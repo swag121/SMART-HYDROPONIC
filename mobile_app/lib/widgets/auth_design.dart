@@ -13,10 +13,12 @@ InputDecoration designInputDecoration({
   Color? hintColor,
   Color? borderColor,
   double borderWidth = 1,
+  double hintSize = 14,
 }) =>
     InputDecoration(
       hintText: hint,
-      hintStyle: AppTextStyles.bodyMedium.copyWith(color: hintColor ?? AppColors.textSecondary),
+      hintStyle: AppTextStyles.bodyMedium
+          .copyWith(color: hintColor ?? AppColors.textSecondary, fontSize: hintSize),
       isDense: true,
       filled: true,
       fillColor: fill,

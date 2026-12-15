@@ -39,7 +39,7 @@ class PasswordSuccessScreen extends StatelessWidget {
                 'Password Diubah',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 21,
+                  fontSize: 26,
                   fontWeight: FontWeight.w700,
                   color: AppColors.authTitle,
                 ),
@@ -56,7 +56,7 @@ class PasswordSuccessScreen extends StatelessWidget {
               child: Text(
                 'Password anda telah sukses diubah.',
                 maxLines: 1,
-                style: TextStyle(fontSize: 12, color: AppColors.fieldHintAlt),
+                style: TextStyle(fontSize: 14, color: AppColors.fieldHintAlt),
               ),
             ),
           ),

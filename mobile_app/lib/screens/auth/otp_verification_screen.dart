@@ -62,11 +62,24 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 'Verifikasi OTP',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 28,
                   fontWeight: FontWeight.w700,
                   color: AppColors.authTitle,
                 ),
               ),
+            ),
+          ),
+          // Subjudul PNG: tinta y401-439, 2 baris, 14 px (lebar 245/235).
+          // Alamat email contoh di PNG tidak ditampilkan (data karangan).
+          const DesignAt(
+            x: 76,
+            y: 401,
+            width: 260,
+            height: 44,
+            child: Text(
+              'silakan masukan kode OTP yang telah dikirimkan ke email Anda',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textSecondary),
             ),
           ),
           DesignAt(
@@ -87,7 +100,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 onTap: () => _notice('Pengiriman ulang kode belum tersedia di server.'),
                 child: Text(
                   'kirim ulang (00.30)',
-                  style: AppTextStyles.caption.copyWith(
+                  style: TextStyle(
+                    fontSize: 16,
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),

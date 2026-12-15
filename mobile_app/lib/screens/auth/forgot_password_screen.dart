@@ -80,7 +80,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               child: Text(
                 'Jangan khawatir! Hal ini memang terjadi. Silakan masukkan alamat email yang terhubung dengan akun Anda.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, height: 1.45, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textSecondary),
               ),
             ),
             DesignAt(
@@ -100,6 +100,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   radius: 4,
                   hintColor: AppColors.fieldHintAlt,
                   borderColor: AppColors.fieldBorderAlt,
+                  hintSize: 18, // tinta PNG 'Masukan Email anda' lebar 165 px
                 ),
                 validator: (value) =>
                     value == null || value.isEmpty ? 'Email tidak boleh kosong' : null,

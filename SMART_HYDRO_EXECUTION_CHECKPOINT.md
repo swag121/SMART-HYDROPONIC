@@ -1,6 +1,28 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 15 Desember 2026, 17:45 (FASE 2 — font Urbanist; Firmware + **login 1.png** terverifikasi; commit `9176f5d`)
+Diperbarui: 15 Desember 2026, 18:40 (FASE 2 — Autentikasi: 5 layar direkonstruksi, commit `a3c6fbe` + kelompok ini)
+
+## KELOMPOK 6 — AUTENTIKASI (lanjutan)
+
+Sudah (tipografi dari ukur tinta PNG, diverifikasi bbox emulator):
+- `Lupa Password.png` — SELESAI (semua baris <=2 px): body 14, hint 18.
+- `register.png` — SEBAGIAN: subjudul 17, label 17, footer 16 (judul/tombol sudah tepat <=3 px).
+- `Buat Pw baru.png` — SEBAGIAN: judul 28 (masih 5 px terlalu bawah), body 15.
+- `OTP.png` — SEBAGIAN: judul 28 (lebar 178 vs 184), subjudul 14 ditambahkan 2 baris,
+  "kirim ulang" 16. Kotak OTP belum terverifikasi di bbox.
+- `Pw berhasil diganti.png` — SEBAGIAN: judul 26, body 14 (1 baris vs 2 baris PNG).
+
+Belum: `register_success_screen.dart` (`berhasil di ganti.png`), splash (`login-1.png`),
+`OTP Lup Pw.png` sebagai layar terpisah.
+
+Tes: `flutter test` **369 lulus** (72 baru: 6 layar auth x 320/360/412/600 dp x skala teks 1,0/1,3/1,5);
+`flutter analyze` 0 error/0 warning.
+
+Server (read-only): Laravel `:8000` hidup (`POST /api/auth/login` -> 422, `/api/auth/me` -> 401),
+MySQL `:3306` hidup, `ApiConfig.baseUrl = http://10.0.2.2:8000/api`. Tidak ada perubahan backend.
+Pesan "Tidak dapat terhubung ke server" pada screenshot lama = server belum jalan saat itu.
+
+Laporan: `docs/ui_full_reconstruction/04_AUTENTIKASI.md`.
 
 ## KELOMPOK 5 — LOGIN
 
