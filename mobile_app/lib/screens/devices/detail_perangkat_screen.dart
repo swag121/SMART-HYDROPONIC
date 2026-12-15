@@ -99,7 +99,7 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
             asset: 'assets/images/kontrol/act_pompa.png',
           ),
           Positioned(
-            left: 250,
+            left: 92,
             top: 150,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -118,16 +118,16 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
               ),
             ),
           ),
-          DText(_device.name, x: 42, y: 200, width: 320, size: 17,
+          DText(_device.name, x: 42, y: 194, width: 320, size: 17,
               weight: FontWeight.w700),
-          DText('ID. #${_device.id}', x: 42, y: 228, width: 320, size: 10.5,
+          DText('ID. #${_device.id}', x: 42, y: 230, width: 320, size: 10.5,
               color: DColor.label),
           DText(
             online
                 ? 'Terhubung • ${_device.lastSeen == null ? 'waktu tidak dilaporkan' : 'Diperbarui ${_relative(_device.lastSeen!)}'}'
                 : 'Offline • ${_device.lastSeen == null ? 'belum pernah terhubung' : 'terakhir ${_relative(_device.lastSeen!)}'}',
             x: 42,
-            y: 252,
+            y: 254,
             width: 320,
             size: 10,
             color: DColor.body,
@@ -143,16 +143,18 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
           const DText('Pengaturan Perangkat',
               x: 26, y: 462, size: 12, weight: FontWeight.w600),
 
-          const DBox(x: 24, y: 496, width: 364, height: 144),
+          const DBox(x: 24, y: 496, width: 364, height: 159),
           _SettingRow(
-            y: 508,
+            y: 515,
             label: 'Ganti nama',
             onTap: _busy ? null : _rename,
           ),
           _SettingRow(
-            y: 550,
+            y: 555,
             label: 'Ganti Wi-Fi',
-            onTap: _busy
+            // PNG: perangkat offline diberi catatan "Perangkat harus online".
+            note: online ? null : 'Perangkat harus online',
+            onTap: _busy || !online
                 ? null
                 : () => Navigator.push(
                       context,
@@ -161,10 +163,12 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
                     ),
           ),
           _SettingRow(
-            y: 592,
+            y: 598,
             label: 'Update firmware',
-            note: 'Versi firmware belum dilaporkan perangkat',
-            onTap: _busy
+            note: online
+                ? 'Versi firmware belum dilaporkan perangkat'
+                : 'Perangkat harus online',
+            onTap: _busy || !online
                 ? null
                 : () => Navigator.push(
                       context,
@@ -173,9 +177,22 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
                     ),
           ),
 
+          if (!online)
+            const DText(
+              'Nyalakan perangkat dan periksa jaringan Wi-Fi sebelum '
+              'mengganti koneksi atau memperbarui firmware.',
+              x: 60,
+              y: 686,
+              width: 320,
+              align: TextAlign.center,
+              size: 10,
+              maxLines: 2,
+              lineHeight: 1.5,
+              color: DColor.body,
+            ),
           Positioned(
             left: 24,
-            top: 812,
+            top: 806,
             width: 364,
             height: 32,
             child: GestureDetector(
@@ -183,7 +200,7 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
               onTap: _busy ? null : _delete,
               child: const Center(
                 child: Text(
-                  'Hapus Perangkat',
+                  'Hapus perangkat',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -197,7 +214,7 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
             'Menghapus perangkat melepasnya dari kebun ini. '
             'Hubungkan ulang untuk memakainya lagi.',
             x: 24,
-            y: 852,
+            y: 857,
             width: 364,
             align: TextAlign.center,
             size: 9.5,

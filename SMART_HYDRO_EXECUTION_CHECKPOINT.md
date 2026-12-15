@@ -1,6 +1,21 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 15 Desember 2026, 14:40 (UI Kelompok 1 Beranda final; belum di-commit)
+Diperbarui: 15 Desember 2026, 15:10 (Kelompok 1 ter-commit `ea9acf9` & pushed; Kelompok 2 final, belum di-commit)
+
+## Catatan UI Kelompok 2 — Perangkat & Onboarding (15 Des 15:10)
+
+- Commit `ea9acf9` (Kelompok 1) sudah di-push; HEAD local = origin/master.
+- 10 desain diperiksa; dua status UI naik (detail perangkat bibit, menejemen -1)
+  karena kini punya state/pratinjau sendiri; dua tetap sebagian karena butuh
+  tabel gardens dan provisioning Wi-Fi.
+- Perbaikan nyata: chip status detail x92, sublabel "Perangkat harus online" +
+  baris nonaktif saat offline, catatan 2 baris; kartu manajemen sebaris dengan
+  chip; judul + kartu + tip 2,4 GHz di langkah Wi-Fi; pratinjau memakai
+  `PreviewDevices` (1/2 perangkat) dan `initialNotice` untuk state hapus.
+- Uji: analyze 0 error 0 warning (92 info), `flutter test` **282 lulus**.
+- Emulator: 9 layar Kelompok 2 dibuka lewat UI Preview dan dibandingkan pitanya
+  (selisih 1-8 px). Bukti: `visual_check/k2_*.png`.
+- Laporan: `TAHAP_UI_PERANGKAT_FINAL_REPORT.md`.
 
 ## Catatan UI Kelompok 1 — Beranda (15 Des 14:40)
 

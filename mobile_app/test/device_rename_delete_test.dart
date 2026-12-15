@@ -216,9 +216,9 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-          find.text('Hapus Perangkat'), 200,
+          find.text('Hapus perangkat'), 200,
           scrollable: find.byType(Scrollable).last);
-      await tester.tap(find.text('Hapus Perangkat'));
+      await tester.tap(find.text('Hapus perangkat'));
       await tester.pumpAndSettle();
 
       expect(find.text('Ya, Hapus Perangkat'), findsOneWidget);

@@ -3,7 +3,7 @@
 Diperbarui: 15 Desember 2026 · HEAD `e9fbd01` · perubahan belum di-commit.
 
 Kolom: PNG → halaman Flutter → cara membuka → status UI → status fungsi → status uji emulator → bukti screenshot → hasil banding visual → bug → kendala.
-Status uji: PASS / FAIL / BLOCKED / NOT TESTED. Hanya Kelompok 1 (Beranda) yang diuji di emulator pada tahap ini.
+Status uji: PASS / FAIL / BLOCKED / NOT TESTED. Kelompok 1 (Beranda) dan Kelompok 2 (10 desain Perangkat & Onboarding) sudah diuji di emulator; 43 desain lain belum.
 
 | # | PNG | Halaman Flutter | Cara membuka | UI | Fungsi | Uji | Bukti | Banding visual | Bug | Kendala |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -29,16 +29,16 @@ Status uji: PASS / FAIL / BLOCKED / NOT TESTED. Hanya Kelompok 1 (Beranda) yang 
 | 20 | Analisis AI · Kebun Mary.png | Analisis AI | Profil → UI Preview (debug) → Statistik → Analisis AI | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
 | 21 | laporan panen.png | Laporan Panen | Profil → UI Preview (debug) → Statistik → Laporan Panen | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
 | 22 | riwayat aktifitas.png | Riwayat Aktivitas | Profil → UI Preview (debug) → Statistik → Riwayat Aktivitas | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
-| 23 | detail perangkat bibit.png | Detail Perangkat Bibit | Profil → UI Preview (debug) → Perangkat → Detail Perangkat Bibit | sebagian | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
-| 24 | detail perangkat.png | Detail Perangkat | Profil → UI Preview (debug) → Perangkat → Detail Perangkat | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
-| 25 | ganti nama perangkat.png | Ganti Nama Perangkat | Profil → UI Preview (debug) → Perangkat → Ganti Nama Perangkat | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
-| 26 | hapus perangkat.png | Hapus Perangkat | Profil → UI Preview (debug) → Perangkat → Hapus Perangkat | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
-| 27 | menejemen perangkat.png | Manajemen Perangkat | Profil → UI Preview (debug) → Perangkat → Manajemen Perangkat | sebagian | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
-| 28 | menejemen perangkat-1.png | Manajemen Perangkat (varian) | Profil → UI Preview (debug) → Perangkat → Manajemen Perangkat (varian) | sebagian | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
-| 29 | Pengaturan awal · Hubungkan perangkat.png | Onboarding: Hubungkan Perangkat | Profil → UI Preview (debug) → Perangkat → Onboarding: Hubungkan Perangkat | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
-| 30 | Pengaturan awal · Kebun siap.png | Onboarding: Kebun Siap | Profil → UI Preview (debug) → Perangkat → Onboarding: Kebun Siap | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
-| 31 | Pengaturan awal · Sambungkan Wi-Fi.png | Onboarding: Sambungkan Wi-Fi | Profil → UI Preview (debug) → Perangkat → Onboarding: Sambungkan Wi-Fi | sebagian | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
-| 32 | pengaturan sensor.png | Pengaturan Sensor | Profil → UI Preview (debug) → Perangkat → Pengaturan Sensor | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
+| 23 | detail perangkat bibit.png | Detail Perangkat Bibit | Profil → UI Preview (debug) → Perangkat → Detail Perangkat Bibit | selesai | sebagian | PASS | k2_83_bibit_final.png | kartu 128-286 & 303-440 = desain; catatan 688-714 vs 688-716 | varian offline belum dibedakan; baris Wi-Fi/firmware tetap bisa dibuka saat offline -> diperbaiki: chip status pindah ke x92, sublabel "Perangkat harus online", catatan 2 baris, tombol hapus 3 px | SSID/RSSI/baterai/firmware belum dilaporkan backend
+| 24 | detail perangkat.png | Detail Perangkat | Profil → UI Preview (debug) → Perangkat → Detail Perangkat | selesai | sebagian | PASS | k2_11_detail.png | kartu & baris = desain (selisih 1-3 px) | - | nilai jaringan/sinyal/baterai/firmware "Belum dilaporkan"
+| 25 | ganti nama perangkat.png | Ganti Nama Perangkat | Profil → UI Preview (debug) → Perangkat → Ganti Nama Perangkat | selesai | selesai | PASS | k2_7_gantinama? (lihat k2_00) | layar penuh; PUT /devices/{id} nyata | - | -
+| 26 | hapus perangkat.png | Hapus Perangkat | Profil → UI Preview (debug) → Perangkat → Hapus Perangkat | selesai | selesai | PASS | k2_7_hapus.png | struktur kartu 380-453 & 470-629 cocok | - | DELETE nyata; konfirmasi ganda
+| 27 | menejemen perangkat.png | Manajemen Perangkat | Profil → UI Preview (debug) → Perangkat → Manajemen Perangkat | sebagian | selesai | PASS | k2_31_manajemen.png | kartu 299-458 & 476-635 = desain 299-458/475-634; tombol 817 = desain | baris nama kebun hilang -> diperbaiki: kartu: nama/ID/chip/status sebaris; IP pindah kanan-bawah | nama kebun butuh tabel gardens (backend)
+| 28 | menejemen perangkat-1.png | Manajemen Perangkat (varian) | Profil → UI Preview (debug) → Perangkat → Manajemen Perangkat (varian) | selesai | selesai | PASS | k2_81_varian_final.png | 1 kartu 299-458; catatan 485-511 vs 475-532 | - | -
+| 29 | Pengaturan awal · Hubungkan perangkat.png | Onboarding: Hubungkan Perangkat | Profil → UI Preview (debug) → Perangkat → Onboarding: Hubungkan Perangkat | selesai | sebagian | PASS | k2_7_hubungkan.png | ilustrasi 153-325 vs 153-324; teks 1-7 px | - | sapaan dari akun nyata
+| 30 | Pengaturan awal · Kebun siap.png | Onboarding: Kebun Siap | Profil → UI Preview (debug) → Perangkat → Onboarding: Kebun Siap | selesai | sebagian | PASS | k2_7_kebunsiap.png | ilustrasi 153-325 = desain; teks 1-7 px | - | SSID nyata belum ada -> CTA nonaktif
+| 31 | Pengaturan awal · Sambungkan Wi-Fi.png | Onboarding: Sambungkan Wi-Fi | Profil → UI Preview (debug) → Perangkat → Onboarding: Sambungkan Wi-Fi | sebagian | sebagian | PASS | k2_41_wifi.png | judul 101-117, hero, kartu 354-560 = desain 354-561 | daftar jaringan tidak ada (butuh provisioning) -> diperbaiki: judul halaman, kartu 207 px, tip 2,4 GHz, label sandi | pemindaian Wi-Fi perangkat + endpoint provisioning belum ada
+| 32 | pengaturan sensor.png | Pengaturan Sensor | Profil → UI Preview (debug) → Perangkat → Pengaturan Sensor | selesai | selesai | PASS | k2_7_sensor.png | tiga kartu 160-301/314-455/468-609 = desain | - | PUT /devices/{id}/sensor-settings nyata
 | 33 | detail sensor.png | Detail Sensor | Profil → UI Preview (debug) → Sensor → Detail Sensor | selesai | sebagian | NOT TESTED | - | - | - | belum diuji di emulator |
 | 34 | kebun saya 1.png | Kebun Saya (isi) | Profil → UI Preview (debug) → Kebun → Kebun Saya (isi) | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |
 | 35 | kebun saya 2.png | Kebun Saya (kosong) | Profil → UI Preview (debug) → Kebun → Kebun Saya (kosong) | selesai | selesai | NOT TESTED | - | - | - | belum diuji di emulator |

@@ -15,9 +15,17 @@ import 'detail_perangkat_screen.dart';
 /// y265..280; kartu 364x160 di x24 y299 & 475; catatan y667..695; tombol
 /// "+ Tambah Perangkat" 362x48 di x25 y817; catatan kaki y885..894.
 class ManajemenPerangkatScreen extends StatefulWidget {
-  const ManajemenPerangkatScreen({super.key, this.deviceService});
+  const ManajemenPerangkatScreen({
+    super.key,
+    this.deviceService,
+    this.initialNotice,
+  });
 
   final DeviceService? deviceService;
+
+  /// Pratinjau `menejemen perangkat-1.png`: subjudul "Perangkat berhasil
+  /// dihapus" tanpa harus menghapus perangkat sungguhan.
+  final String? initialNotice;
 
   @override
   State<ManajemenPerangkatScreen> createState() =>
@@ -39,6 +47,7 @@ class _ManajemenPerangkatScreenState extends State<ManajemenPerangkatScreen> {
   @override
   void initState() {
     super.initState();
+    _notice = widget.initialNotice;
     _load();
   }
 
@@ -164,11 +173,12 @@ class _ManajemenPerangkatScreenState extends State<ManajemenPerangkatScreen> {
             DText('+${_rows.length - 3} perangkat lain belum ditampilkan.',
                 x: 24, y: 640, width: 364, size: 9.5, color: DColor.inkSoft),
 
-          const DText(
+          DText(
             'Perangkat offline menampilkan data terakhir. Dekatkan perangkat '
             'ke router untuk terhubung kembali.',
             x: 24,
-            y: 665,
+            // `menejemen perangkat-1.png`: satu kartu saja -> catatan naik.
+            y: _rows.length <= 1 ? 483 : 665,
             width: 364,
             align: TextAlign.center,
             size: 10,
@@ -238,7 +248,7 @@ class _DeviceCard extends StatelessWidget {
               ),
               Positioned(
                 left: 88,
-                top: 24,
+                top: 22,
                 width: 260,
                 child: Text(
                   device.name,
@@ -254,7 +264,7 @@ class _DeviceCard extends StatelessWidget {
               ),
               Positioned(
                 left: 88,
-                top: 48,
+                top: 46,
                 child: Text(
                   'ID. #${device.id}'
                   '${device.type == null ? '' : '  •  ${device.type}'}',
@@ -283,22 +293,23 @@ class _DeviceCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Sinyal & firmware belum dilaporkan backend -> tidak dikarang.
+              // Sesuai PNG: keterangan status sebaris dengan chip. RSSI dan
+              // versi firmware belum dilaporkan perangkat -> tidak dikarang.
               Positioned(
-                left: 88,
-                top: 108,
-                width: 250,
+                left: 211,
+                top: 78,
+                width: 140,
                 child: Text(
-                  online
-                      ? 'Terhubung ke server'
-                      : 'Sinyal belum dilaporkan perangkat',
+                  online ? 'Terhubung ke server' : 'Tidak terhubung',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                       fontSize: 9.5, height: 1.2, color: DColor.body),
                 ),
               ),
               Positioned(
                 right: 16,
-                top: 24,
+                bottom: 16,
                 child: Text(
                   device.ipAddress ?? '—',
                   style: const TextStyle(
