@@ -2,7 +2,15 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 16 Desember 2026, 08:05 · **Tahap 4 (Perangkat & Onboarding) SELESAI, belum di-commit.**
+Diperbarui: 16 Desember 2026 · **Tahap 5.1 (reflow Hapus & Ganti Nama) SELESAI.** HEAD `c3d38f6` = origin/master.
+Tahap 5.1: entri 26 & 25 lepas `DesignCanvas` → `DeviceFormScaffold` (Column+scroll, huruf desain 25/24/16/15/13).
+Isi vs PNG ≤ 2 px; footer sengaja −22 px (nav bar). Kartu bahaya, ikon kiri, ikon+warna catatan/pita kini ada.
+320 dp judul 17,9 px (dulu 13,9); 30 kombinasi lebar×skala tanpa overflow. Tes 428 lulus, analyze 0 error/0 warning.
+Sisa: font Figma, ikon 26 (27×24 vs 28×32), pil header, UI-SCALE-002 (34 layar), 27/28 nama kebun, 31 SSID, 33 sensor.
+Laporan: `docs/ui_full_reconstruction/TAHAP_5_1_DEVICE_REFLOW_REPORT.md`.
+
+---
+Tahap 4 (Perangkat & Onboarding) — belum di-commit saat ditulis.
 Laporan: `docs/ui_full_reconstruction/TAHAP_4_DEVICE_ONBOARDING_REPORT.md`.
 Entri galeri 24 kini layar nyata (dialog placeholder hilang, cocok 10%→62%); kartu Manajemen tidak lagi
 "Online" + "Belum pernah terhubung"; tautan bawah 16–22 px dari nav bar; onboarding jujur & diuji.

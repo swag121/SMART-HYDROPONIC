@@ -1,6 +1,6 @@
 # SMART HYDRO — MATRIKS VERIFIKASI 55 DESAIN UI
 
-Diperbarui: 15 Desember 2026 · HEAD `75a2a9a` (= origin/master) · TAHAP 0 audit induk selesai.
+Diperbarui: 16 Desember 2026 · HEAD `c3d38f6` (Tahap 5.1 selesai, lihat blok di bawah) · TAHAP 0 audit induk selesai.
 
 **Mulai TAHAP 0, sumber kebenaran status = `docs/ui_full_reconstruction/00_MASTER_AUDIT_55.md`.**
 Matriks ini tetap dipertahankan untuk catatan per-desain, tetapi ID desain (`UI-AUTH-01` … `UI-NAV-01`), kolom Tahap,
@@ -9,6 +9,19 @@ status lama ("selesai") tanpa bukti ukur piksel **tidak sah** sampai diverifikas
 
 Kolom: PNG → halaman Flutter → cara membuka → status UI → status fungsi → status uji emulator → bukti screenshot → hasil banding visual → bug → kendala.
 Status uji: PASS / FAIL / BLOCKED / NOT TESTED. Kelompok 1 (Beranda) dan Kelompok 2 (10 desain Perangkat & Onboarding) sudah diuji di emulator; 43 desain lain belum.
+
+## TAHAP 5.1 — REFLOW HAPUS & GANTI NAMA PERANGKAT (16 Des 2026)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_5_1_DEVICE_REFLOW_REPORT.md` · bukti: `evidence/tahap5_1/`.
+- Entri 26 "Hapus Perangkat" dan 25 "Ganti Nama Perangkat" lepas dari `DesignCanvas` → `DeviceFormScaffold`
+  (Column + SingleChildScrollView + maxWidth 412). Huruf ukuran desain (25/24/16/15/13), tidak ada `Transform.scale`.
+- Posisi isi vs PNG selisih ≤ 2 px (butir 26: 531,0/552,0/573,0/594,3 vs 531/552/573/594).
+  Footer (tombol + tautan) sengaja −22 px agar tautan tidak masuk navigation bar Android.
+- Elemen desain yang sebelumnya hilang kini ada: kartu bahaya #F9EAE5, ikon kiri (x53), ikon + warna
+  catatan #F8EED8, pita info #E3EEE4 + ikon, kotak isian x38,9..372,7.
+- 320 dp: judul tetap 17,9 px (dulu 13,9); 5 lebar × 3 skala teks tanpa overflow; keyboard 280 px aman.
+- `flutter test` 428 lulus (5 tes 5.1 baru), `flutter analyze` 0 error/0 warning (100 info deprecated).
+- UI-SCALE-002 tinggal 34 layar. Sisa: font Figma (BLOCKED), ikon peringatan 27×24 vs 28×32, pil header 55 layar.
 
 ## TAHAP 4 — PERANGKAT & ONBOARDING (16 Des 2026, 08:05)
 

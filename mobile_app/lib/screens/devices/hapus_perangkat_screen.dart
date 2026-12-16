@@ -2,14 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../../models/device.dart';
 import '../../services/device_service.dart';
-import '../../widgets/design_canvas.dart';
 import '../../widgets/design_kit.dart';
+import '../../widgets/device_form_scaffold.dart';
 
 /// `hapus perangkat.png` (412x921).
-/// Terukur dari PNG: judul y65 x77; ikon peringatan di tengah y150; judul
-/// y218; keterangan 2 baris y303; kartu perangkat 364x74 y380; "Apa yang akan
-/// terjadi?" y496; tiga butir y536/557/578; catatan 364x62 y646; tombol bahaya
-/// y817; "Batal, pertahankan perangkat" y884.
+///
+/// Terukur dari PNG: kartu bahaya 364x236 di x24 y128 (#F9EAE5, sudut 18);
+/// ikon peringatan tinta x54..81 y156..187; judul 25 px dua baris tinta
+/// y217/y254; keterangan 14 px tinta y303/y324; kartu perangkat 364x74 di
+/// y380; kartu penjelasan 364x160 di y470 (judul 16 px y495, butir 14 px
+/// y531/552/573/594); catatan 364x62 di y646 (#F8EED8, ikon x37, teks x67);
+/// tombol y817; tautan tinta y895.
+///
+/// Geometri dipertahankan lewat [DeviceFormScaffold] (Column, bukan kanvas
+/// absolut) supaya ukuran huruf tidak mengecil di layar sempit.
 ///
 /// Mengembalikan `true` lewat `Navigator.pop` setelah perangkat terhapus.
 class HapusPerangkatScreen extends StatefulWidget {
@@ -52,109 +58,145 @@ class _HapusPerangkatScreenState extends State<HapusPerangkatScreen> {
   @override
   Widget build(BuildContext context) {
     final online = widget.device.isOnline;
-    return ColoredBox(
-      color: DColor.bg,
-      child: DesignCanvas(
-        height: 921,
-        children: [
-          DBack(x: 28, y: 57, onTap: () => Navigator.of(context).pop()),
-          const DText('Hapus Perangkat',
-              x: 77, y: 65, size: 18, weight: FontWeight.w700),
-
-          const Positioned(
-            left: 0,
-            top: 144,
-            right: 0,
-            child: Center(
-              child: Icon(Icons.warning_amber_rounded,
-                  size: 46, color: DColor.danger),
-            ),
-          ),
-          const DText('Hapus perangkat dari kebun?',
-              x: 49, y: 214, width: 314, size: 18, maxLines: 2,
-              lineHeight: 1.9, weight: FontWeight.w700),
-          const DText(
-            'Perangkat ini tidak lagi terhubung dengan akun dan kebunmu.',
-            x: 49, y: 303, width: 314, size: 10.5, maxLines: 2,
-            lineHeight: 1.5, color: DColor.body,
-          ),
-
-          const DBox(x: 24, y: 380, width: 364, height: 74),
-          DIconBox(
-            x: 42,
-            y: 397,
-            size: 40,
-            asset: 'assets/images/kontrol/act_pompa.png',
-          ),
-          DText(widget.device.name,
-              x: 96, y: 401, width: 250, size: 13.5, weight: FontWeight.w700),
-          DText(
-            'ID. #${widget.device.id}  •  ${online ? 'Online' : 'Offline'}',
-            x: 96,
-            y: 424,
-            width: 250,
-            size: 10,
-            color: DColor.label,
-          ),
-
-          const DText('Apa yang akan terjadi?',
-              x: 45, y: 496, size: 12, weight: FontWeight.w600),
-          const DText('•  Pemantauan dan kontrol perangkat berhenti.',
-              x: 44, y: 536, width: 344, size: 10.5, color: DColor.body),
-          const DText('•  Jadwal otomatis perangkat dinonaktifkan.',
-              x: 44, y: 557, width: 344, size: 10.5, color: DColor.body),
-          const DText(
-            '•  Perangkat dapat ditambahkan kembali melalui pengaturan awal.',
-            x: 44, y: 578, width: 344, size: 10.5, maxLines: 2,
-            lineHeight: 1.5, color: DColor.body,
-          ),
-
-          const DBox(x: 24, y: 646, width: 364, height: 62,
-              color: Color(0xFFFFF7E6)),
-          const DText(
-            'Data historis kebun tetap tersimpan. Pastikan perangkat tidak '
-            'sedang menjalankan penyiraman.',
-            x: 44, y: 664, width: 324, size: 10, maxLines: 2,
-            lineHeight: 1.5, color: Color(0xFF8A6A28),
-          ),
-
-          if (_error != null)
-            DText(_error!,
-                x: 24,
-                y: 760,
-                width: 364,
-                align: TextAlign.center,
-                size: 10.5,
-                color: DColor.danger),
-
-          DButton(
-            x: 25,
-            y: 817,
-            width: 362,
-            height: 48,
-            label: _deleting ? 'Menghapus…' : 'Ya, Hapus Perangkat',
-            filled: true,
-            color: DColor.danger,
-            onPressed: _deleting ? null : _delete,
-          ),
-          // 884 -> 868: frame Figma tidak menyisakan ruang navigation bar
-          // Android; 16 px ke atas supaya tautan tidak menempel ke area sistem.
-          Positioned(
-            left: 24,
-            top: 862,
-            width: 364,
-            height: 32,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _deleting ? null : () => Navigator.of(context).pop(),
-              child: const Center(
-                child: Text('Batal, pertahankan perangkat',
-                    style: TextStyle(fontSize: 11, color: DColor.body)),
+    return DeviceFormScaffold(
+      title: 'Hapus Perangkat',
+      primaryLabel: _deleting ? 'Menghapus…' : 'Ya, Hapus Perangkat',
+      primaryColor: DColor.danger,
+      onPrimary: _deleting ? null : _delete,
+      cancelLabel: 'Batal, pertahankan perangkat',
+      onCancel: _deleting ? null : () => Navigator.of(context).pop(),
+      footerGap: 88,
+      children: [
+        const SizedBox(height: 43),
+        DFormCard(
+          color: const Color(0xFFF9EAE5),
+          padding: const EdgeInsets.fromLTRB(26, 28, 26, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: const [
+              Icon(Icons.warning_amber_rounded,
+                  size: 34, color: DColor.danger),
+              SizedBox(height: 18),
+              Text(
+                'Hapus perangkat dari kebun?',
+                style: TextStyle(
+                  fontSize: 25,
+                  height: 1.45,
+                  fontWeight: FontWeight.w700,
+                  color: DColor.danger,
+                ),
               ),
-            ),
+              SizedBox(height: 15),
+              Text(
+                'Perangkat ini tidak lagi terhubung dengan akun dan kebunmu.',
+                style: TextStyle(fontSize: 15, height: 1.5, color: DColor.body),
+              ),
+            ],
           ),
+        ),
+        const SizedBox(height: 17),
+        DFormCard(
+          minHeight: 74,
+          padding: const EdgeInsets.fromLTRB(18, 17, 18, 17),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset('assets/images/kontrol/act_pompa.png',
+                    width: 40, height: 40, fit: BoxFit.cover),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(widget.device.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.3,
+                          fontWeight: FontWeight.w700,
+                          color: DColor.cardTitle,
+                        )),
+                    const SizedBox(height: 3),
+                    Text(
+                      'ID. #${widget.device.id}  •  '
+                      '${online ? 'Online' : 'Offline'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.3,
+                        color: DColor.label,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        DFormCard(
+          padding: const EdgeInsets.fromLTRB(22, 19, 22, 17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: const [
+              Text('Apa yang akan terjadi?',
+                  style: TextStyle(
+                    fontSize: 16,
+                    height: 1.3,
+                    fontWeight: FontWeight.w600,
+                    color: DColor.ink,
+                  )),
+              SizedBox(height: 16),
+              Text(
+                '•  Pemantauan dan kontrol perangkat berhenti.\n'
+                '•  Jadwal otomatis perangkat dinonaktifkan.\n'
+                '•  Perangkat dapat ditambahkan kembali melalui pengaturan '
+                'awal.',
+                style: TextStyle(fontSize: 14, height: 1.5, color: DColor.body),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 17),
+        const DFormCard(
+          minHeight: 62,
+          color: Color(0xFFF8EED8),
+          padding: EdgeInsets.fromLTRB(13, 13, 16, 13),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: Icon(Icons.info_outline,
+                    size: 15, color: Color(0xFF8A6A28)),
+              ),
+              SizedBox(width: 15),
+              Expanded(
+                child: Text(
+                  'Data historis kebun tetap tersimpan. Pastikan perangkat '
+                  'tidak sedang menjalankan penyiraman.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.28,
+                    color: Color(0xFF8A6A28),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          Text(_error!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, color: DColor.danger)),
         ],
-      ),
+      ],
     );
   }
 }

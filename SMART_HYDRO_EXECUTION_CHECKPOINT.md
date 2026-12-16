@@ -1,12 +1,13 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 16 Desember 2026, 08:35 (**CHECKPOINT PENUTUP SESI** — Tahap 4 selesai & di-commit
-`feat(ui): complete tahap 4 device onboarding precision`; Tahap 5 belum dimulai)
+Diperbarui: 16 Desember 2026 (**CHECKPOINT TAHAP 5.1** — Tahap 5.1 selesai & di-commit
+`feat(ui): complete tahap 5.1 device screen responsive reflow`; Tahap 5.2 dikerjakan, belum di-commit)
 
 ## STATUS PENUTUP SESI (baca ini dulu)
 
 - Commit terakhir Tahap 3: `c4a7976` (pushed). Commit Tahap 4: dibuat saat checkpoint ini.
-- `flutter test` **423 lulus** · `flutter analyze lib test` **0 error / 0 warning / 96 info**.
+- `flutter test` **428 lulus** (423 + 5 tes reflow 5.1) · `flutter analyze lib test` **0 error / 0 warning / 100 info**
+  (semua `deprecated_member_use` yang sudah ada sebelum Tahap 5.1).
 - Aplikasi terpasang di `emulator-5554` (411×915 dp), `MainActivity` fokus, 0 FATAL.
 - Instruksi lengkap melanjutkan sesi: **`HERMES_RESUME_INSTRUCTIONS.md`** (root proyek).
 - Laporan Tahap 4: `docs/ui_full_reconstruction/TAHAP_4_DEVICE_ONBOARDING_REPORT.md`;
@@ -15,9 +16,12 @@ Diperbarui: 16 Desember 2026, 08:35 (**CHECKPOINT PENUTUP SESI** — Tahap 4 sel
   dan PNG desain tidak diubah pada Tahap 4.
 - Belum selesai: backend menjawab HTTP-503 untuk data perangkat/sensor (keadaan terisi BLOCKED),
   endpoint OTP/reset/OTA/provisioning/SSID/belum ada, ESP32 belum terintegrasi, UI-SCALE-002
-  (54 layar masih kanvas absolut), entri 55 belum punya layar.
-- Sesi berikutnya: Tahap 5 = reflow bertahap layar perangkat (mulai Hapus Perangkat), lalu
-  Pengaturan/Detail Sensor, sisa presisi 25/26/27/28/33, notifikasi 39, dialog pompa 42.
+  (34 layar masih kanvas absolut), entri 55 belum punya layar.
+- Tahap 5.1 selesai: 26 Hapus Perangkat + 25 Ganti Nama Perangkat lepas `DesignCanvas` →
+  `DeviceFormScaffold` (Column + scroll). Isi ≤ 2 px dari PNG, footer sengaja −22 px (nav bar),
+  320 dp judul tetap 17,9 px. Bukti `evidence/tahap5_1/`, laporan `TAHAP_5_1_DEVICE_REFLOW_REPORT.md`.
+- Sesi berikutnya: Tahap 5.2 = presisi 24 Detail Perangkat + 27/28 Manajemen Perangkat, lalu
+  Pengaturan/Detail Sensor (33), notifikasi (39/40/41), dialog pompa (42).
 
 
 

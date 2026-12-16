@@ -5,6 +5,7 @@ import 'package:mobile_app/screens/devices/ganti_nama_perangkat_screen.dart';
 import 'package:mobile_app/screens/devices/hapus_perangkat_screen.dart';
 import 'package:mobile_app/screens/devices/manajemen_perangkat_screen.dart';
 import 'package:mobile_app/services/device_service.dart';
+import 'package:mobile_app/theme/app_theme.dart';
 
 class _FakeDevices extends DeviceService {
   _FakeDevices({this.fail = false, this.rows = const []});
@@ -53,6 +54,7 @@ void main() {
       String? hasil;
 
       await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.data,
         home: Builder(
           builder: (context) => ElevatedButton(
             onPressed: () async {
@@ -76,6 +78,9 @@ void main() {
       expect(find.text('Beri nama yang mudah dikenali'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'Kebun Belakang');
+      // Layar kini digulir (bukan kanvas absolut): gulir tombol ke dalam
+      // viewport seperti pengguna sebelum menekan.
+      await tester.ensureVisible(find.text('Simpan Nama'));
       await tester.tap(find.text('Simpan Nama'));
       await tester.pumpAndSettle();
 
@@ -87,6 +92,7 @@ void main() {
       ukuranDesain(tester);
       final fake = _FakeDevices();
       await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.data,
         home: GantiNamaPerangkatScreen(
           device: _perangkat,
           deviceService: fake,
@@ -94,6 +100,7 @@ void main() {
       ));
 
       await tester.enterText(find.byType(TextField), '   ');
+      await tester.ensureVisible(find.text('Simpan Nama'));
       await tester.tap(find.text('Simpan Nama'));
       await tester.pumpAndSettle();
 
@@ -106,6 +113,7 @@ void main() {
       ukuranDesain(tester);
       final fake = _FakeDevices(fail: true);
       await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.data,
         home: GantiNamaPerangkatScreen(
           device: _perangkat,
           deviceService: fake,
@@ -113,6 +121,7 @@ void main() {
       ));
 
       await tester.enterText(find.byType(TextField), 'Nama Baru');
+      await tester.ensureVisible(find.text('Simpan Nama'));
       await tester.tap(find.text('Simpan Nama'));
       await tester.pumpAndSettle();
 
@@ -126,6 +135,7 @@ void main() {
       final fake = _FakeDevices();
       bool? hasil;
       await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.data,
         home: Builder(
           builder: (context) => ElevatedButton(
             onPressed: () async {
@@ -146,6 +156,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Apa yang akan terjadi?'), findsOneWidget);
+      await tester.ensureVisible(find.text('Batal, pertahankan perangkat'));
       await tester.tap(find.text('Batal, pertahankan perangkat'));
       await tester.pumpAndSettle();
 
@@ -158,6 +169,7 @@ void main() {
       final fake = _FakeDevices();
       bool? hasil;
       await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.data,
         home: Builder(
           builder: (context) => ElevatedButton(
             onPressed: () async {
@@ -176,6 +188,7 @@ void main() {
       ));
       await tester.tap(find.text('buka'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Ya, Hapus Perangkat'));
       await tester.tap(find.text('Ya, Hapus Perangkat'));
       await tester.pumpAndSettle();
 
@@ -188,12 +201,14 @@ void main() {
       ukuranDesain(tester);
       final fake = _FakeDevices(fail: true);
       await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.data,
         home: HapusPerangkatScreen(
           device: _perangkat,
           deviceService: fake,
         ),
       ));
 
+      await tester.ensureVisible(find.text('Ya, Hapus Perangkat'));
       await tester.tap(find.text('Ya, Hapus Perangkat'));
       await tester.pumpAndSettle();
 
@@ -208,6 +223,7 @@ void main() {
 
       final fake = _FakeDevices(rows: const [_perangkat]);
       await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.data,
         home: ManajemenPerangkatScreen(deviceService: fake),
       ));
       await tester.pumpAndSettle();
@@ -222,6 +238,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ya, Hapus Perangkat'), findsOneWidget);
+      await tester.ensureVisible(find.text('Ya, Hapus Perangkat'));
       await tester.tap(find.text('Ya, Hapus Perangkat'));
       await tester.pumpAndSettle();
 
