@@ -1,14 +1,15 @@
 class ApiConfig {
-  /// Base URL API Laravel untuk jaringan lokal (LAN).
+  /// Base URL API Laravel.
   ///
-  /// Default = IP LAN laptop, jadi APK hasil build biasa bisa login dari HP
-  /// fisik **dan** emulator: emulator juga menjangkau IP LAN host. Saat laptop
-  /// pindah jaringan, ganti tanpa mengubah kode:
+  /// Default = 10.0.2.2:8000, alias localhost host untuk emulator Android.
+  /// Jalankan backend dengan `php artisan serve` (127.0.0.1:8000) lalu
+  /// `flutter run`. Untuk HP fisik / jaringan lain, ganti tanpa mengubah kode:
   ///   flutter run --dart-define=API_BASE_URL=http://<IP-LAN-PC>:8000/api
   ///
-  /// 10.0.2.2 hanya alias localhost untuk emulator, tidak bisa dipakai HP fisik.
+  /// Jangan pakai IP LAN sebagai default: IP berubah tiap ganti jaringan dan
+  /// emulator tidak selalu menjangkau IP LAN host.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.10.7.46:8000/api',
+    defaultValue: 'http://10.0.2.2:8000/api',
   );
 }

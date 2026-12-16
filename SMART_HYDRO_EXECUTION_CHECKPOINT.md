@@ -1,6 +1,32 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 16 Desember 2026 (**CHECKPOINT TAHAP 5.3** — Selesai dikerjakan di working tree, **belum di-commit** menunggu persetujuan).
+Diperbarui: 16 Desember 2026 (**STARTUP OTOMATIS** — 2 skrip + panduan, diuji pada emulator).
+
+## STARTUP OTOMATIS — SCRIPTS + PANDUAN (21:00)
+
+Perangkat: `emulator-5554` (API 37). HP fisik **tidak terhubung** → pengujian HP dinyatakan
+BELUM diuji, bukan berhasil.
+
+- `scripts/start_emulator.ps1` — cek mysqld + port 3306, verifikasi database dari `.env`
+  benar-benar ada (stop + peringatan bila tidak), bandingkan `datadir` aktif vs `my.ini`
+  (peringatan bila beda), pastikan/nyalakan Laravel :8000 (127.0.0.1), pastikan/nyalakan
+  `emulator-5554` (tunggu `sys.boot_completed`), lalu
+  `flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8000/api`.
+- `scripts/start_android_hp.ps1` — cek yang sama, Laravel dijalankan `--host=0.0.0.0`,
+  deteksi IPv4 LAN (`192.168.1.2`/`192.168.1.4`), hanya menerima perangkat **fisik**
+  (emulator ditolak + diarahkan ke skrip emulator), verifikasi
+  `http://<IP>:8000/api/auth/me` = 401, lalu `flutter run` dengan IP LAN. `10.0.2.2` tidak dipakai.
+- `docs/PANDUAN_MENJALANKAN_SMARTHYDRO.md` (v2.0) — cara emulator & HP Vivo, solusi
+  MySQL/Laravel mati, firewall 8000, larangan `migrate:fresh`/`db:wipe`/ganti datadir.
+- Uji nyata: skrip emulator dijalankan → database `smart_hydroponic` terverifikasi
+  (28 migrasi, 1 user `akbarmoh`), Laravel 401, app build+install+run, layar Beranda tanpa
+  error koneksi (`docs/evidence_startup_script_20261216.png`).
+- Temuan penting: `my.ini` menunjuk `D:/Laragon/data/mysql-8` tetapi proses mysqld yang
+  hidup memakai `D:\Laragon\data\mysql-8.4`. Kedua folder punya `smart_hydroponic`, data
+  asli (28 migrasi) ada di instance aktif `mysql-8.4`. Jangan restart MySQL sebelum ini
+  diputuskan pemilik proyek.
+- Belum: uji HP fisik; putusan `datadir` my.ini.
+
 
 ## STATUS PENUTUP SESI (baca ini dulu)
 
