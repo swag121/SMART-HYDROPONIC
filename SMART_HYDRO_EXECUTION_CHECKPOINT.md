@@ -1,12 +1,12 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 16 Desember 2026 (**CHECKPOINT TAHAP 5.1** — Tahap 5.1 selesai & di-commit
-`feat(ui): complete tahap 5.1 device screen responsive reflow`; Tahap 5.2 dikerjakan, belum di-commit)
+Diperbarui: 16 Desember 2026 (**CHECKPOINT TAHAP 5.2** — Tahap 5.1 sudah di-push (`332a87d`);
+Tahap 5.2 selesai di kode + bukti, **belum di-commit** menunggu persetujuan)
 
 ## STATUS PENUTUP SESI (baca ini dulu)
 
 - Commit terakhir Tahap 3: `c4a7976` (pushed). Commit Tahap 4: dibuat saat checkpoint ini.
-- `flutter test` **428 lulus** (423 + 5 tes reflow 5.1) · `flutter analyze lib test` **0 error / 0 warning / 100 info**
+- `flutter test` **440 lulus** (428 + 12 tes 5.2) · `flutter analyze lib test` **0 error / 0 warning / 101 info**
   (semua `deprecated_member_use` yang sudah ada sebelum Tahap 5.1).
 - Aplikasi terpasang di `emulator-5554` (411×915 dp), `MainActivity` fokus, 0 FATAL.
 - Instruksi lengkap melanjutkan sesi: **`HERMES_RESUME_INSTRUCTIONS.md`** (root proyek).
@@ -17,11 +17,15 @@ Diperbarui: 16 Desember 2026 (**CHECKPOINT TAHAP 5.1** — Tahap 5.1 selesai & d
 - Belum selesai: backend menjawab HTTP-503 untuk data perangkat/sensor (keadaan terisi BLOCKED),
   endpoint OTP/reset/OTA/provisioning/SSID/belum ada, ESP32 belum terintegrasi, UI-SCALE-002
   (34 layar masih kanvas absolut), entri 55 belum punya layar.
-- Tahap 5.1 selesai: 26 Hapus Perangkat + 25 Ganti Nama Perangkat lepas `DesignCanvas` →
-  `DeviceFormScaffold` (Column + scroll). Isi ≤ 2 px dari PNG, footer sengaja −22 px (nav bar),
-  320 dp judul tetap 17,9 px. Bukti `evidence/tahap5_1/`, laporan `TAHAP_5_1_DEVICE_REFLOW_REPORT.md`.
-- Sesi berikutnya: Tahap 5.2 = presisi 24 Detail Perangkat + 27/28 Manajemen Perangkat, lalu
-  Pengaturan/Detail Sensor (33), notifikasi (39/40/41), dialog pompa (42).
+- Tahap 5.1 (di-push): 26 Hapus + 25 Ganti Nama lepas `DesignCanvas` → `DeviceFormScaffold`; isi ≤ 2 px,
+  footer sengaja −22 px (nav bar), 320 dp judul 17,9 px. Bukti `evidence/tahap5_1/`.
+- Tahap 5.2 (belum di-commit): 24 Detail + 27/28 Manajemen lepas `DesignCanvas`; kartu kebun #E3EEE4,
+  kartu status rapi, kartu catatan hijau, tombol tetap y817 termasuk varian satu perangkat; tombol kembali
+  ditambah di 27 (judul x77). Bukti `evidence/tahap5_2/`, laporan `TAHAP_5_2_DEVICE_MANAGEMENT_REPORT.md`.
+- Backend & MySQL **hidup** saat checkpoint ini (login 422, bukan 503) — tapi kredensial akun uji tidak
+  tersedia, jadi uji integrasi nyata ditandai BLOCKED (tidak memalsukan login).
+- Sesi berikutnya: Tahap 5.3 = notifikasi (39/40/41) + dialog kontrol pompa (42), lalu Pengaturan/Detail
+  Sensor (32/33) setelah diputuskan pintu masuknya; sisa UI-SCALE-002 32 layar.
 
 
 

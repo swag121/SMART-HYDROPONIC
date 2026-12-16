@@ -17,20 +17,32 @@ class DeviceFormScaffold extends StatelessWidget {
     super.key,
     required this.title,
     required this.children,
-    required this.primaryLabel,
-    required this.onPrimary,
-    required this.cancelLabel,
-    required this.onCancel,
+    this.primaryLabel,
+    this.onPrimary,
+    this.cancelLabel,
+    this.onCancel,
     required this.footerGap,
     this.primaryColor,
+    this.linkColor,
+    this.footerNote,
+    this.linkFontSize = 13,
   });
 
   final String title;
   final List<Widget> children;
-  final String primaryLabel;
+  final String? primaryLabel;
   final VoidCallback? onPrimary;
-  final String cancelLabel;
+  final String? cancelLabel;
   final VoidCallback? onCancel;
+
+  /// Warna tautan kaki (26 hapus perangkat: `DColor.danger`).
+  final Color? linkColor;
+
+  /// Catatan kecil di bawah tautan (24/27: keterangan pemakaian).
+  final String? footerNote;
+
+  /// 26/25 memakai 13 px; 24 (Detail Perangkat) 15 px.
+  final double linkFontSize;
 
   /// Jarak PNG antara kartu terakhir dan tombol utama (26: 88, 25: 293).
   final double footerGap;
@@ -60,13 +72,33 @@ class DeviceFormScaffold extends StatelessWidget {
                   _Header(title: title),
                   ...children,
                   SizedBox(height: footerGap),
-                  _PrimaryButton(
-                    label: primaryLabel,
-                    color: primaryColor ?? DColor.green,
-                    onPressed: onPrimary,
-                  ),
-                  const SizedBox(height: 18),
-                  _CancelLink(label: cancelLabel, onTap: onCancel),
+                  if (primaryLabel != null)
+                    _PrimaryButton(
+                      label: primaryLabel!,
+                      color: primaryColor ?? DColor.green,
+                      onPressed: onPrimary,
+                    ),
+                  if (primaryLabel != null && cancelLabel != null)
+                    const SizedBox(height: 18),
+                  if (cancelLabel != null)
+                    _CancelLink(
+                      label: cancelLabel!,
+                      onTap: onCancel,
+                      color: linkColor,
+                      fontSize: linkFontSize,
+                    ),
+                  if (footerNote != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      footerNote!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        height: 1.5,
+                        color: DColor.inkSoft,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -184,10 +216,17 @@ class _PrimaryButton extends StatelessWidget {
 }
 
 class _CancelLink extends StatelessWidget {
-  const _CancelLink({required this.label, required this.onTap});
+  const _CancelLink({
+    required this.label,
+    required this.onTap,
+    this.color,
+    this.fontSize = 13,
+  });
 
   final String label;
   final VoidCallback? onTap;
+  final Color? color;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -201,8 +240,9 @@ class _CancelLink extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13,
-                color: onTap == null ? DColor.inkSoft : DColor.body,
+                fontSize: fontSize,
+                fontWeight: color == null ? FontWeight.w400 : FontWeight.w600,
+                color: color ?? (onTap == null ? DColor.inkSoft : DColor.body),
               ),
             ),
           ),

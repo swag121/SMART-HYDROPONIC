@@ -4,16 +4,21 @@ import 'package:flutter/material.dart';
 
 import '../../models/device.dart';
 import '../../services/device_service.dart';
-import '../../widgets/design_canvas.dart';
 import '../../widgets/design_kit.dart';
+import '../../widgets/device_form_scaffold.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'detail_perangkat_screen.dart';
 
-/// `menejemen perangkat.png` (412x921).
-/// Geometri terukur: judul y59..77 x26; nama kebun y150 x43; "Perangkat
-/// kebunmu" y174..196 x43; baris statistik y209..222; "Perangkat Saya"
-/// y265..280; kartu 364x160 di x24 y299 & 475; catatan y667..695; tombol
-/// "+ Tambah Perangkat" 362x48 di x25 y817; catatan kaki y885..894.
+/// `menejemen perangkat.png` (412x921) dan varian `menejemen perangkat-1.png`.
+/// Geometri terukur: judul tinta y58..77; kartu kebun #E3EEE4 364x114
+/// y128..242 (baris kecil y150, "Perangkat kebunmu" y174, statistik y209);
+/// "Perangkat Saya" y264..281; kartu perangkat 364x160 di y299 & y475 (ikon
+/// 43 px x40, nama y321, seri y345, status y380, kaki y426); kartu catatan
+/// #E3EEE4 364x57 y651..708; tombol 362x48 y817; catatan kaki y885.
+///
+/// Nama kebun berasal dari tabel `gardens` yang belum ada di backend, jadi
+/// baris kecil menampilkan pemberitahuan atau "Nama kebun belum tersedia" —
+/// bukan nama karangan.
 class ManajemenPerangkatScreen extends StatefulWidget {
   const ManajemenPerangkatScreen({
     super.key,
@@ -108,176 +113,202 @@ class _ManajemenPerangkatScreenState extends State<ManajemenPerangkatScreen> {
   @override
   Widget build(BuildContext context) {
     final online = _rows.where((d) => d.isOnline).length;
-    // Kartu 160 px + jarak 17 px, mulai y299 -> maksimal 3 kartu sebelum
-    // menabrak tombol y817.
-    final visible = _rows.take(3).toList();
+    final offline = _rows.length - online;
 
-    return ColoredBox(
-      color: DColor.bg,
-      child: DesignCanvas(
-        height: 921,
-        children: [
-          const DText('Manajemen Perangkat',
-              x: 26, y: 59, size: 19, weight: FontWeight.w700),
-          DText(_notice ?? 'Perangkat kebunmu',
-              x: 43,
-              y: _notice == null ? 172 : 174,
-              size: _notice == null ? 19 : 11.5,
-              weight: _notice == null ? FontWeight.w700 : FontWeight.w500,
-              color: _notice == null ? DColor.ink : DColor.greenText),
-          if (_loading)
-            const DText('Memuat perangkat…',
-                x: 43, y: 213, size: 10.5, color: DColor.body)
-          else if (_failed)
-            const DText('Tidak dapat memuat perangkat. Periksa koneksi server.',
-                x: 43, y: 210, width: 330, size: 10.5, color: DColor.danger)
-          else
-            DText(
-              '${_rows.length} perangkat   •   $online online   •   '
-              '${_rows.length - online} offline',
-              x: 43,
-              y: 210,
-              width: 330,
-              size: 10.5,
-              color: DColor.body,
-            ),
-
-          const DText('Perangkat Saya',
-              x: 26, y: 264, size: 12, weight: FontWeight.w600),
-          DText('${_rows.length} perangkat',
-              x: 250,
-              y: 266,
-              width: 136,
-              align: TextAlign.right,
-              size: 10,
-              color: DColor.inkSoft),
-
-          if (!_loading && !_failed && _rows.isEmpty)
-            const DEmptyRow(
-              x: 24,
-              y: 299,
-              width: 364,
-              title: 'Belum ada perangkat',
-              body: 'Hubungkan SmartHydro pertamamu lewat tombol di bawah.',
-            )
-          else
-            for (var i = 0; i < visible.length; i++)
-              _DeviceCard(
-                device: visible[i],
-                x: 24,
-                y: 299 + i * 177,
-                onTap: () => _openDetail(visible[i]),
+    return DeviceFormScaffold(
+      title: 'Manajemen Perangkat',
+      primaryLabel: '+ Tambah Perangkat',
+      onPrimary: _add,
+      footerGap: 109,
+      footerNote: 'Hubungkan SmartHydro baru ke kebunmu',
+      children: [
+        const SizedBox(height: 43),
+        DFormCard(
+          minHeight: 114,
+          color: DColor.greenSoft,
+          padding: const EdgeInsets.fromLTRB(19, 16, 19, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Nama kebun belum tersedia',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.2,
+                  fontWeight: FontWeight.w600,
+                  color: DColor.inkSoft,
+                ),
               ),
-
-          if (_rows.length > 3)
-            DText('+${_rows.length - 3} perangkat lain belum ditampilkan.',
-                x: 24, y: 640, width: 364, size: 9.5, color: DColor.inkSoft),
-
-          DText(
-            'Perangkat offline menampilkan data terakhir. Dekatkan perangkat '
-            'ke router untuk terhubung kembali.',
-            x: 24,
-            // `menejemen perangkat-1.png`: satu kartu saja -> catatan naik.
-            y: _rows.length <= 1 ? 483 : 665,
-            width: 364,
-            align: TextAlign.center,
-            size: 10,
-            maxLines: 2,
-            lineHeight: 1.5,
-            color: DColor.body,
+              const SizedBox(height: 10),
+              Text(
+                _notice ?? 'Perangkat kebunmu',
+                style: const TextStyle(
+                  fontSize: 20,
+                  height: 1.15,
+                  fontWeight: FontWeight.w700,
+                  color: DColor.cardTitle,
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (_loading)
+                const Text('Memuat perangkat…',
+                    style: TextStyle(fontSize: 13, color: DColor.body))
+              else if (_failed)
+                const Text(
+                  'Tidak dapat memuat perangkat. Periksa koneksi server.',
+                  style: TextStyle(fontSize: 13, color: DColor.danger),
+                )
+              else
+                Text(
+                  '${_rows.length} perangkat  •  $online online  •  '
+                  '$offline offline',
+                  style: const TextStyle(fontSize: 13, color: DColor.body),
+                ),
+            ],
           ),
-
-          DButton(
-            x: 25,
-            y: 817,
-            width: 362,
-            height: 48,
-            label: '+ Tambah Perangkat',
-            filled: true,
-            onPressed: _add,
+        ),
+        const SizedBox(height: 22),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 1),
+          child: Row(
+            children: [
+              const Text(
+                'Perangkat Saya',
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.2,
+                  fontWeight: FontWeight.w600,
+                  color: DColor.ink,
+                ),
+              ),
+              const Spacer(),
+              if (!_loading && !_failed)
+                Text(
+                  '${_rows.length} perangkat',
+                  style: const TextStyle(
+                      fontSize: 11, height: 1.2, color: DColor.inkSoft),
+                ),
+            ],
           ),
-          const DText('Hubungkan SmartHydro baru ke kebunmu',
-              x: 25,
-              y: 884, // catatan informatif: posisi desain dipertahankan
-              width: 362,
-              align: TextAlign.center,
-              size: 9.5,
-              color: DColor.inkSoft),
+        ),
+        const SizedBox(height: 17),
+        if (!_loading && !_failed && _rows.isEmpty)
+          const DFormCard(
+            minHeight: 120,
+            padding: EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Belum ada perangkat',
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: DColor.cardTitle)),
+                SizedBox(height: 8),
+                Text(
+                  'Hubungkan SmartHydro pertamamu lewat tombol di bawah.',
+                  style: TextStyle(
+                      fontSize: 12, height: 1.5, color: DColor.body),
+                ),
+              ],
+            ),
+          )
+        else
+          for (final row in _rows) ...[
+            _DeviceCard(device: row, onTap: () => _openDetail(row)),
+            const SizedBox(height: 17),
+          ],
+        if (!_loading && !_failed && _rows.isNotEmpty) ...[
+          DFormCard(
+            minHeight: 57,
+            color: DColor.greenSoft,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: const Text(
+              'Perangkat offline menampilkan data terakhir. Dekatkan '
+              'perangkat ke router untuk terhubung kembali.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, height: 1.4, color: DColor.body),
+            ),
+          ),
+          // `menejemen perangkat-1.png`: tombol tetap di y817 walau tinggal satu
+          // kartu, jadi ruang kosong diisi sesuai desain.
+          if (!_loading && !_failed && _rows.length == 1)
+            const SizedBox(height: 180),
         ],
-      ),
+      ],
     );
   }
 }
 
 class _DeviceCard extends StatelessWidget {
-  const _DeviceCard({
-    required this.device,
-    required this.x,
-    required this.y,
-    required this.onTap,
-  });
+  const _DeviceCard({required this.device, required this.onTap});
 
   final Device device;
-  final double x;
-  final double y;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final online = device.isOnline;
-    return Positioned(
-      left: x,
-      top: y,
-      width: 364,
-      height: 160,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Stack(
-            children: [
-              DIconBox(
-                x: 16,
-                y: 24,
-                size: 56,
-                asset: 'assets/images/kontrol/act_pompa.png',
-              ),
-              Positioned(
-                left: 88,
-                top: 22,
-                width: 260,
-                child: Text(
-                  device.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.1,
-                    fontWeight: FontWeight.w700,
-                    color: DColor.cardTitle,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: DFormCard(
+        minHeight: 160,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 43,
+                  height: 43,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: online ? DColor.greenSoft : const Color(0xFFF8EED8),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Image.asset('assets/images/kontrol/act_pompa.png'),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        device.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          height: 1.15,
+                          fontWeight: FontWeight.w700,
+                          color: DColor.cardTitle,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'ID. #${device.id}'
+                        '${device.type == null ? '' : '  •  ${device.type}'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 11, height: 1.2, color: DColor.label),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              Positioned(
-                left: 88,
-                top: 46,
-                child: Text(
-                  'ID. #${device.id}'
-                  '${device.type == null ? '' : '  •  ${device.type}'}',
-                  style: const TextStyle(
-                      fontSize: 10, height: 1.2, color: DColor.label),
-                ),
-              ),
-              Positioned(
-                left: 88,
-                top: 74,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 5),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: online ? DColor.greenSoft : const Color(0xFFEFEFEA),
                     borderRadius: BorderRadius.circular(10),
@@ -285,60 +316,55 @@ class _DeviceCard extends StatelessWidget {
                   child: Text(
                     online ? 'Online' : 'Offline',
                     style: TextStyle(
-                      fontSize: 9.5,
+                      fontSize: 11,
                       height: 1,
                       fontWeight: FontWeight.w600,
                       color: online ? DColor.greenText : DColor.inkSoft,
                     ),
                   ),
                 ),
-              ),
-              // Sesuai PNG: keterangan status sebaris dengan chip. RSSI dan
-              // versi firmware belum dilaporkan perangkat -> tidak dikarang.
-              Positioned(
-                left: 211,
-                top: 78,
-                width: 140,
-                child: Text(
-                  online ? 'Terhubung ke server' : 'Tidak terhubung',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 9.5, height: 1.2, color: DColor.body),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    // RSSI belum dilaporkan perangkat: jangan karang angka.
+                    online ? 'Terhubung ke server' : 'Tidak terhubung',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 12.5, height: 1.2, color: DColor.body),
+                  ),
                 ),
-              ),
-              Positioned(
-                right: 16,
-                bottom: 16,
-                child: Text(
-                  device.ipAddress ?? '—',
-                  style: const TextStyle(
-                      fontSize: 9.5, height: 1.2, color: DColor.inkSoft),
+              ],
+            ),
+            const SizedBox(height: 26),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    // Jangan bertentangan dengan chip "Online": perangkat yang
+                    // online tidak pernah "belum pernah terhubung".
+                    online
+                        ? 'Terhubung sekarang'
+                        : device.lastSeen == null
+                            ? 'Belum pernah terhubung'
+                            : 'Terakhir: ${_relative(device.lastSeen!)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 12, height: 1.2, color: DColor.body),
+                  ),
                 ),
-              ),
-              Positioned(
-                left: 16,
-                bottom: 16,
-                child: Text(
-                  // Jangan bertentangan dengan chip "Online": perangkat yang
-                  // online tidak pernah "belum pernah terhubung".
-                  online
-                      ? 'Terhubung sekarang'
-                      : device.lastSeen == null
-                          ? 'Belum pernah terhubung'
-                          : 'Terakhir: ${_relative(device.lastSeen!)}',
-                  style: const TextStyle(
-                      fontSize: 9.5, height: 1.2, color: DColor.body),
-                ),
-              ),
-              const Positioned(
-                right: 16,
-                bottom: 16,
-                child: Icon(Icons.chevron_right,
-                    size: 18, color: DColor.inkSoft),
-              ),
-            ],
-          ),
+                if (device.ipAddress != null)
+                  Text(
+                    device.ipAddress!,
+                    style: const TextStyle(
+                        fontSize: 11, height: 1.2, color: DColor.inkSoft),
+                  ),
+                const Icon(Icons.chevron_right,
+                    size: 20, color: DColor.inkSoft),
+              ],
+            ),
+          ],
         ),
       ),
     );

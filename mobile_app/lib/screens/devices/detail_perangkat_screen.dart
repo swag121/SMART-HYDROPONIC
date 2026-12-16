@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/device.dart';
 import '../../services/device_service.dart';
-import '../../widgets/design_canvas.dart';
+import '../../widgets/device_form_scaffold.dart';
 import '../../widgets/design_kit.dart';
 import 'ganti_nama_perangkat_screen.dart';
 import 'ganti_wifi_screen.dart';
@@ -10,14 +10,15 @@ import 'hapus_perangkat_screen.dart';
 import 'update_firmware_screen.dart';
 
 /// `detail perangkat.png` (412x921).
-/// Terukur: tombol kembali bundar + judul y65..82 x77; kartu status 364x159
-/// y128; kartu info 364x138 y303 (baris Wi-Fi/Sinyal/Baterai/Firmware);
-/// judul bagian y462..477; kartu pengaturan 364x144 y496 (Ganti nama,
-/// Ganti Wi-Fi, Update firmware); tautan bahaya y820..835; catatan y856..867.
+/// Geometri terukur: judul tinta y64..83; kartu status 364x159 y128..286
+/// (ikon 44 px x42, chip y148, nama y194, baris id y231, status y256);
+/// kartu info 364x137 y303..440 (baris 29 px: 323/352/381/408); judul bagian
+/// y462..477; kartu pengaturan 364x143 y496..639 (baris 511/554/594);
+/// tautan "Hapus perangkat" tinta y819..835; catatan y857..867.
 ///
 /// Backend `devices` hanya menyimpan name/type/status/last_seen/ip/port, jadi
-/// SSID, kekuatan sinyal, baterai, dan versi firmware ditulis "Belum
-/// dilaporkan" — bukan angka karangan.
+/// SSID, sinyal, baterai, firmware, dan nomor seri alat ditulis apa adanya
+/// ("Belum dilaporkan" / `ID. #id`) — bukan angka karangan.
 class DetailPerangkatScreen extends StatefulWidget {
   const DetailPerangkatScreen({
     super.key,
@@ -81,226 +82,263 @@ class _DetailPerangkatScreenState extends State<DetailPerangkatScreen> {
   @override
   Widget build(BuildContext context) {
     final online = _device.isOnline;
-    return ColoredBox(
-      color: DColor.bg,
-      child: DesignCanvas(
-        height: 921,
-        children: [
-          DBack(x: 28, y: 57, onTap: () => Navigator.of(context).pop()),
-          const DText('Detail Perangkat',
-              x: 77, y: 65, size: 18, weight: FontWeight.w700),
+    final lastSeen = _device.lastSeen;
 
-          // Kartu status
-          const DBox(x: 24, y: 128, width: 364, height: 159),
-          DIconBox(
-            x: 42,
-            y: 148,
-            size: 44,
-            asset: 'assets/images/kontrol/act_pompa.png',
-          ),
-          Positioned(
-            left: 92,
-            top: 150,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: online ? DColor.greenSoft : const Color(0xFFEFEFEA),
-                borderRadius: BorderRadius.circular(10),
+    return DeviceFormScaffold(
+      title: 'Detail Perangkat',
+      footerGap: 171,
+      cancelLabel: 'Hapus perangkat',
+      onCancel: _busy ? null : _delete,
+      linkColor: DColor.danger,
+      linkFontSize: 15,
+      footerNote: 'Menghapus perangkat akan memutus dari kebun. Hubungkan ulang',
+      children: [
+        const SizedBox(height: 43),
+        DFormCard(
+          minHeight: 159,
+          padding: const EdgeInsets.fromLTRB(19, 20, 19, 17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: DColor.greenSoft,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Image.asset('assets/images/kontrol/act_pompa.png'),
+                  ),
+                  const SizedBox(width: 16),
+                  _StatusChip(online: online),
+                ],
               ),
-              child: Text(
-                online ? 'Online' : 'Offline',
-                style: TextStyle(
-                  fontSize: 9.5,
-                  height: 1,
-                  fontWeight: FontWeight.w600,
-                  color: online ? DColor.greenText : DColor.inkSoft,
+              Text(
+                _device.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 20,
+                  height: 1.15,
+                  fontWeight: FontWeight.w700,
+                  color: DColor.cardTitle,
                 ),
               ),
-            ),
+              const SizedBox(height: 14),
+              Text(
+                'ID. #${_device.id}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.2,
+                  color: DColor.label,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                online
+                    ? 'Terhubung • ${lastSeen == null ? 'waktu tidak dilaporkan' : 'Diperbarui ${_relative(lastSeen)}'}'
+                    : 'Offline • ${lastSeen == null ? 'belum pernah terhubung' : 'terakhir ${_relative(lastSeen)}'}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.3,
+                  color: DColor.body,
+                ),
+              ),
+            ],
           ),
-          DText(_device.name, x: 42, y: 194, width: 320, size: 17,
-              weight: FontWeight.w700),
-          DText('ID. #${_device.id}', x: 42, y: 230, width: 320, size: 10.5,
-              color: DColor.label),
-          DText(
-            online
-                ? 'Terhubung • ${_device.lastSeen == null ? 'waktu tidak dilaporkan' : 'Diperbarui ${_relative(_device.lastSeen!)}'}'
-                : 'Offline • ${_device.lastSeen == null ? 'belum pernah terhubung' : 'terakhir ${_relative(_device.lastSeen!)}'}',
-            x: 42,
-            y: 254,
-            width: 320,
-            size: 10,
-            color: DColor.body,
+        ),
+        const SizedBox(height: 17),
+        const DFormCard(
+          minHeight: 137,
+          padding: EdgeInsets.fromLTRB(18, 10, 18, 10),
+          child: Column(
+            children: [
+              _InfoRow(label: 'Jaringan Wi-Fi'),
+              _InfoRow(label: 'Sinyal'),
+              _InfoRow(label: 'Baterai'),
+              _InfoRow(label: 'Firmware'),
+            ],
           ),
-
-          // Kartu info perangkat
-          const DBox(x: 24, y: 303, width: 364, height: 138),
-          const _InfoRow(y: 320, label: 'Jaringan Wi-Fi'),
-          const _InfoRow(y: 350, label: 'Sinyal'),
-          const _InfoRow(y: 380, label: 'Baterai'),
-          const _InfoRow(y: 410, label: 'Firmware', note: 'Belum dilaporkan'),
-
-          const DText('Pengaturan Perangkat',
-              x: 26, y: 462, size: 12, weight: FontWeight.w600),
-
-          const DBox(x: 24, y: 496, width: 364, height: 159),
-          _SettingRow(
-            y: 515,
-            label: 'Ganti nama',
-            onTap: _busy ? null : _rename,
+        ),
+        const SizedBox(height: 18),
+        const Text(
+          'Pengaturan Perangkat',
+          style: TextStyle(
+            fontSize: 15,
+            height: 1.2,
+            fontWeight: FontWeight.w600,
+            color: DColor.ink,
           ),
-          _SettingRow(
-            y: 555,
-            label: 'Ganti Wi-Fi',
-            // PNG: perangkat offline diberi catatan "Perangkat harus online".
-            note: online ? null : 'Perangkat harus online',
-            onTap: _busy || !online
-                ? null
-                : () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                          builder: (_) => GantiWifiScreen(device: widget.device)),
-                    ),
+        ),
+        const SizedBox(height: 19),
+        DFormCard(
+          minHeight: 143,
+          child: Column(
+            children: [
+              _SettingRow(
+                label: 'Ganti nama',
+                onTap: _busy ? null : _rename,
+              ),
+              _SettingRow(
+                label: 'Ganti Wi-Fi',
+                // PNG: perangkat offline diberi catatan "Perangkat harus online".
+                note: online ? null : 'Perangkat harus online',
+                onTap: _busy || !online
+                    ? null
+                    : () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                              builder: (_) => GantiWifiScreen(device: _device)),
+                        ),
+              ),
+              _SettingRow(
+                label: 'Update firmware',
+                note: online
+                    ? 'Versi firmware belum dilaporkan perangkat'
+                    : 'Perangkat harus online',
+                onTap: _busy || !online
+                    ? null
+                    : () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  UpdateFirmwareScreen(device: _device)),
+                        ),
+              ),
+            ],
           ),
-          _SettingRow(
-            y: 598,
-            label: 'Update firmware',
-            note: online
-                ? 'Versi firmware belum dilaporkan perangkat'
-                : 'Perangkat harus online',
-            onTap: _busy || !online
-                ? null
-                : () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(builder: (_) =>
-                          UpdateFirmwareScreen(device: widget.device)),
-                    ),
-          ),
-
-          if (!online)
-            const DText(
+        ),
+        if (!online)
+          const Padding(
+            padding: EdgeInsets.only(top: 20),
+            child: Text(
               'Nyalakan perangkat dan periksa jaringan Wi-Fi sebelum '
               'mengganti koneksi atau memperbarui firmware.',
-              x: 60,
-              y: 686,
-              width: 320,
-              align: TextAlign.center,
-              size: 10,
-              maxLines: 2,
-              lineHeight: 1.5,
-              color: DColor.body,
-            ),
-          Positioned(
-            left: 24,
-            top: 806,
-            width: 364,
-            height: 32,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _busy ? null : _delete,
-              child: const Center(
-                child: Text(
-                  'Hapus perangkat',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: DColor.danger,
-                  ),
-                ),
-              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, height: 1.5, color: DColor.body),
             ),
           ),
-          const DText(
-            'Menghapus perangkat melepasnya dari kebun ini. '
-            'Hubungkan ulang untuk memakainya lagi.',
-            x: 24,
-            y: 857,
-            width: 364,
-            align: TextAlign.center,
-            size: 9.5,
-            color: DColor.inkSoft,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.y, required this.label, this.note});
-
-  final double y;
-  final String label;
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        DText(label, x: 70, y: y, width: 140, size: 11, color: DColor.body),
-        DText(note ?? 'Belum dilaporkan',
-            x: 200,
-            y: y,
-            width: 172,
-            align: TextAlign.right,
-            size: 11,
-            color: DColor.inkSoft),
       ],
     );
   }
 }
 
-class _SettingRow extends StatelessWidget {
-  const _SettingRow({
-    required this.y,
-    required this.label,
-    this.note,
-    this.onTap,
-  });
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.online});
 
-  final double y;
+  final bool online;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: online ? DColor.greenSoft : const Color(0xFFEFEFEA),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          online ? 'Online' : 'Offline',
+          style: TextStyle(
+            fontSize: 11,
+            height: 1,
+            fontWeight: FontWeight.w600,
+            color: online ? DColor.greenText : DColor.inkSoft,
+          ),
+        ),
+      );
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 29),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 13, height: 1.2, color: DColor.body),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Belum dilaporkan',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 13, height: 1.2, color: DColor.inkSoft),
+            ),
+          ],
+        ),
+      );
+}
+
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({required this.label, this.note, this.onTap});
+
   final String label;
   final String? note;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      left: 24,
-      top: y,
-      width: 364,
-      height: 36,
-      child: GestureDetector(
+  Widget build(BuildContext context) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Stack(
-          children: [
-            Positioned(
-              left: 46,
-              top: 6,
-              child: Text(label,
-                  style: const TextStyle(
-                      fontSize: 12.5, height: 1.2, color: DColor.cardTitle)),
-            ),
-            if (note != null)
-              Positioned(
-                left: 46,
-                top: 21,
-                child: Text(note!,
-                    style: const TextStyle(
-                        fontSize: 9, height: 1.2, color: DColor.inkSoft)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 43),
+          child: Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 18),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.2,
+                          color:
+                              onTap == null ? DColor.inkSoft : DColor.cardTitle,
+                        ),
+                      ),
+                      if (note != null)
+                        Text(
+                          note!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 11,
+                              height: 1.2,
+                              color: DColor.inkSoft),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            const Positioned(
-              right: 12,
-              top: 6,
-              child: Icon(Icons.chevron_right,
-                  size: 18, color: DColor.inkSoft),
-            ),
-          ],
+              const Padding(
+                padding: EdgeInsets.only(right: 12),
+                child:
+                    Icon(Icons.chevron_right, size: 20, color: DColor.inkSoft),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 String _relative(DateTime time) {

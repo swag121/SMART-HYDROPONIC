@@ -1,6 +1,6 @@
 # SMART HYDRO — MATRIKS VERIFIKASI 55 DESAIN UI
 
-Diperbarui: 16 Desember 2026 · HEAD `c3d38f6` (Tahap 5.1 selesai, lihat blok di bawah) · TAHAP 0 audit induk selesai.
+Diperbarui: 16 Desember 2026 · HEAD `332a87d` (Tahap 5.1 di-push, Tahap 5.2 selesai belum di-commit) · TAHAP 0 audit induk selesai.
 
 **Mulai TAHAP 0, sumber kebenaran status = `docs/ui_full_reconstruction/00_MASTER_AUDIT_55.md`.**
 Matriks ini tetap dipertahankan untuk catatan per-desain, tetapi ID desain (`UI-AUTH-01` … `UI-NAV-01`), kolom Tahap,
@@ -9,6 +9,24 @@ status lama ("selesai") tanpa bukti ukur piksel **tidak sah** sampai diverifikas
 
 Kolom: PNG → halaman Flutter → cara membuka → status UI → status fungsi → status uji emulator → bukti screenshot → hasil banding visual → bug → kendala.
 Status uji: PASS / FAIL / BLOCKED / NOT TESTED. Kelompok 1 (Beranda) dan Kelompok 2 (10 desain Perangkat & Onboarding) sudah diuji di emulator; 43 desain lain belum.
+
+## TAHAP 5.2 — DETAIL & MANAJEMEN PERANGKAT (16 Des 2026)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_5_2_DEVICE_MANAGEMENT_REPORT.md` · bukti: `evidence/tahap5_2/`.
+**Belum di-commit (menunggu persetujuan).** Tahap 5.1 sudah di-push: commit `332a87d` (= origin/master).
+- Entri 24 "Detail Perangkat", 27/28 "Manajemen Perangkat" lepas dari `DesignCanvas` → `DeviceFormScaffold`.
+  Kartu status dirapikan (ikon 44 px + chip sebaris, nama/seri/status di bawah), kartu kebun `#E3EEE4`
+  364×114 dengan statistik `N perangkat • X online • Y offline`, kartu catatan hijau, tombol tetap di y817
+  termasuk varian satu perangkat (`menejemen perangkat-1.png`).
+- Presisi: baris info 24 = 323,1/351,7/381,1/410,1 (desain 323/352/381/408); tombol 27 = 821,3 (817);
+  catatan kaki 885,0..896,9 (885..896); kartu 27 pitch 177,4 (176). Tombol kembali ditambahkan pada 27
+  (desain tidak punya; tanpa itu pengguna terkurung saat dibuka dari Profil) → judul bergeser ke x77.
+- Jujur: nama kebun "belum tersedia" (tabel `gardens`), SSID/sinyal/baterai/firmware "Belum dilaporkan",
+  `ID. #id` (desain memakai nomor seri alat yang tidak ada di backend).
+- Tes 440 lulus (12 tes 5.2 baru), analyze 0 error/0 warning (101 info deprecated).
+- Emulator + backend nyata: Beranda → Profil → Manajemen Perangkat → + Tambah Perangkat → kembali = PASS;
+  akun uji belum punya perangkat → empty state jujur. Detail dengan data nyata BLOCKED (0 perangkat).
+- BLOCKED: nama kebun; seri alat; sensor 32/33 belum punya pintu masuk di alur produksi.
 
 ## TAHAP 5.1 — REFLOW HAPUS & GANTI NAMA PERANGKAT (16 Des 2026)
 

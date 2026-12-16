@@ -2,7 +2,16 @@
 
 Proyek: `D:\SMART-HYDROPONIC` · Desain: `D:\SMARTHYDROPONIK\hydroponik_design\iot` (55 PNG)
 Flutter: `D:\SMART-HYDROPONIC\mobile_app` · Backend: `D:\SMART-HYDROPONIC\backend`
-Diperbarui: 16 Desember 2026 · **Tahap 5.1 (reflow Hapus & Ganti Nama) SELESAI.** HEAD `c3d38f6` = origin/master.
+Diperbarui: 16 Desember 2026 · **Tahap 5.1 di-push (`332a87d`), Tahap 5.2 selesai belum di-commit.** HEAD = origin/master.
+Tahap 5.2: entri 24/27/28 lepas `DesignCanvas` → `DeviceFormScaffold`; kartu kebun #E3EEE4, kartu status rapi
+(ikon 44 + chip sebaris), kartu catatan hijau, tombol tetap y817 termasuk varian satu perangkat.
+Presisi: baris info 24 ≤ 0,7 px dari desain; tombol 27 821,3 (817); catatan kaki 885,0..896,9 (885..896).
+Tombol kembali ditambahkan di 27 (desain tidak punya; tanpa itu pengguna terkurung lewat Profil) → judul x77.
+Tes 440 lulus (12 tes 5.2), analyze 0 error/0 warning (101 info). BLOCKED: nama kebun (tabel gardens),
+nomor seri alat, layar sensor 32/33 belum punya pintu masuk.
+Laporan: `docs/ui_full_reconstruction/TAHAP_5_2_DEVICE_MANAGEMENT_REPORT.md`.
+---
+Tahap 5.1 (Hapus & Ganti Nama) — di-push, commit `332a87d`.
 Tahap 5.1: entri 26 & 25 lepas `DesignCanvas` → `DeviceFormScaffold` (Column+scroll, huruf desain 25/24/16/15/13).
 Isi vs PNG ≤ 2 px; footer sengaja −22 px (nav bar). Kartu bahaya, ikon kiri, ikon+warna catatan/pita kini ada.
 320 dp judul 17,9 px (dulu 13,9); 30 kombinasi lebar×skala tanpa overflow. Tes 428 lulus, analyze 0 error/0 warning.
