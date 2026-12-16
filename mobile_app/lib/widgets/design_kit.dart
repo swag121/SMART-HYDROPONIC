@@ -41,8 +41,8 @@ class DText extends StatelessWidget {
   const DText(
     this.text, {
     super.key,
-    required this.x,
-    required this.y,
+    this.x = 0,
+    this.y = 0,
     this.width = 320,
     this.size = 13,
     this.color = DColor.ink,
@@ -51,6 +51,7 @@ class DText extends StatelessWidget {
     this.maxLines = 1,
     this.lineHeight = 1.15,
     this.letterSpacing,
+    this.fontFamily = 'Urbanist',
   });
 
   final String text;
@@ -64,6 +65,7 @@ class DText extends StatelessWidget {
   final int maxLines;
   final double lineHeight;
   final double? letterSpacing;
+  final String fontFamily;
 
   @override
   Widget build(BuildContext context) => Positioned(
@@ -81,6 +83,7 @@ class DText extends StatelessWidget {
             color: color,
             fontWeight: weight,
             letterSpacing: letterSpacing,
+            fontFamily: fontFamily,
           ),
         ),
       );

@@ -14,7 +14,7 @@ import 'package:mobile_app/main.dart' as app;
 import 'package:mobile_app/screens/main_screen.dart';
 
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   const email = String.fromEnvironment('LIVE_EMAIL');
   const password = String.fromEnvironment('LIVE_PASS');
 
