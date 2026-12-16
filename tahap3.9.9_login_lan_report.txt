@@ -1,0 +1,131 @@
+LAPORAN TAHAP — PERBAIKAN KONEKSI LOGIN SMART HYDRO (HP ANDROID FISIK)
+Tanggal: 16 Desember 2026
+Root: D:\SMART-HYDROPONIC
+
+=========================================================================
+1. GEJALA DAN PENYEBAB AKAR (dibuktikan, bukan dugaan)
+=========================================================================
+Gejala: di halaman login, menekan "Masuk" memunculkan
+"Tidak dapat terhubung ke server".
+
+Pesan itu dibuat di ApiClient (lib/services/api_client.dart) HANYA ketika
+permintaan gagal di level jaringan (ApiException dengan statusCode null).
+Artinya server tidak pernah menjawab — bukan kredensial salah.
+
+Penyebab 1 (utama): lib/config/api_config.dart memakai default
+  http://10.0.2.2:8000/api
+10.0.2.2 adalah alias localhost KHUSUS emulator Android. Di HP fisik alamat
+itu tidak menunjuk laptop, jadi koneksi selalu gagal.
+
+Penyebab 2: izin HTTP lokal hanya ada di build debug
+(android/app/src/debug/AndroidManifest.xml: usesCleartextTraffic="true").
+Manifest utama tidak punya, sehingga APK release/profile memblokir semua
+http:// ke IP LAN (Android 9+ default menolak cleartext).
+
+=========================================================================
+2. PERBAIKAN (minimal, tanpa mengubah desain)
+=========================================================================
+a. lib/config/api_config.dart
+   Default baseUrl -> http://10.10.7.46:8000/api (IP Wi-Fi laptop saat ini).
+   Emulator tetap bisa memakai IP LAN, jadi satu build berlaku untuk
+   emulator DAN HP fisik. Override tanpa ubah kode bila IP berubah:
+     flutter run --dart-define=API_BASE_URL=http://<IP-LAN>:8000/api
+   Catatan: 10.0.2.2 tidak lagi dipakai sebagai default.
+
+b. android/app/src/main/AndroidManifest.xml
+   Ditambah android:usesCleartextTraffic="true" pada <application>.
+   Ini kebutuhan pengembangan LAN (backend http://...:8000). Naik ke HTTPS
+   sebelum server dibuka ke publik.
+
+c. android/app/src/debug/AndroidManifest.xml
+   Komentar lama ("build release tidak mengaktifkan cleartext") sudah tidak
+   benar setelah (b); komentar diperbarui. Tidak ada perubahan izin.
+
+d. integration_test/live_login_test.dart (baru)
+   Tes integrasi login NYATA ke Laravel (bukan simulasi, bukan akun demo).
+   Tidak ikut `flutter test` biasa, dipanggil manual:
+     flutter test integration_test/live_login_test.dart -d emulator-5554 \
+       --dart-define=LIVE_EMAIL=<email> --dart-define=LIVE_PASS=<password>
+
+Tidak diubah: desain/login UI, 55 desain Figma, backend, firmware, database.
+
+=========================================================================
+3. STATUS LAYANAN (diperiksa langsung)
+=========================================================================
+- MySQL  : LISTENING 0.0.0.0:3306 (mysqld.exe, datadir D:\Laragon\data\mysql-8)
+- Laravel: LISTENING 0.0.0.0:8000 (php artisan serve)
+           http://127.0.0.1:8000/api/auth/me -> 401 (benar, tanpa token)
+           http://10.10.7.46:8000/api/auth/me -> 401 (terjangkau lewat LAN)
+- IP Wi-Fi laptop (ipconfig): 10.10.7.46 / mask 255.255.240.0, gateway 10.10.0.1
+- Windows Firewall: ON (semua profil), TAPI ada aturan inbound Allow untuk
+  php.exe (D:\laragon\bin\php\php-8.2.36\php.exe dan C:\xampp\php\php.exe),
+  jadi port 8000 bisa dihubungi dari perangkat lain di LAN.
+
+=========================================================================
+4. UJI ENDPOINT AUTENTIKASI (rute nyata dari routes/api.php)
+=========================================================================
+Rute terdaftar: POST /api/auth/login (throttle:6,1), /api/auth/register,
+GET /api/auth/me, POST /api/auth/logout.
+
+Hasil uji lewat http://10.10.7.46:8000 (bukan localhost):
+- POST /api/auth/login  password salah -> HTTP 422
+  body: {"message":"Email atau kata sandi salah.","errors":{"email":[...]}}
+  (bukti email dicek ke database, bukan endpoint mati)
+- POST /api/auth/register (akun verifikasi sementara) -> HTTP 201
+- POST /api/auth/login  email+password benar   -> HTTP 200, ada "user" + "token"
+- GET  /api/auth/me  dengan Bearer token       -> HTTP 200, data user benar
+
+Akun verifikasi sementara itu SUDAH DIHAPUS (token + user) setelah pengujian.
+Jumlah user di database tetap 4 (tidak ada data pengguna yang dihapus/diubah).
+
+=========================================================================
+5. UJI APLIKASI FLUTTER
+=========================================================================
+- flutter analyze : 0 error, 0 warning (98 info deprecated pre-existing)
+- flutter test    : 423 tes LULUS
+- Backend php artisan test : 170 tes LULUS (695 assertion)
+- Uji integrasi login nyata di emulator (emulator-5554), pakai baseUrl default
+  hasil perbaikan (tanpa flag API_BASE_URL) + akun sungguhan di MySQL:
+      LIVE_LOGIN_OK email=<akun verifikasi>
+      All tests passed!
+  => menekan Masuk berhasil melewati SessionGate dan membuka MainScreen
+     (Beranda). Autentikasi dan navigasi Beranda TERBUKTI bekerja.
+
+APK debug yang dipakai uji: build/app/outputs/flutter-apk/app-debug.apk
+Diperiksa dengan aapt2: uses-permission INTERNET ada,
+usesCleartextTraffic=true ada.
+
+=========================================================================
+6. BELUM DAPAT DIKERJAKAN / KENDALA
+=========================================================================
+a. HP Vivo tidak terpasang saat tahap ini. `adb devices` hanya menunjukkan
+   emulator-5554. Jadi build+instal ke HP fisik belum dilakukan.
+   Tindakan manual: aktifkan Opsi Pengembang + USB debugging di HP, sambungkan
+   kabel, izinkan "Allow USB debugging", lalu jalankan:
+     adb install -r D:\SMART-HYDROPONIC\mobile_app\build\app\outputs\flutter-apk\app-debug.apk
+   (HP dan laptop harus di Wi-Fi yang sama.)
+
+b. `flutter build apk --release` GAGAL karena masalah LAMA yang tidak
+   berhubungan dengan tahap ini:
+     lib/screens/preview/ui_preview_gallery_screen.dart:19
+     assert(kDebugMode, 'UI Preview hanya boleh dipakai di build debug')
+   dipakai `const` di lib/screens/settings/profil_hub_screen.dart:95.
+   Karena itu APK yang bisa dipasang sekarang adalah build debug. Tidak
+   diubah di tahap ini karena menyangkut fitur UI Preview, bukan koneksi.
+
+c. Risiko jaringan kampus: bila access point memakai AP/client isolation,
+   HP tidak bisa menghubungi laptop walau satu Wi-Fi. Cadangan yang tidak
+   butuh perubahan kode:
+     adb reverse tcp:8000 tcp:8000
+     lalu build/run dengan --dart-define=API_BASE_URL=http://127.0.0.1:8000/api
+   (koneksi lewat kabel USB).
+
+=========================================================================
+7. STATUS GIT
+=========================================================================
+Berkas tahap ini:
+  mobile_app/lib/config/api_config.dart
+  mobile_app/android/app/src/main/AndroidManifest.xml
+  mobile_app/android/app/src/debug/AndroidManifest.xml
+  mobile_app/integration_test/live_login_test.dart (baru)
+  tahap3.9.9_login_lan_report.txt (laporan ini)
