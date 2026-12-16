@@ -279,7 +279,7 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
             const DText('Pilih perangkat dulu untuk mengatur ambang batas.',
                 x: 33, y: 780, size: 9.5, color: DColor.danger),
           if (_galat != null)
-            DText(_galat!, x: 33, y: 780, width: 350, size: 9.5,
+            DText(_galat!, x: 33, y: 780, width: 300, size: 9.5,
                 color: DColor.danger),
         ]),
       ),
@@ -288,7 +288,7 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
 
   List<Widget> _kartu(_Spec spec, double y) {
     return [
-      DBox(x: 32, y: y, width: 350, height: 142, radius: 16),
+      DBox(x: 32, y: y, width: 300, height: 142, radius: 16),
       DText(spec.title,
           x: 49, y: y + 16, size: 13, weight: FontWeight.w600,
           color: DColor.cardTitle),
@@ -339,12 +339,18 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
               SizedBox(width: 16),
               Icon(Icons.refresh, size: 16, color: DColor.greenText),
               SizedBox(width: 8),
-              Text('Reset ke Default Tanaman',
-                  style: TextStyle(
-                      fontSize: 11.5,
-                      height: 1,
-                      fontWeight: FontWeight.w600,
-                      color: DColor.greenText)),
+              // Expanded + ellipsis: pada skala teks 1,3/1,5 label ini
+              // melebihi lebar 347 px dan dulu melempar RenderFlex overflow.
+              Expanded(
+                child: Text('Reset ke Default Tanaman',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1,
+                        fontWeight: FontWeight.w600,
+                        color: DColor.greenText)),
+              ),
             ],
           ),
         ),

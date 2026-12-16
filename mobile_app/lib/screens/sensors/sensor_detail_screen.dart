@@ -292,7 +292,7 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
         x: 22,
         y: 142,
         width: 364,
-        height: 135,
+        height: 120,
         radius: 20,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -306,7 +306,7 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
         ),
       ),
       DText('NILAI ${_aktif.label.toUpperCase()} SAAT INI',
-          x: 42, y: 155, size: 8.5, weight: FontWeight.w600,
+          x: 42, y: 145, size: 8.5, weight: FontWeight.w600,
           letterSpacing: 0.6, color: const Color(0xCCFFFFFF)),
       Positioned(
         left: 42,
