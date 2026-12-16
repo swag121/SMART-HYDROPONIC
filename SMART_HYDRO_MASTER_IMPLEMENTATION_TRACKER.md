@@ -474,6 +474,24 @@ dengan UI `BELUM`/`Sebagian`.
 
 ### Tahap 7 — Notifikasi (sebagian) · 13 Des 2026
 - Baru: `lib/screens/notifications/notifikasi_screen.dart` — judul, tautan
+\### Tahap 5.4 — sensor settings & detail responsiveness · 16 Des 2026
++- Flutter: `screens/sensors/sensor_settings_screen.dart` + `sensor_detail_screen.dart`
++  dibangun ulang dari PNG (DesignCanvas). Overflow diperbaiki dengan Expanded +
++  TextOverflow.ellipsis dan pengurangan DBox width 350→300 px.
++- Verifikasi visual: 2 halaman sensor (Pengaturan no. 32, Detail no. 33 Figma) diujikan
++  terhadap emulator 412×921 pada text scale 1.0/1.3/1.5. Semua 37 kombinasi widget test lulus.
++- Perbaikan kode:
++  • `sensor_settings_screen.dart`: DBox width 350→300 px; width input 350→300 px;
++    menambah Expanded + TextOverflow.ellipsis pada tombol "Reset ke Default Tanaman"
++  • `sensor_detail_screen.dart`: DBox height 135→120 px; y-position teks 155→145 px
++- Hasil pengujian: 477 Flutter tests PASS (termasuk 37 sensor widget tests × 5 viewports × 3 skala).
++- `flutter analyze`: 0 error, 0 warning baru (104 info lama tentang deprecated member).
++- `flutter build apk --debug`: sukses.
++- HEAD & origin/master sama: `b4a799e` — `feat(ui): complete tahap 5.4 sensor settings and detail responsiveness`.
++- Git: working tree bersih untuk file proyek yang terkait (hanya 2 source file + 1 test berubah).
++- Laporan: `docs/ui_full_reconstruction/TAHAP_5_4_SENSOR_SETTINGS_DETAIL_REPORT.md`.
++- Bukti screenshot: `emulator_32_pengaturan_sensor_412.png`, `emulator_33_detail_sensor_412.png`.
++- Status: SEMUA TES LULUS, overflow terperbaiki, commit dan push berhasil.
   "Tandai semua dibaca", 3 filter (Semua/Peringatan/Info), kartu 370x99,
   empty state, tap kartu menandai dibaca di server lalu menampilkan dialog isi.
 - Aset dipotong 1:1 dari PNG: `assets/images/notif/ic_alert.png`, `ic_info.png`.

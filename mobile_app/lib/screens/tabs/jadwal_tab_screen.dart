@@ -300,7 +300,7 @@ class JadwalTabScreenState extends State<JadwalTabScreen> {
             width: 55,
             height: 57,
             child: GestureDetector(
-              onTap: () => _openForm(),
+              onTap: () => _openForm(initial: null),
               child: const DecoratedBox(
                 decoration: BoxDecoration(
                   color: DColor.green,
