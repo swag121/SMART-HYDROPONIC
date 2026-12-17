@@ -5,8 +5,16 @@ rem Tidak menyimpan kredensial: semua kredensial dibaca Laravel dari backend\.en
 
 set "MYD=D:\Laragon\bin\mysql\mysql-8.4.3-winx64"
 set "BACKEND=D:\SMART-HYDROPONIC\backend"
+rem PHP dipatok: php di PATH bisa XAMPP 8.2.12 tanpa ekstensi intl -> API 500/503
+set "PHP=D:\Laragon\bin\php\php-8.2.36\php.exe"
 rem pastikan find/timeout memakai versi Windows walau PATH tercemar Git/MSYS
 set "PATH=%SystemRoot%\System32;%SystemRoot%;%PATH%"
+
+if not exist "%PHP%" (
+  echo [GAGAL] php.exe tidak ditemukan: %PHP%
+  echo         Pasang PHP 8.2 x64 di Laragon, atau sesuaikan baris "set PHP=" di script ini.
+  goto :fail
+)
 
 tasklist /FI "IMAGENAME eq laragon.exe" 2>nul | find /I "laragon.exe" >nul
 if not errorlevel 1 (
@@ -35,7 +43,7 @@ if errorlevel 1 (
 
 echo [2/3] Memeriksa database smart_hydroponic lewat Laravel...
 pushd "%BACKEND%"
-php artisan migrate:status >nul 2>"%TEMP%\sh_migrate_err.txt"
+"%PHP%" artisan migrate:status >nul 2>"%TEMP%\sh_migrate_err.txt"
 if errorlevel 1 (
   echo [GAGAL] Laravel tidak bisa memakai database smart_hydroponic:
   type "%TEMP%\sh_migrate_err.txt"
@@ -51,7 +59,7 @@ echo        OK - koneksi database dan migrasi terbaca.
 netstat -ano | findstr ":8000" | findstr "LISTENING" >nul
 if errorlevel 1 (
   echo [3/3] Menyalakan Laravel API di http://0.0.0.0:8000 ...
-  start "SMART HYDROPONIC API" /MIN cmd /c "cd /d "%BACKEND%" && php artisan serve --host=0.0.0.0 --port=8000"
+  start "SMART HYDROPONIC API" /MIN cmd /c "cd /d "%BACKEND%" && "%PHP%" artisan serve --host=0.0.0.0 --port=8000"
   timeout /t 5 /nobreak >nul
 ) else (
   echo [3/3] Laravel API sudah berjalan di port 8000 ^(tidak dijalankan ulang^).

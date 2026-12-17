@@ -11,6 +11,7 @@ $flutterPath = "C:\development\flutter\bin\flutter.bat"
 $projectRoot = "D:\SMART-HYDROPONIC"
 $laravelPath = "D:\SMART-HYDROPONIC\backend"
 $mysqlExe    = "D:\Laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe"
+$phpExe      = "D:\Laragon\bin\php\php-8.2.36\php.exe"   # punya ekstensi intl; php di PATH (XAMPP 8.2.12) tidak
 
 function Test-Port($port) {
     $c = New-Object Net.Sockets.TcpClient
@@ -90,7 +91,7 @@ if (-not (Test-Port 8000)) {
         exit 1
     }
     Write-Host "[INFO] Laravel belum aktif. Start dengan host 0.0.0.0..." -ForegroundColor Yellow
-    Start-Process -FilePath "php" -ArgumentList "artisan","serve","--port=8000","--host=0.0.0.0" `
+    Start-Process -FilePath $phpExe -ArgumentList "artisan","serve","--port=8000","--host=0.0.0.0" `
         -WorkingDirectory $laravelPath -WindowStyle Hidden
     for ($i = 0; $i -lt 10; $i++) {
         Start-Sleep -Seconds 1
