@@ -87,3 +87,23 @@ Tidak ada: AVD dihapus/di-wipe, aplikasi di-uninstall, `flutter clean`, data log
 - Jalur **HP fisik** (`scripts/start_android_hp.ps1`) tidak diubah dan tidak diuji (tidak ada perangkat terhubung).
 - `ANDROID_SDK_ROOT` (C:\development\Android\Sdk) masih berbeda dari `ANDROID_HOME` yang dipakai Flutter. Tidak memengaruhi startup; tidak diubah.
 - Jika emulator gagal boot dalam 240 s, script berhenti dengan pesan jelas (bukan diam-diam) dan aplikasi lama di emulator tetap utuh.
+
+## 7. Temuan tambahan saat penutupan sesi (17 Des, 15:40)
+
+Setelah pengujian selesai, APK **hilang dari emulator** tanpa ada perintah `adb uninstall` dari perbaikan ini.
+
+Penyebab yang terbukti dari logcat: sisa sesi uji integrasi dari sesi sebelumnya (`flutter test integration_test`) masih hidup,
+membangun ulang `build\app\outputs\flutter-apk\app-debug.apk` pukul 15:25 dengan **entrypoint tes**, lalu melepas aplikasi
+dari emulator saat selesai. Aplikasi yang terpasang saat itu menjalankan harness tes (logcat: `AUDIT_LOG`, `All tests passed!`),
+bukan aplikasi asli — layar kosong.
+
+Tindakan: `flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:8000/api` ulang, `adb install -r`, `am start`.
+Sekarang `topResumedActivity=com.example.mobile_app/.MainActivity`, tanpa `AUDIT_LOG`, tangkapan layar 478 KB
+(halaman login) `docs/evidence_login_after_startup_fix.png`.
+
+Pelajaran: penyebab "aplikasi tidak terlihat" punya dua wajah — `flutter run` yang mati, dan sesi `flutter test`/`flutter drive`
+yang melepas aplikasi. Penjagaan mutex + pembersihan `dart.exe` di `start_emulator.ps1` menutup keduanya.
+
+Catatan: data lokal aplikasi (sesi login tersimpan) ikut hilang bersama uninstall tadi. Kode dan database tidak tersentuh;
+pengguna cukup login ulang.
+
