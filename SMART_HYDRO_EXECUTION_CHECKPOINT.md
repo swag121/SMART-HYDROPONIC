@@ -1,6 +1,34 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
-Diperbarui: 16 Desember 2026 (**STARTUP OTOMATIS** — 2 skrip + panduan, diuji pada emulator).
+Diperbarui: 17 Desember 2026 (**PERBAIKAN STARTUP SHORTCUT** — satu klik = emulator + aplikasi tampil).
+
+## PERBAIKAN STARTUP SHORTCUT `SmartHydro Emulator` (17 Des 2026)
+
+Laporan: `docs/LAPORAN_PERBAIKAN_STARTUP_EMULATOR.md` · Bukti layar: `docs/evidence_login_after_startup_fix.png`
+
+- Shortcut `D:\SmartHydro Emulator.lnk` → `powershell -File scripts\start_emulator.ps1`. Diuji **dari shortcut asli**
+  (emulator mati): emulator boot, APK terpasang, `topResumedActivity=com.example.mobile_app/.MainActivity`,
+  OCR layar = halaman login SmartHydro ("Masuk ke SmartHydro", Email/nomor HP, Password, Masuk, Daftar).
+- Akar penyebab "emulator nyala tapi aplikasi tidak terlihat": (a) `flutter run` **resident** tanpa verifikasi —
+  bila prosesnya mati/terkunci, build+instal tidak terjadi dan script tetap dianggap selesai;
+  (b) tidak ada penjagaan satu instance → dua flutter berebut `bin\cache\engine.stamp`;
+  (c) emulator dijalankan `-WindowStyle Minimized`.
+- Perbaikan `scripts/start_emulator.ps1`: mutex `Global\SmartHydroEmulatorStartup` + hentikan sisa `dart.exe`
+  proyek; emulator normal (tidak minimize), tunggu boot 240 s + probe `pm list packages android`;
+  cek API `/api/auth/me` harus 401; cek `ping 10.0.2.2` dari emulator;
+  lalu `flutter build apk --debug` → `adb install -r` → `am start -n com.example.mobile_app/.MainActivity`
+  → verifikasi foreground + `pidof` (gagal = exit 1 dengan pesan jelas). Tidak ada proses flutter tertinggal.
+- `scripts/start_all.ps1`: 94 → 8 baris, mendelegasikan ke `start_emulator.ps1` (satu pintu, tidak ada flutter kedua).
+- Peringatan merah palsu `datadir my.ini BEDA` hilang (normalisasi `\\` → `\` dari `SELECT @@datadir`).
+- Pesan `Failed to create process resource for puid` berasal dari `emulator\lib64\libgfxstream_backend.dll`
+  (backend grafis), bukan Flutter — tidak berbahaya. Peringatan RAM 16384 vs 16004 MiB juga informatif (boot sukses).
+- Uji: (1) cold start via shortcut OK; (2) emulator sudah hidup: 67 s total (Gradle 61,9 s) OK;
+  (3) klik kedua saat startup: keluar 0 s dengan pesan "sudah berjalan"; (4) `start_all.ps1` OK (Gradle 21,4 s).
+- Tidak ada AVD dihapus/di-wipe, aplikasi tidak di-uninstall, data login utuh, tanpa `flutter clean`,
+  MySQL/datadir tidak diubah.
+- Belum/risiko: hot reload harus manual `flutter run`; tiap startup build Gradle ±20–60 s;
+  dua proses `mysqld.exe` (PID 16032 & 14192) masih ada dan **belum diputuskan** pemilik proyek;
+  jalur HP fisik tidak diuji.
 
 ## STARTUP OTOMATIS — SCRIPTS + PANDUAN (21:00)
 
@@ -51,7 +79,58 @@ BELUM diuji, bukan berhasil.
   tersedia, jadi uji integrasi nyata ditandai BLOCKED (tidak memalsukan login).
 - Sesi berikutnya: Tahap 5.3 = notifikasi (39/40/41) + dialog kontrol pompa (42), lalu Pengaturan/Detail
   Sensor (32/33) setelah diputuskan pintu masuknya; sisa UI-SCALE-002 32 layar.
+## TAHAP 5.6-B — VERIFIKASI EMULATOR 5 DESAIN (17 Des 2026)
 
+- Baseline: HEAD = origin/master = `e1fb09b`; working tree bersih sebelum mulai (2 dokumen checkpoint
+  sudah modifikasi lokal dari sesi 5.6-A, tidak ditimpa).
+- Koreksi checkpoint: laporan 5.6-A mengklaim verifikasi emulator & screenshot yang tidak ada
+  (`evidence/tahap5_6/` dulu tidak berisi apa pun, `flutter test` tidak dijalankan). Status di
+  laporan itu karena itu tidak dipakai sebagai bukti; lihat laporan 5.6-B bagian B.
+- Diperbaiki: `UI-NAV-PREVIEW-001` — entri 55 galeri `builder: null`, kini `BottomNavPreview`
+  (`lib/widgets/bottom_nav_bar.dart`), entri katalog memakai builder itu.
+- Diuji di emulator `emulator-5554` (1080x2400 @420 = 411x914 dp): 40, 43, 44, 54, 55 —
+  screenshot nyata di `docs/ui_full_reconstruction/evidence/tahap5_6/`.
+- Tes: `flutter test` **480 lulus** (477 + 1 regresi 5.6-B + 2 fixture K4), `flutter analyze lib test
+  integration_test` 0 error / 0 warning / 105 info.
+- Status matriks (55): PASS 55 (50 live + 5 fixture) · IN_PROGRESS 0 · NOT TESTED 0 · BLOCKED 0.
+- Kelompok 2 (sesi nyata, jalur navigasi): 21 Laporan Panen, 22 Riwayat Aktivitas, 35 Kebun Saya
+  (kosong), 40 Notifikasi, 43 Edit Profil → PASS. Backend `0.0.0.0:8000` terbukti terjangkau dari
+  emulator (`nc 10.0.2.2 8000` → 401); `Connection refused` Kelompok 1 hanya sesaat. Kode tidak diubah.
+- Kelompok 3: DB dibaca saja (users 1; devices/plants/harvests/notifications/readings/logs/schedules 0).
+  37 Tambah Tanaman PASS (jangkar ≤1,8 dp, CTA 718,8 vs 720 dp, back OK); 33 Detail Sensor PASS
+  struktur (nilai/grafik kosong); 34/36/38 NOT TESTED karena butuh data nyata. Loop uji responsif
+  diperluas ke 8 ukuran × 3 skala (53 layar) — `flutter test` 478 lulus.
+- Kelompok 4: audit commit `41729d9` (scripts startup + laporan; tanpa kredensial; author & committer
+  akbar, 17 Des 11:12:37 +0800; bukan bukti siapa yang menjalankan). 41 Perangkat Notifikasi PASS live
+  (≤2 dp). 34/36/38/39/42 PASS via fixture `test/tahap5_6_k4_fixture_test.dart` (6 ukuran × 3 skala)
+  — LIVE DATA NOT TESTED.
+- Tahap 5.6-C: 5 layar (#18, #19, #20, #33, #41) diukur ulang: ≤2 dp kecuali "Jadwal baru" −4,6 dp;
+  **tidak ada kode diubah**. `nc 10.0.2.2 8000` dari emulator → 401, jadi Laravel bind `127.0.0.1`
+  tetap terjangkau lewat emulator — catatan risiko `--host` di Kelompok 4 dinyatakan **salah/koreksi**.
+  Warna, radius, weight, kontras BELUM TERVERIFIKASI. Laporan: `TAHAP_5_6_C_UI_PRECISION_REPORT.md`.
+- Kelompok 1 perbaikan presisi (18, 19, 33, 35, 40): `inkSoft #A6B0A7→#809088`, token
+  `bannerTitle #236348` + `bannerBody #7B9487`, dan 4 koreksi `y` teks (Δ terbesar 5,8 dp → 0,1 dp).
+  Metode warna diperbaiki: ukur tangkapan 1080 asli, bukan hasil resize (resize membuat teks
+  30–35 luminance lebih gelap). Laporan: `TAHAP_5_6_C_GROUP1_PRECISION_FIX_REPORT.md`.
+- Kelompok 2 (41, 43, 44, 22, 21): label field #43/#44 `muted #718178 → label #50675C` (desain
+  #536B60, Δ24 → Δ4; kontras 4,11 → 6,11:1), token `sectionLabel #6B7280` untuk RINGKASAN (#21)
+  dan JENIS NOTIFIKASI/JAM TENANG (#41), "Jaga Keamanan Akun" #203D31 → #24523D, kartu Keamanan
+  Akun y757 → 760. Kode: 5 berkas. Laporan: `TAHAP_5_6_C_GROUP2_PRECISION_FIX_REPORT.md`.
+- Kelompok 3 (20, 38, 49, 50, 54): audit token `DColor`. Temuan: `muted #718178` dipakai untuk 4
+  peran (label field / body / label bagian / link) → akar selisih warna. 20 titik diperbaiki di 4
+  berkas, 0 token global diubah: #49 "Jaringan tersedia" muted→ink (Δ73→Δ2), 5× muted→body,
+  #50 3 butir body→ink (Δ62→Δ2), "APA YANG BARU"→#398580, catatan→#936C24, #20 judul→#2F7651
+  (Δ45), #54 5 aksen hijau/label. #38 tidak diubah (0 notifikasi di DB). Teks scale emulator
+  1,3/1,5: 0 overflow. Laporan: `TAHAP_5_6_C_GROUP3_PRECISION_FIX_REPORT.md`.
+- Backend hanya dibaca: `POST /api/devices/{id}/control` ada (`routes/api.php:66`) dan diuji
+  `DeviceControlTest` (202 `pending`); ESP32 tidak terhubung → relay belum terverifikasi.
+- Belum di-commit. Berikutnya: audit presisi lanjutan (warna/radius/weight/kontras) dan data uji nyata.
+- Laporan: `docs/ui_full_reconstruction/TAHAP_5_6_B_UI_VERIFICATION_REPORT.md`.
+
+## TAHAP 5.6-A — KOREKSI AUDIT 55 DESAIN (16 Des 2026)
+
+Laporan lama `docs/ui_full_reconstruction/TAHAP_5_6_FINAL_UI_AUDIT_REPORT.md` hanya dokumen:
+tidak ada screenshot maupun `flutter test` baru. Klaim statusnya dikoreksi di Tahap 5.6-B.
 
 
 ## TAHAP 4 — PERANGKAT & ONBOARDING (08:05)

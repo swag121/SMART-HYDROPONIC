@@ -45,6 +45,20 @@ function Test-Database {
 
 Write-Host "=== START EMULATOR & FLUTTER (SmartHydro) ===" -ForegroundColor Cyan
 
+# 0. Satu instance saja: dua flutter/gradle sekaligus membuat flutter.bat gagal senyap
+#    (lock bin\cache\engine.stamp) sehingga emulator jalan tapi aplikasi tidak pernah dipasang.
+$mutex = New-Object System.Threading.Mutex($false, "Global\SmartHydroEmulatorStartup")
+if (-not $mutex.WaitOne(0)) {
+    Write-Host "[INFO] Startup SmartHydro sudah berjalan di jendela lain. Keluar tanpa menjalankan flutter kedua." -ForegroundColor Yellow
+    exit 0
+}
+$sisa = Get-CimInstance Win32_Process -Filter "Name='dart.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like "*SMART-HYDROPONIC*" }
+foreach ($p in $sisa) {
+    Write-Host "[INFO] Menghentikan sisa flutter run (PID $($p.ProcessId)) yang memegang lock flutter." -ForegroundColor Yellow
+    Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+}
+
 # 1. MySQL + database
 Write-Host "[CEK] MySQL dan database..."
 if (-not (Get-Process -Name "mysqld" -ErrorAction SilentlyContinue)) {
@@ -73,7 +87,7 @@ if (Test-Path $myIni) {
     $iniLine = Get-Content $myIni | Where-Object { $_ -match "^\s*datadir\s*=" } | Select-Object -First 1
     if ($iniLine) {
         $iniDir = ($iniLine -replace "^\s*datadir\s*=\s*", "").Trim().Trim('"').Replace("/", "\").TrimEnd("\")
-        $liveDir = $db.Datadir.Replace("/", "\").TrimEnd("\")
+        $liveDir = $db.Datadir.Replace("\\", "\").Replace("/", "\").TrimEnd("\")
         if ($iniDir -and ($liveDir -ne $iniDir)) {
             Write-Host "[PERINGATAN KONFIGURASI] datadir di my.ini BEDA dengan datadir MySQL yang aktif." -ForegroundColor Red
             Write-Host "  my.ini   : $iniDir" -ForegroundColor Yellow
@@ -106,7 +120,15 @@ if (-not (Test-Port 8000)) {
     Write-Host "[GAGAL] Laravel tidak aktif di port 8000. Startup dihentikan." -ForegroundColor Red
     exit 1
 }
-Write-Host "[OK] Laravel aktif di port 8000." -ForegroundColor Green
+try {
+    $api = Invoke-WebRequest -Uri "http://127.0.0.1:8000/api/auth/me" -UseBasicParsing -TimeoutSec 10
+    $apiCode = [int]$api.StatusCode
+} catch { $apiCode = [int]$_.Exception.Response.StatusCode }
+if ($apiCode -ne 401) {
+    Write-Host "[GAGAL] API /api/auth/me balas $apiCode (harus 401 tanpa token). Periksa PHP intl & artisan serve." -ForegroundColor Red
+    exit 1
+}
+Write-Host "[OK] Laravel aktif di port 8000, API menjawab (401 tanpa token = benar)." -ForegroundColor Green
 
 # 3. Emulator Android
 Write-Host "[CEK] Emulator Android..."
@@ -125,10 +147,10 @@ if (-not ($online | Where-Object { $_ -like "*$emulatorId*" })) {
     }
     if ($avdName) {
         Write-Host "[INFO] Menjalankan AVD '$avdName'..." -ForegroundColor Yellow
-        Start-Process -FilePath $emulatorExe -ArgumentList "-avd",$avdName -WindowStyle Minimized
-        Write-Host "[INFO] Menunggu emulator boot (maks 180 detik)..." -ForegroundColor Yellow
+        Start-Process -FilePath $emulatorExe -ArgumentList "-avd",$avdName
+        Write-Host "[INFO] Menunggu emulator boot (maks 240 detik)..." -ForegroundColor Yellow
         $booted = $false
-        for ($i = 0; $i -lt 90; $i++) {
+        for ($i = 0; $i -lt 120; $i++) {
             Start-Sleep -Seconds 2
             $devs = (& $adbPath devices) | Where-Object { $_ -like "*$emulatorId*device*" }
             if ($devs) {
@@ -141,6 +163,11 @@ if (-not ($online | Where-Object { $_ -like "*$emulatorId*" })) {
             Write-Host "  Buka Android Studio > Device Manager, jalankan AVD manual, lalu ulangi skrip." -ForegroundColor Yellow
             exit 1
         }
+        # boot_completed bisa lebih awal dari package manager; install akan gagal kalau belum siap
+        for ($i = 0; $i -lt 30; $i++) {
+            if ((& $adbPath -s $emulatorId shell pm list packages android 2>$null) -match "package:android") { break }
+            Start-Sleep -Seconds 1
+        }
     } else {
         Write-Host "[GAGAL] Tidak ada AVD yang bisa dijalankan." -ForegroundColor Red
         Write-Host "  Buat/jalankan AVD lewat Android Studio Device Manager, lalu ulangi skrip." -ForegroundColor Yellow
@@ -148,6 +175,9 @@ if (-not ($online | Where-Object { $_ -like "*$emulatorId*" })) {
     }
 }
 Write-Host "[OK] Emulator $emulatorId online." -ForegroundColor Green
+if (-not ((& $adbPath -s $emulatorId shell ping -c1 -W2 10.0.2.2 2>&1) -match "1 received")) {
+    Write-Host "[PERINGATAN] Emulator tidak bisa ping host 10.0.2.2 - aplikasi mungkin gagal akses API." -ForegroundColor Yellow
+}
 
 # 4. Flutter
 if (-not (Test-Path $flutterPath)) {
@@ -155,5 +185,41 @@ if (-not (Test-Path $flutterPath)) {
     exit 1
 }
 Write-Host "[FLUTTER] API_BASE_URL=$apiBaseUrl" -ForegroundColor Cyan
-Set-Location (Join-Path $projectRoot "mobile_app")
-& $flutterPath run -d $emulatorId --dart-define="API_BASE_URL=$apiBaseUrl"
+$appDir  = Join-Path $projectRoot "mobile_app"
+$apkPath = Join-Path $appDir "build\app\outputs\flutter-apk\app-debug.apk"
+$appId   = "com.example.mobile_app"
+Set-Location $appDir
+
+# Build + install + launch eksplisit (bukan `flutter run` resident):
+# satu kali klik selesai, tidak ada proses flutter kedua yang tertinggal.
+& $flutterPath build apk --debug --dart-define="API_BASE_URL=$apiBaseUrl" 2>&1 | Select-Object -Last 3
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $apkPath)) {
+    Write-Host "[GAGAL] Build APK gagal. Startup dihentikan (aplikasi lama di emulator TIDAK dihapus)." -ForegroundColor Red
+    exit 1
+}
+Write-Host "[OK] APK siap: $apkPath" -ForegroundColor Green
+
+# -r = reinstall tanpa menghapus data/login aplikasi
+$inst = & $adbPath -s $emulatorId install -r $apkPath 2>&1
+if (($inst -join " ") -notmatch "Success") {
+    Write-Host "[GAGAL] Instalasi APK gagal: $($inst -join ' ')" -ForegroundColor Red
+    exit 1
+}
+Write-Host "[OK] APK terpasang (data aplikasi dipertahankan)." -ForegroundColor Green
+
+& $adbPath -s $emulatorId shell am start -n "$appId/.MainActivity" 2>&1 | Out-Null
+
+# Verifikasi: aplikasi benar-benar di depan layar, bukan hanya terpasang
+$tampil = $false
+for ($i = 0; $i -lt 30; $i++) {
+    Start-Sleep -Seconds 1
+    $top = (& $adbPath -s $emulatorId shell dumpsys activity activities 2>$null) | Select-String -Pattern "topResumedActivity.*$appId"
+    if ($top -and (& $adbPath -s $emulatorId shell pidof $appId 2>$null)) { $tampil = $true; break }
+}
+if (-not $tampil) {
+    Write-Host "[GAGAL] Aplikasi tidak tampil di depan layar. Cek: adb -s $emulatorId logcat -d | Select-String mobile_app" -ForegroundColor Red
+    exit 1
+}
+Write-Host "[OK] Aplikasi SmartHydro berjalan di depan layar emulator." -ForegroundColor Green
+Write-Host "SMART HYDROPONIC SIAP. Halaman login tampil di emulator." -ForegroundColor Cyan
+Write-Host "Untuk hot reload saat ngoding: flutter run -d $emulatorId --dart-define=API_BASE_URL=$apiBaseUrl" -ForegroundColor DarkGray
