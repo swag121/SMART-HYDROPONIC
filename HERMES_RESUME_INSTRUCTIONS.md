@@ -26,7 +26,7 @@ Dibuat: 16 Desember 2026, 08:35 · untuk melanjutkan setelah sesi Hermes ditutup
   `feat(ui): complete tahap 4 device onboarding precision`
   (hash final lihat `git log -1`; status push dicatat di bagian 10 laporan Tahap 4).
 
-## 3. Tahap yang sudah selesai
+## 5. Tahap yang sudah selesai (termasih PARTIAL: 5.6-A koreksi audit 55 desain)
 
 | Tahap | Isi | Status |
 |---|---|---|
@@ -34,7 +34,7 @@ Dibuat: 16 Desember 2026, 08:35 · untuk melanjutkan setelah sesi Hermes ditutup
 | 2 | Presisi Autentikasi + batas skala `DesignCanvas` 1,0 | SELESAI & di-commit (`30ddcba`) |
 | 3 | Reflow Registrasi, wordmark splash, login ±6 px, verifikasi Beranda/Kebun | SELESAI & di-commit (`c4a7976`) |
 | 4 | Perangkat & Onboarding: entri 24, status kartu, tautan dekat nav bar, onboarding | SELESAI (commit checkpoint ini) |
-| 5 | Belum dimulai | — |
+| 5 | Tahap 5.6-A: Koreksi audit 55 desain (verifikasi emulator, audit backend) | PARTIAL (35 PASS, 1 BLOCKED, 5 IN_PROGRESS, 14 NOT TESTED) |
 
 ## 4. Perubahan yang belum di-commit (isi Tahap 4)
 
@@ -144,3 +144,23 @@ AUDIT_OUT="D:/SMART-HYDROPONIC/visual_check/tahapN_emu" flutter drive \
   --driver=test_driver/audit_driver.dart --target=integration_test/audit_capture_test.dart \
   -d emulator-5554 --no-enable-impeller --dart-define=ONLY=02,08,10
 ```
+
+## 9. Startup otomatis SmartHydro — status per 17 Des 2026, 18:25
+
+Satu pintu: `scripts/start_emulator.ps1`. Shortcut `C:\Users\ASUS\OneDrive\Desktop\SmartHydro Emulator.lnk`
+(plus salinan `D:\SmartHydro Emulator.lnk`) menunjuk ke skrip itu. `start_all.ps1` mendelegasikan ke skrip yang sama.
+
+Urutan skrip: mutex satu instance → bersihkan sisa `flutter run` proyek ini (+ peringatan sesi `flutter test`/`drive`)
+→ cek MySQL :3306 + database `smart_hydroponic` (read-only) → cek PHP `D:\Laragon\bin\php\php-8.2.36\php.exe` + intl
+→ pastikan Laravel :8000 (start otomatis, wajib `/api/auth/me` = 401) → pastikan `emulator-5554` (boot cepat, fallback
+boot dingin `-no-snapshot-load`) → cek paket via ADB (sudah ada = tidak build ulang; belum = `build apk` + `install -r`)
+→ `am start -S -W` → verifikasi `topResumedActivity` + `pidof`.
+
+Waktu nyata terukur: 4 s (emulator hidup), 8 s (Laravel mati), 12 s (emulator mati, boot cepat berhasil).
+Kalau boot cepat macet (pernah terjadi: `offline` >10 menit), skrip menutup emulator lalu boot dingin ~50-60 s.
+
+Yang belum bisa diverifikasi tanpa izin: cabang APK belum terpasang, halaman login tanpa sesi (butuh logout),
+cabang MySQL mati (dilarang restart MySQL). Detail: `docs/LAPORAN_PERBAIKAN_STARTUP_EMULATOR.md` §9.
+
+Belum di-commit (sengaja, pekerjaan UI Tahap 5.6): `mobile_app/lib/**`, `mobile_app/test/ui_preview_test.dart`,
+`SMART_HYDRO_55_UI_VERIFICATION_MATRIX.md`, `SMART_HYDRO_MASTER_IMPLEMENTATION_TRACKER.md`.

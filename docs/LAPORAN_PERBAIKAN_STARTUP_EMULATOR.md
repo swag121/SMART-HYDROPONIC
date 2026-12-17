@@ -107,3 +107,135 @@ yang melepas aplikasi. Penjagaan mutex + pembersihan `dart.exe` di `start_emulat
 Catatan: data lokal aplikasi (sesi login tersimpan) ikut hilang bersama uninstall tadi. Kode dan database tidak tersentuh;
 pengguna cukup login ulang.
 
+## 8. Putaran 2 — audit ulang & penyesuaian (17 Des, 16:05)
+
+Permintaan: cukup klik dua kali shortcut, aplikasi harus benar-benar tampil; periksa paket lewat ADB dulu dan
+utamakan membuka aplikasi yang sudah terpasang.
+
+### Yang diaudit ulang (hasil nyata)
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `adb devices` / `sys.boot_completed` | `emulator-5554 device`, `boot_completed=1` |
+| `flutter devices` | `sdk gphone64 x86 64 (mobile) • emulator-5554 • android-x64 • Android 17 (API 37)` |
+| Paket aplikasi (`pm list packages`) | `package:com.example.mobile_app` ada — **APK tidak hilang** |
+| `dumpsys package` | `versionName=1.0.0`, `firstInstallTime 15:37:54`, `lastUpdateTime 15:49:39` |
+| PHP yang dipakai Laravel | `D:\Laragon\bin\php\php-8.2.36\php.exe artisan serve --host=127.0.0.1` (+ proses `-S 127.0.0.1:8000` anaknya) — **bukan** PHP XAMPP |
+| Apakah skrip berhenti setelah membuka emulator | Tidak; skrip lanjut ke pemasangan/pembukaan aplikasi (log tercatat) |
+| Proses flutter ganda | tidak ada `dart.exe`/`flutter` saat startup dijalankan |
+| Layar saat audit | **Galeri 55 desain** (route debug di dalam aplikasi) masih di depan — sisa task dari sesi sebelumnya, bukan halaman aplikasi |
+
+### Akar penyebab tambahan yang ditemukan
+
+1. `am start` tanpa `-S` **mewarisi task lama**: aplikasi dibuka tetapi yang tampil layar terakhir
+   (galeri preview), sehingga terlihat seperti "aplikasi tidak muncul".
+2. Skrip selalu `flutter build apk` walau APK sudah terpasang (buang waktu 20–60 s dan tidak perlu).
+
+### Perubahan pada `scripts/start_emulator.ps1` (putaran 2)
+
+- Cek paket lewat ADB lebih dulu (`pm list packages com.example.mobile_app`):
+  - **terpasang** → tidak build ulang, langsung buka (data login tetap);
+  - **belum** → `flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:8000/api` → `adb install -r` → buka.
+- Peluncuran memakai `am start -S -W`: task bersih, tidak mewarisi galeri/tab lama.
+- Verifikasi tetap: `topResumedActivity` = `com.example.mobile_app` **dan** `pidof` mengembalikan PID.
+
+### Hasil uji putaran 2
+
+| # | Skenario | Hasil |
+|---|---|---|
+| 1 | Emulator hidup + APK terpasang, jalankan skrip | **10 s** selesai: `[OK] APK sudah terpasang ... tidak build ulang`, aplikasi di depan layar |
+| 2 | Klik dua kali **shortcut Desktop** saat emulator mati | Emulator boot (`boot_completed=1`), aplikasi di depan layar dalam **±8 s** (resume snapshot quickboot) |
+| 3 | Bukti layar setelah uji #2 | OCR `docs/evidence_startup_cold_via_shortcut.png`: "Beranda", "Selamat datang di SmartHydro", "Belum ada perangkat", "Tambah Perangkat", tab Beranda/Kontrol/Jadwal/Statistik/Profil |
+| 4 | Bukti halaman login | `docs/evidence_login_after_startup_fix.png` (15:45, saat APK baru dipasang tanpa sesi): "Masuk ke SmartHydro", "Email atau nomor HP", "Password", "Masuk", "Lupa password?", "Daftar" |
+
+Catatan penting: emulator sekarang **punya sesi login tersimpan**, jadi aplikasi langsung membuka **Beranda**
+(setelah `install -r` dua kali, sesi tidak hilang — bukti `install -r` memang mempertahankan data).
+Halaman login muncul bila belum ada sesi (mis. instalasi baru) atau setelah pengguna menekan Keluar di Profil.
+Sesi sengaja **tidak** dihapus karena aturan melarang menghapus data login tanpa izin.
+
+### Shortcut
+
+- `D:\SmartHydro Emulator.lnk` (dipakai skrip ini) dan salinannya
+  `C:\Users\ASUS\OneDrive\Desktop\SmartHydro Emulator.lnk` — keduanya menunjuk skrip yang sama.
+
+### Sisa risiko putaran 2
+
+- Cabang "APK belum terpasang" **belum dijalankan ulang** pada putaran ini karena meng-uninstall aplikasi akan
+  menghapus data login tanpa izin. Perintah di dalamnya (`build apk`, `install -r`, `am start -S`) adalah perintah
+  yang sama yang berhasil pada 15:44–15:45.
+- Verifikasi halaman login memakai OCR (WinRT) karena model vision tidak tersedia di sesi ini.
+
+## 9. Putaran 3 — melanjutkan setelah sesi terputus (17 Des, 18:05–18:25)
+
+Sesi sebelumnya tertutup saat menulis bagian Putaran 2. Kondisi awal saat dilanjutkan:
+
+- `git status`: HEAD `95de7cd` = `origin/master`. Perubahan belum di-commit: `scripts/start_emulator.ps1`
+  (isi Putaran 2: cek paket via ADB + `am start -S -W`), laporan ini (§8), checkpoint, resume instructions,
+  plus berkas UI Tahap 5.6 (tidak disentuh pada putaran ini).
+- **Putaran 2 ternyata sudah diterapkan** (skrip + laporan) → tidak diulang.
+- Lingkungan: MySQL jalan (2 `mysqld`, port 3306 dipegang PID 20208), Laravel :8000 (PHP 8.2.36),
+  emulator **mati**, shortcut Desktop ada dan targetnya benar.
+- `dart.exe` yang hidup (5 proses) semuanya tooling Android Studio (`daemon`, `language-server`,
+  `devtools`), **bukan** `flutter run` proyek ini → tidak dibunuh (aturan: jangan matikan proses pekerjaan lain).
+
+### Temuan baru (kegagalan nyata, bukan teori)
+
+Menjalankan skrip saat emulator mati pada 17:58: emulator **hidup tapi tamu tidak pernah boot** —
+`adb devices` menampilkan `emulator-5554 offline` selama lebih dari 10 menit (`sys.boot_completed` tidak
+pernah bisa dibaca), qemu memakan 485 s CPU. Penyebab: resume snapshot cepat-boot (`fastboot.forceFastBoot=yes`)
+macet; `snapshot.trace` menulis `load_succeeded` tetapi tamu tidak lanjut. Skrip lama berhenti di batas
+240 s dengan pesan `[GAGAL] Emulator tidak selesai boot...` — jelas, tetapi aplikasi tetap tidak tampil.
+
+Verifikasi penyebab: emulator ditutup (`adb emu kill`, tidak ada wipe) lalu dijalankan
+`emulator.exe -avd Medium_Phone_API_37.0 -no-snapshot-load` → boot normal, `boot_completed=1`,
+**paket tetap terpasang** (`firstInstallTime=2026-12-17 15:37:54` tidak berubah).
+
+### Perubahan kode putaran 3 (`scripts/start_emulator.ps1`)
+
+| Tambahan | Alasan |
+|---|---|
+| `Wait-EmulatorBoot($timeout)` | Satu tempat menunggu boot; mengembalikan `$false` bila device tertahan `offline` > 45 s (macet) atau timeout — bukan hanya menunggu 240 s |
+| Fallback boot dingin | Bila cepat-boot macet: `adb emu kill` → start ulang `-no-snapshot-load` (maks 300 s). Data/aplikasi di AVD tidak dihapus |
+| Cek PHP + `extension_loaded('intl')` | Sebelumnya intl hanya diuji tidak langsung lewat 401; sekarang ada pesan gagal eksplisit (intl mati = endpoint data 503) |
+| Peringatan sesi `flutter test`/`drive` | Sesi itu yang melepas aplikasi dari emulator pada 17 Des 15:40. Tidak dibunuh otomatis (bisa milik pekerjaan lain), hanya diperingatkan |
+| Pesan akhir diperbaiki | "halaman login tampil" → "aplikasi tampil (login bila belum ada sesi, beranda bila sudah login)" |
+
+### Hasil uji nyata putaran 3
+
+| # | Skenario | Hasil |
+|---|---|---|
+| A | Emulator mati → jalankan skrip | 17:58 **GAGAL** (boot cepat macet >10 menit, lihat temuan di atas). Setelah fallback boot dingin ditambahkan, boot dingin manual berhasil |
+| B | Emulator hidup + APK terpasang | **4 s**, `EXIT=0`, `topResumedActivity=com.example.mobile_app/.MainActivity`, `pidof`=4071 |
+| C | **Klik dua kali shortcut Desktop saat emulator mati** | `emulator-5554` online **t=12 s** dan aplikasi di depan layar **t=12 s** (resume snapshot kali ini berhasil) |
+| D | Klik kedua saat startup berjalan | Instance ke-2 keluar: `[INFO] Startup SmartHydro sudah berjalan di jendela lain...` |
+| E | Aplikasi di belakang (Home ditekan) → jalankan skrip | 4 s, aplikasi kembali ke depan (`t316`) |
+| F | Laravel dimatikan (PID 4948 & 15644) → jalankan skrip | 8 s: `[INFO] Laravel belum aktif, start di background...` → `[OK] Laravel aktif... 401` → aplikasi tampil |
+| G | Layar setelah uji C & B | OCR `docs/evidence_round3_cold_shortcut.png` & `docs/evidence_round3_warm.png`: "Beranda", "Selamat datang di SmartHydro", "Belum ada perangkat", "Hubungkan perangkat SmartHydroponik pertamamu", "+ Tambah Perangkat", "Tambah Tanaman Manual", tab Beranda/Kontrol/Jadwal/Statistik/Profil — **tidak ada angka sensor palsu** |
+| H | Jaringan dari dalam emulator | `GET /api/auth/me` via `toybox nc 10.0.2.2:8000` → **401**, `X-Powered-By: PHP/8.2.36` |
+| I | Endpoint login dari dalam emulator (kredensial sengaja salah) | `POST /api/auth/login` → **422** + `X-RateLimit-Limit: 6` — jalur login terjangkau, bukan 503/timeout |
+| J | Proses ganda | 1 × `qemu-system-x86_64`, 1 × `emulator.exe`, 0 `dart.exe` milik proyek (dihitung dengan `Get-CimInstance` filter `SMART-HYDROPONIC`/`flutter_tools.snapshot run`) |
+| K | Crash / data palsu di log | `logcat -b crash` kosong; hitungan `FATAL EXCEPTION` + `AUDIT_LOG` = **0**; satu-satunya warning = `InputDispatcher channel ... closed` (efek `am start -S`, normal) |
+| L | Data aplikasi | `firstInstallTime=15:37:54`, `lastUpdateTime=15:49:39` tetap sama sepanjang putaran ini; tidak ada `adb uninstall`, tidak ada wipe |
+
+### Yang BELUM diuji (butuh izin karena menghapus data)
+
+- Cabang **"APK belum terpasang"** (`flutter build apk --debug` → `install -r`): menguji butuh meng-uninstall
+  aplikasi lebih dulu = menghapus sesi login. Perintahnya sama dengan yang berhasil 15:44–15:45.
+- **Fallback boot dingin otomatis** di dalam skrip: pemicunya (snapshot macet) muncul hari ini tetapi tidak
+  bisa dibuat ulang dengan sengaja. Yang terbukti: boot dingin manual berhasil dan fungsi tunggu mengenali
+  kondisi `offline`.
+- **Halaman login** saat sesi kosong: butuh logout (menghapus sesi). Bukti lama tetap berlaku:
+  `docs/evidence_login_after_fix.png`.
+- Cabang **MySQL mati**: dilarang merestart MySQL tanpa izin.
+
+### Shortcut Desktop (diperiksa, tidak diubah)
+
+| Berkas | Target | Status |
+|---|---|---|
+| `C:\Users\ASUS\OneDrive\Desktop\SmartHydro Emulator.lnk` | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\SMART-HYDROPONIC\scripts\start_emulator.ps1"` | benar, dipakai uji C |
+| `D:\SmartHydro Emulator.lnk` | sama | benar (salinan) |
+
+Tidak ada shortcut duplikat baru; `C:\Users\ASUS\Desktop\…` tidak ada (Desktop asli = OneDrive). Tidak butuh Administrator.
+
+
+

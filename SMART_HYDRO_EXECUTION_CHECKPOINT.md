@@ -122,6 +122,13 @@ BELUM diuji, bukan berhasil.
   #50 3 butir body→ink (Δ62→Δ2), "APA YANG BARU"→#398580, catatan→#936C24, #20 judul→#2F7651
   (Δ45), #54 5 aksen hijau/label. #38 tidak diubah (0 notifikasi di DB). Teks scale emulator
   1,3/1,5: 0 overflow. Laporan: `TAHAP_5_6_C_GROUP3_PRECISION_FIX_REPORT.md`.
+- Kelompok 4 (49, 54, 37, 32, 29): audit token peran. Kesimpulan: token semantik yang diusulkan sudah
+  ada (`label` #50675C, `body` #63766F, `sectionLabel` #6B7280, `AppColors.inkLink` #398580); 0 token
+  baru dibuat. Diperbaiki pemakaian `muted` di 5 layar: #49 label kartu y330→337 & nilai y348→354,
+  #37 catatan #809088→#97A59C, #32 judul y65→72 & catatan #B3BBB3→#77867C, #29 eyebrow→#398580 (×3),
+  "n dari 3"→body (×3), "Jaringan tersedia"→ink, "Pindai ulang"→#398580. #54 TIDAK diubah: PNG
+  390x844 vs app 412x921 tidak berskala seragam → posisi tidak sah diukur. Teks scale 1,3/1,5 emulator
+  0 overflow. Laporan: `TAHAP_5_6_C_GROUP4_PRECISION_FIX_REPORT.md`.
 - Backend hanya dibaca: `POST /api/devices/{id}/control` ada (`routes/api.php:66`) dan diuji
   `DeviceControlTest` (202 `pending`); ESP32 tidak terhubung → relay belum terverifikasi.
 - Belum di-commit. Berikutnya: audit presisi lanjutan (warna/radius/weight/kontras) dan data uji nyata.
@@ -833,3 +840,23 @@ Catatan sesi: cadangan checkpoint B4 disimpan di
 - Laporan: `docs/ui_full_reconstruction/TAHAP_5_4_SENSOR_SETTINGS_DETAIL_REPORT.md`.
 - Bukti screenshot: `emulator_32_pengaturan_sensor_412.png`, `emulator_33_detail_sensor_412.png`.
 - Status: SEMUA TES LULUS, overflow terperbaiki, commit dan push berhasil.
+
+## Startup emulator — putaran 3 (lanjutan sesi terputus) · 17 Des 2026, 18:25
+
+- TARGET: klik dua kali `C:\Users\ASUS\OneDrive\Desktop\SmartHydro Emulator.lnk` → MySQL/database dicek (read-only),
+  Laravel otomatis, emulator dijalankan/ditunggu, aplikasi SmartHydro di depan layar. **Tercapai dan diuji nyata.**
+- Putaran 2 dari sesi sebelumnya sudah diterapkan (tidak diulang).
+- Kegagalan nyata yang ditemukan: resume snapshot cepat-boot AVD `Medium_Phone_API_37.0` macet —
+  `emulator-5554 offline` >10 menit, tamu tidak boot. Ditutup dengan `adb emu kill` lalu boot dingin
+  (`-no-snapshot-load`); paket + data aplikasi tetap utuh.
+- Perubahan `scripts/start_emulator.ps1`: fungsi `Wait-EmulatorBoot` (mengenali `offline` >45 s sebagai macet),
+  fallback boot dingin, cek `extension_loaded('intl')` di PHP 8.2.36, peringatan bila ada sesi `flutter test`/`drive`.
+- Uji nyata: emulator hidup + APK terpasang **4 s**; klik shortcut saat emulator mati → aplikasi depan layar **12 s**;
+  klik kedua → keluar via mutex; Laravel dimatikan → skrip menyalakannya kembali (8 s); dari dalam emulator
+  `GET /api/auth/me` → 401 (`PHP/8.2.36`) dan `POST /api/auth/login` → 422.
+- Bukti: `docs/evidence_round3_cold_shortcut.png`, `docs/evidence_round3_warm.png`,
+  `docs/evidence_round3_after_laravel_restart.png` (OCR: Beranda, "Belum ada perangkat", tab bar; tanpa data sensor palsu).
+- Tidak dilakukan: uninstall, wipe data AVD, `migrate:fresh`, restart MySQL, logout, perubahan UI/Figma.
+  Belum diuji: cabang "APK belum terpasang", fallback boot dingin otomatis, halaman login tanpa sesi (butuh logout), cabang MySQL mati.
+- Laporan: `docs/LAPORAN_PERBAIKAN_STARTUP_EMULATOR.md` §9.
+- Catatan: berkas UI Tahap 5.6 (`mobile_app/lib/...`) tetap **belum di-commit** dan tidak disentuh pada putaran ini.
