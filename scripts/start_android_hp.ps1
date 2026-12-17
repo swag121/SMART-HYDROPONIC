@@ -6,12 +6,12 @@
 # ATURAN KEAMANAN: tidak restart MySQL, tidak ubah datadir, tidak membuat/hapus database.
 # Jalankan:  powershell -ExecutionPolicy Bypass -File scripts\start_android_hp.ps1
 
-$adbPath     = "C:\Users\ASUS\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+$adbPath     = "C:\development\android-sdk\platform-tools\adb.exe"
 $flutterPath = "C:\development\flutter\bin\flutter.bat"
-$projectRoot = "D:\SMART-HYDROPONIC"
-$laravelPath = "D:\SMART-HYDROPONIC\backend"
-$mysqlExe    = "D:\Laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe"
-$phpExe      = "D:\Laragon\bin\php\php-8.2.36\php.exe"   # punya ekstensi intl; php di PATH (XAMPP 8.2.12) tidak
+$projectRoot = Split-Path -Parent $PSScriptRoot
+$laravelPath = Join-Path $projectRoot "backend"
+$mysqlExe    = "C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysql.exe"   # satu-satunya yang punya mysqld.exe; datadir berisi smart_hydroponic
+$phpExe      = "C:\laragon\bin\php\php-8.4.24-nts-Win32-vs17-x64\php.exe"  # punya ekstensi intl; php 8.3 di Laragon memblokir intl
 
 function Test-Port($port) {
     $c = New-Object Net.Sockets.TcpClient
@@ -66,7 +66,7 @@ Write-Host "[OK] MySQL jalan. Database '$($db.Database)' tersedia." -ForegroundC
 Write-Host "     datadir aktif: $($db.Datadir)" -ForegroundColor DarkGray
 
 # 1b. Bandingkan datadir aktif dengan my.ini (read-only)
-$myIni = "D:\Laragon\bin\mysql\mysql-8.4.3-winx64\my.ini"
+$myIni = "C:\laragon\bin\mysql\mysql-8.0.30-winx64\my.ini"
 if (Test-Path $myIni) {
     $iniLine = Get-Content $myIni | Where-Object { $_ -match "^\s*datadir\s*=" } | Select-Object -First 1
     if ($iniLine) {
@@ -110,11 +110,11 @@ $localIP = $null
 $candidates = @()
 try {
     $candidates = [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() |
-        Where-Object { $_.OperationalStatus -eq 'Up' -and $_.NetworkInterfaceType -notin @('Loopback','Tunnel') } |
+        Where-Object { $_.OperationalStatus -eq 'Up' -and $_.NetworkInterfaceType -notin @('Loopback','Tunnel') -and $_.Name -notmatch 'VirtualBox|VMware|Hyper-V|vEthernet' } |
         ForEach-Object { $_.GetIPProperties().UnicastAddresses } |
         Where-Object { $_.Address.AddressFamily -eq 'InterNetwork' } |
         ForEach-Object { $_.Address.IPAddressToString } |
-        Where-Object { $_ -notlike "169.254.*" -and $_ -notlike "127.*" }
+        Where-Object { $_ -notlike "169.254.*" -and $_ -notlike "127.*" -and $_ -notlike "192.168.56.*" }
 } catch { }
 if (-not $candidates) {
     Write-Host "[GAGAL] Tidak menemukan IPv4 LAN di laptop. Sambungkan Wi-Fi/LAN lalu ulangi." -ForegroundColor Red
@@ -182,6 +182,11 @@ if (-not (Test-Path $flutterPath)) {
     Write-Host "[GAGAL] flutter.bat tidak ditemukan: $flutterPath" -ForegroundColor Red
     exit 1
 }
+# Env SDK ini dipakai Flutter & Gradle build Android (JDK 17 = syarat AGP proyek ini)
+$env:ANDROID_HOME = "C:\development\android-sdk"
+$env:ANDROID_SDK_ROOT = "C:\development\android-sdk"
+$env:JAVA_HOME = "C:\development\jdk-17"
+$env:Path = "C:\development\flutter\bin;C:\development\android-sdk\platform-tools;C:\development\jdk-17\bin;$env:Path"
 $apiBaseUrl = "http://${localIP}:8000/api"
 Write-Host "[FLUTTER] API_BASE_URL=$apiBaseUrl (IP nyata, bukan 10.0.2.2)" -ForegroundColor Cyan
 Set-Location (Join-Path $projectRoot "mobile_app")
