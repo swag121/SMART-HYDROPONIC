@@ -1,5 +1,37 @@
 # SMART HYDRO — EXECUTION CHECKPOINT
 
+Diperbarui: 30 Desember 2026 (**TAHAP 5.6** — ESP32 nyata online ke Laravel/MySQL + Wi-Fi diperbaiki).
+
+## TAHAP 5.6 — INTEGRASI ESP32 NYATA (30 Des 2026)
+
+Laporan: `docs/ui_full_reconstruction/TAHAP_5_6_INTEGRASI_ESP32_REPORT.md`
+
+- **ESP32 (COM11) tersambung ke backend**: serial menunjukkan `[WIFI] Terhubung,
+  IP=10.219.39.200`, `[NTP] Waktu tersinkron`, `[HB] OK`, `[SENSOR] Terkirim HTTP 201`
+  (pH 3,8358 / TDS 306,47). DB: `devices.status=online`, `last_seen=2026-12-30 15:59:14`,
+  `sensor_readings` id 1400–1402; `temperature` masih `NULL` (DS18B20 tidak terbaca).
+- **Bug Wi-Fi**: SSID hotspot sebenarnya `"vivo "` (spasi di belakang, 5 karakter);
+  `netsh` menampilkan `vivo` ter-trim. `secrets.h` (ter-ignore) diarahkan ke `"vivo "`
+  dan `API_BASE_URL=http://10.219.39.234:8000/api` (IP LAN hotspot saat ini).
+- `connectWifi()` diberi fallback keamanan WPA2 → WPA3 (hotspot `vivo` WPA3-Personal).
+- Verifikasi: `php artisan test` **171 lulus / 700 asersi** (DB tes
+  `smart_hydroponic_test`; DB asli 8 user, 1 device tidak tersentuh); `flutter analyze`
+  0 error/0 warning (103 info); `flutter test` **486 lulus**; `pio run` sukses
+  (RAM 16,1 %, Flash 85,7 %); APK debug terpasang, `MainActivity` fokus, 0 crash.
+- **Git**: 4 commit lalu rebase di atas `origin/master` (`9e8efa9`) tanpa konflik:
+  `5b1d45e` (api: nutrisi_on/off, TDS 10000, guard migrasi) → `dca2c91` (app: layar
+  data nyata, bottom nav, ikon adaptif, 9 tes baru) → `290298d` (firmware + monitor
+  HTML) → `b4ceaf7` (scripts path mesin lokal C:\laragon). Push ke `origin/master`.
+- `firmware/backup/` (biner 4 MB) di-ignore lewat `firmware/.gitignore`.
+- Terbuka: IP LAN hotspot berubah-ubah (setiap pindah jaringan → perbarui
+  `secrets.h` + flash); suhu DS18B20 `NULL`; pH 3,83; flow sensor belum dikirim;
+  relay_state belum dilaporkan; dispatcher jadwal backend belum ada; HP fisik
+  `unauthorized` (uji HP fisik belum dilakukan); kirim laporan ke ChatGPT
+  (`docs/HANDOFF_CHATGPT_DRAFT.md`) masih menunggu tinjauan pengguna.
+- Catatan sesi: MySQL `C:\laragon\...` dinyalakan manual untuk tes; Laravel
+  `artisan serve --host=0.0.0.0 --port=8000` dan emulator `Medium_Phone_API_37.0`
+  dipakai saat verifikasi.
+
 Diperbarui: 17 Desember 2026 (**PERBAIKAN STARTUP SHORTCUT** — satu klik = emulator + aplikasi tampil).
 
 ## PERBAIKAN STARTUP SHORTCUT `SmartHydro Emulator` (17 Des 2026)
