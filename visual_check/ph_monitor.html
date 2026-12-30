@@ -1,0 +1,288 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartHydro — Live Monitoring pH</title>
+<style>
+  :root {
+    --bg: #0b1a14;
+    --card: #11261d;
+    --border: #1d3b2e;
+    --text: #e6f2ec;
+    --muted: #7fa996;
+    --green: #22c98a;
+    --amber: #f5b942;
+    --red: #ef5a4c;
+    --cyan: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text); padding: 18px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 720px; }
+  .hdr { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 10px; }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: .4px; }
+  .brand span { color: var(--green); }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(34,201,138,.12); color: var(--green);
+    border: 1px solid rgba(34,201,138,.35);
+    padding: 5px 11px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .hero {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px 20px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .hero .lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .hero .val { font-size: 56px; font-weight: 800; line-height: 1; color: var(--cyan); }
+  .hero .val small { font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .stat { text-align: right; font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .stat strong { color: var(--text); font-size: 14px; }
+  .chip {
+    display: inline-block; padding: 3px 9px; border-radius: 8px;
+    font-size: 11px; font-weight: 700; margin-top: 6px;
+  }
+  .chip.warn { background: rgba(245,185,66,.14); color: var(--amber); border: 1px solid rgba(245,185,66,.35); }
+  .chip.ok { background: rgba(34,201,138,.14); color: var(--green); border: 1px solid rgba(34,201,138,.35); }
+  .chip.bad { background: rgba(239,90,76,.14); color: var(--red); border: 1px solid rgba(239,90,76,.35); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .5px;
+    text-transform: uppercase; margin-bottom: 12px; }
+  canvas { width: 100%; height: 260px; display: block; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .statbox { background: rgba(255,255,255,.03); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; }
+  .statbox .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .statbox .v { font-size: 19px; font-weight: 800; margin-top: 3px; }
+  .foot { font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px; line-height: 1.6; }
+  @media (max-width: 480px) { .stats { grid-template-columns: repeat(2, 1fr); } .hero .val { font-size: 44px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div>
+      <div class="brand">Smart<span>Hydro</span></div>
+      <div class="sub">Live Monitoring pH Air — ESP32 → Laravel</div>
+    </div>
+    <div class="pill" id="connPill"><span class="dot"></span><span id="connText">ONLINE</span></div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div class="lbl">pH Air Terbaru</div>
+      <div class="val" id="phNow">--<small>pH</small></div>
+      <div class="chip warn" id="phChip">memuat…</div>
+    </div>
+    <div class="stat">
+      <div>Perangkat: <strong id="devName">–</strong></div>
+      <div>Pembaruan terakhir: <strong id="lastSeen">–</strong></div>
+      <div>Total sampel: <strong id="sampleCount">–</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tren pH — 300 sampel terakhir</h2>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Ringkasan</h2>
+    <div class="stats">
+      <div class="statbox"><div class="k">Min</div><div class="v" id="stMin" style="color:var(--green)">–</div></div>
+      <div class="statbox"><div class="k">Maks</div><div class="v" id="stMax" style="color:var(--red)">–</div></div>
+      <div class="statbox"><div class="k">Rata-rata</div><div class="v" id="stAvg" style="color:var(--cyan)">–</div></div>
+      <div class="statbox"><div class="k">Terakhir</div><div class="v" id="stLast">–</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Rentang ideal hidroponik umum: pH 5.5–6.5 · Sensor pH (D34) ESP32 · Waktu tampil UTC+7<br>
+    <span id="genAt"></span>
+  </div>
+</div>
+
+<script id="data" type="application/json">{"device":{"name":"SmartHydro Kebun 1","status":"online","last_seen":"2026-12-18T12:02:57+00:00"},"generated_at":"2026-12-18T12:02:59+00:00","readings":[{"t":"2026-12-18T08:58:55+00:00","ph":8.21,"tds":58.49},{"t":"2026-12-18T08:59:29+00:00","ph":8.29,"tds":58.49},{"t":"2026-12-18T09:00:02+00:00","ph":8.37,"tds":58.49},{"t":"2026-12-18T09:00:35+00:00","ph":8.44,"tds":58.49},{"t":"2026-12-18T09:01:08+00:00","ph":8.49,"tds":58.49},{"t":"2026-12-18T09:01:42+00:00","ph":8.54,"tds":58.49},{"t":"2026-12-18T09:02:15+00:00","ph":8.57,"tds":58.49},{"t":"2026-12-18T09:02:48+00:00","ph":8.61,"tds":58.49},{"t":"2026-12-18T09:03:20+00:00","ph":8.63,"tds":58.49},{"t":"2026-12-18T09:03:54+00:00","ph":8.66,"tds":58.49},{"t":"2026-12-18T09:04:26+00:00","ph":8.69,"tds":58.49},{"t":"2026-12-18T09:04:59+00:00","ph":8.72,"tds":58.49},{"t":"2026-12-18T09:05:32+00:00","ph":8.73,"tds":58.49},{"t":"2026-12-18T09:06:05+00:00","ph":8.75,"tds":58.49},{"t":"2026-12-18T09:06:39+00:00","ph":8.76,"tds":58.49},{"t":"2026-12-18T09:07:12+00:00","ph":8.77,"tds":58.49},{"t":"2026-12-18T09:07:45+00:00","ph":8.76,"tds":58.49},{"t":"2026-12-18T09:08:18+00:00","ph":8.77,"tds":58.49},{"t":"2026-12-18T09:08:51+00:00","ph":8.82,"tds":58.49},{"t":"2026-12-18T09:09:24+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:09:57+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:10:31+00:00","ph":8.82,"tds":58.49},{"t":"2026-12-18T09:11:04+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:11:37+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:12:10+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:12:44+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:13:17+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:13:51+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:14:24+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:14:57+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:15:30+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:16:03+00:00","ph":8.82,"tds":58.49},{"t":"2026-12-18T09:16:36+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:17:09+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:17:42+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:18:15+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:18:48+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:19:21+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:19:55+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:20:28+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:21:01+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:21:34+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:22:08+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:22:41+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:23:15+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:23:48+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:24:21+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:24:54+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:25:27+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:26:00+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:26:36+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:26:47+00:00","ph":8.87,"tds":58.49},{"t":"2026-12-18T09:27:20+00:00","ph":8.87,"tds":58.49},{"t":"2026-12-18T09:27:53+00:00","ph":8.86,"tds":58.49},{"t":"2026-12-18T09:28:26+00:00","ph":8.87,"tds":58.49},{"t":"2026-12-18T09:28:59+00:00","ph":8.86,"tds":58.49},{"t":"2026-12-18T09:29:32+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:30:05+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:30:38+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:31:11+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:31:44+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:32:18+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T09:32:51+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T09:33:24+00:00","ph":8.82,"tds":58.49},{"t":"2026-12-18T09:33:57+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:34:30+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:35:03+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:35:37+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:36:12+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:36:46+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:37:19+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:37:52+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:38:26+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:38:59+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:39:20+00:00","ph":8.55,"tds":58.49},{"t":"2026-12-18T09:39:53+00:00","ph":8.6,"tds":58.49},{"t":"2026-12-18T09:40:26+00:00","ph":8.66,"tds":58.49},{"t":"2026-12-18T09:40:59+00:00","ph":8.69,"tds":58.49},{"t":"2026-12-18T09:41:32+00:00","ph":8.73,"tds":58.49},{"t":"2026-12-18T09:42:05+00:00","ph":8.76,"tds":58.49},{"t":"2026-12-18T09:42:38+00:00","ph":8.77,"tds":58.49},{"t":"2026-12-18T09:43:11+00:00","ph":8.79,"tds":58.49},{"t":"2026-12-18T09:43:44+00:00","ph":8.81,"tds":58.49},{"t":"2026-12-18T09:44:17+00:00","ph":8.86,"tds":58.49},{"t":"2026-12-18T09:44:50+00:00","ph":8.86,"tds":58.49},{"t":"2026-12-18T09:45:24+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T09:45:57+00:00","ph":8.97,"tds":58.49},{"t":"2026-12-18T09:46:29+00:00","ph":9.1,"tds":58.49},{"t":"2026-12-18T09:47:02+00:00","ph":9.25,"tds":58.49},{"t":"2026-12-18T09:47:35+00:00","ph":9.33,"tds":58.49},{"t":"2026-12-18T09:48:08+00:00","ph":9.37,"tds":58.49},{"t":"2026-12-18T09:48:42+00:00","ph":9.38,"tds":58.49},{"t":"2026-12-18T09:49:15+00:00","ph":9.46,"tds":58.49},{"t":"2026-12-18T09:49:48+00:00","ph":9.52,"tds":58.49},{"t":"2026-12-18T09:50:21+00:00","ph":9.59,"tds":58.49},{"t":"2026-12-18T09:50:55+00:00","ph":9.56,"tds":58.49},{"t":"2026-12-18T09:51:28+00:00","ph":9.58,"tds":58.49},{"t":"2026-12-18T09:52:04+00:00","ph":9.62,"tds":58.49},{"t":"2026-12-18T09:52:37+00:00","ph":9.69,"tds":58.49},{"t":"2026-12-18T09:53:10+00:00","ph":9.69,"tds":58.49},{"t":"2026-12-18T09:53:43+00:00","ph":9.67,"tds":58.49},{"t":"2026-12-18T09:54:16+00:00","ph":9.75,"tds":58.49},{"t":"2026-12-18T09:54:50+00:00","ph":9.83,"tds":58.49},{"t":"2026-12-18T09:55:23+00:00","ph":9.85,"tds":58.49},{"t":"2026-12-18T09:55:56+00:00","ph":9.82,"tds":58.49},{"t":"2026-12-18T09:56:29+00:00","ph":9.77,"tds":58.49},{"t":"2026-12-18T09:57:02+00:00","ph":9.76,"tds":58.49},{"t":"2026-12-18T09:57:35+00:00","ph":9.78,"tds":58.49},{"t":"2026-12-18T09:58:08+00:00","ph":9.86,"tds":58.49},{"t":"2026-12-18T09:58:41+00:00","ph":9.91,"tds":58.49},{"t":"2026-12-18T09:59:14+00:00","ph":9.88,"tds":58.49},{"t":"2026-12-18T09:59:48+00:00","ph":9.91,"tds":58.49},{"t":"2026-12-18T10:00:21+00:00","ph":9.91,"tds":58.49},{"t":"2026-12-18T10:00:54+00:00","ph":9.91,"tds":58.49},{"t":"2026-12-18T10:01:28+00:00","ph":9.88,"tds":58.49},{"t":"2026-12-18T10:02:01+00:00","ph":9.95,"tds":58.49},{"t":"2026-12-18T10:02:35+00:00","ph":9.99,"tds":58.49},{"t":"2026-12-18T10:03:08+00:00","ph":9.97,"tds":58.49},{"t":"2026-12-18T10:03:41+00:00","ph":10.01,"tds":58.49},{"t":"2026-12-18T10:04:14+00:00","ph":10.01,"tds":58.49},{"t":"2026-12-18T10:04:48+00:00","ph":10.05,"tds":58.49},{"t":"2026-12-18T10:05:22+00:00","ph":10.08,"tds":58.49},{"t":"2026-12-18T10:05:55+00:00","ph":10.09,"tds":58.49},{"t":"2026-12-18T10:06:28+00:00","ph":10.13,"tds":58.49},{"t":"2026-12-18T10:07:01+00:00","ph":10.05,"tds":58.49},{"t":"2026-12-18T10:07:34+00:00","ph":10.06,"tds":58.49},{"t":"2026-12-18T10:08:07+00:00","ph":10.09,"tds":58.49},{"t":"2026-12-18T10:08:39+00:00","ph":10.1,"tds":58.49},{"t":"2026-12-18T10:09:12+00:00","ph":10.15,"tds":58.49},{"t":"2026-12-18T10:09:45+00:00","ph":10.13,"tds":58.49},{"t":"2026-12-18T10:10:19+00:00","ph":10.16,"tds":58.49},{"t":"2026-12-18T10:10:52+00:00","ph":10.14,"tds":58.49},{"t":"2026-12-18T10:11:24+00:00","ph":10.1,"tds":58.49},{"t":"2026-12-18T10:11:58+00:00","ph":10.1,"tds":58.49},{"t":"2026-12-18T10:12:31+00:00","ph":10.12,"tds":58.49},{"t":"2026-12-18T10:13:04+00:00","ph":10.29,"tds":58.49},{"t":"2026-12-18T10:13:37+00:00","ph":10.37,"tds":58.49},{"t":"2026-12-18T10:14:09+00:00","ph":10.5,"tds":58.49},{"t":"2026-12-18T10:14:43+00:00","ph":10.66,"tds":58.49},{"t":"2026-12-18T10:15:15+00:00","ph":10.69,"tds":58.49},{"t":"2026-12-18T10:15:48+00:00","ph":10.73,"tds":58.49},{"t":"2026-12-18T10:16:21+00:00","ph":10.74,"tds":58.49},{"t":"2026-12-18T10:16:54+00:00","ph":10.8,"tds":58.49},{"t":"2026-12-18T10:17:27+00:00","ph":10.79,"tds":58.49},{"t":"2026-12-18T10:18:01+00:00","ph":10.51,"tds":58.49},{"t":"2026-12-18T10:18:34+00:00","ph":10.31,"tds":58.49},{"t":"2026-12-18T10:18:53+00:00","ph":9.23,"tds":58.49},{"t":"2026-12-18T10:19:26+00:00","ph":9.26,"tds":58.49},{"t":"2026-12-18T10:19:53+00:00","ph":9.33,"tds":58.49},{"t":"2026-12-18T10:20:26+00:00","ph":9.33,"tds":58.49},{"t":"2026-12-18T10:21:02+00:00","ph":9.34,"tds":58.49},{"t":"2026-12-18T10:21:36+00:00","ph":9.35,"tds":58.49},{"t":"2026-12-18T10:22:08+00:00","ph":9.32,"tds":58.49},{"t":"2026-12-18T10:22:41+00:00","ph":9.35,"tds":58.49},{"t":"2026-12-18T10:23:14+00:00","ph":9.32,"tds":58.49},{"t":"2026-12-18T10:23:48+00:00","ph":9.38,"tds":58.49},{"t":"2026-12-18T10:24:21+00:00","ph":9.37,"tds":58.49},{"t":"2026-12-18T10:24:54+00:00","ph":9.39,"tds":58.49},{"t":"2026-12-18T10:25:27+00:00","ph":9.36,"tds":58.49},{"t":"2026-12-18T10:26:01+00:00","ph":9.36,"tds":58.49},{"t":"2026-12-18T10:26:34+00:00","ph":9.39,"tds":58.49},{"t":"2026-12-18T10:27:07+00:00","ph":9.4,"tds":58.49},{"t":"2026-12-18T10:27:39+00:00","ph":9.38,"tds":58.49},{"t":"2026-12-18T10:28:13+00:00","ph":9.41,"tds":58.49},{"t":"2026-12-18T10:28:46+00:00","ph":9.46,"tds":58.49},{"t":"2026-12-18T10:29:19+00:00","ph":9.46,"tds":58.49},{"t":"2026-12-18T10:29:58+00:00","ph":9.46,"tds":58.49},{"t":"2026-12-18T10:30:31+00:00","ph":9.43,"tds":58.49},{"t":"2026-12-18T10:31:05+00:00","ph":9.41,"tds":58.49},{"t":"2026-12-18T10:31:38+00:00","ph":9.35,"tds":58.49},{"t":"2026-12-18T10:32:11+00:00","ph":9.33,"tds":58.49},{"t":"2026-12-18T10:32:44+00:00","ph":9.3,"tds":58.49},{"t":"2026-12-18T10:33:17+00:00","ph":9.33,"tds":58.49},{"t":"2026-12-18T10:33:50+00:00","ph":9.34,"tds":58.49},{"t":"2026-12-18T10:34:23+00:00","ph":9.36,"tds":58.49},{"t":"2026-12-18T10:34:56+00:00","ph":9.38,"tds":58.49},{"t":"2026-12-18T10:35:29+00:00","ph":9.36,"tds":58.49},{"t":"2026-12-18T10:36:02+00:00","ph":9.34,"tds":58.49},{"t":"2026-12-18T10:36:35+00:00","ph":9.33,"tds":58.49},{"t":"2026-12-18T10:37:08+00:00","ph":9.34,"tds":58.49},{"t":"2026-12-18T10:37:41+00:00","ph":9.42,"tds":58.49},{"t":"2026-12-18T10:58:29+00:00","ph":9.43,"tds":58.49},{"t":"2026-12-18T10:59:03+00:00","ph":9.35,"tds":58.49},{"t":"2026-12-18T10:59:35+00:00","ph":9.28,"tds":58.49},{"t":"2026-12-18T11:00:08+00:00","ph":9.2,"tds":58.49},{"t":"2026-12-18T11:00:42+00:00","ph":9.14,"tds":58.49},{"t":"2026-12-18T11:01:16+00:00","ph":9.13,"tds":58.49},{"t":"2026-12-18T11:01:49+00:00","ph":9.13,"tds":58.49},{"t":"2026-12-18T11:02:22+00:00","ph":9.12,"tds":58.49},{"t":"2026-12-18T11:02:55+00:00","ph":9.08,"tds":58.49},{"t":"2026-12-18T11:03:29+00:00","ph":9.07,"tds":58.49},{"t":"2026-12-18T11:04:01+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:04:35+00:00","ph":9.06,"tds":58.49},{"t":"2026-12-18T11:05:08+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:05:41+00:00","ph":9.03,"tds":58.49},{"t":"2026-12-18T11:06:14+00:00","ph":9.03,"tds":58.49},{"t":"2026-12-18T11:06:47+00:00","ph":9.03,"tds":58.49},{"t":"2026-12-18T11:07:20+00:00","ph":8.99,"tds":58.49},{"t":"2026-12-18T11:07:54+00:00","ph":9,"tds":58.49},{"t":"2026-12-18T11:08:27+00:00","ph":8.99,"tds":58.49},{"t":"2026-12-18T11:09:01+00:00","ph":8.97,"tds":58.49},{"t":"2026-12-18T11:09:34+00:00","ph":8.98,"tds":58.49},{"t":"2026-12-18T11:10:07+00:00","ph":8.95,"tds":58.49},{"t":"2026-12-18T11:10:41+00:00","ph":8.98,"tds":58.49},{"t":"2026-12-18T11:11:13+00:00","ph":8.96,"tds":58.49},{"t":"2026-12-18T11:11:47+00:00","ph":8.95,"tds":58.49},{"t":"2026-12-18T11:12:20+00:00","ph":8.92,"tds":58.49},{"t":"2026-12-18T11:12:53+00:00","ph":8.91,"tds":58.49},{"t":"2026-12-18T11:15:51+00:00","ph":8.5,"tds":58.49},{"t":"2026-12-18T11:16:24+00:00","ph":8.56,"tds":58.49},{"t":"2026-12-18T11:16:57+00:00","ph":8.62,"tds":58.49},{"t":"2026-12-18T11:17:30+00:00","ph":8.64,"tds":58.49},{"t":"2026-12-18T11:18:04+00:00","ph":8.69,"tds":58.49},{"t":"2026-12-18T11:18:37+00:00","ph":8.69,"tds":58.49},{"t":"2026-12-18T11:19:12+00:00","ph":8.76,"tds":58.49},{"t":"2026-12-18T11:19:46+00:00","ph":8.79,"tds":58.49},{"t":"2026-12-18T11:20:20+00:00","ph":8.83,"tds":58.49},{"t":"2026-12-18T11:20:53+00:00","ph":8.84,"tds":58.49},{"t":"2026-12-18T11:21:27+00:00","ph":8.85,"tds":58.49},{"t":"2026-12-18T11:21:54+00:00","ph":9.07,"tds":58.49},{"t":"2026-12-18T11:22:28+00:00","ph":9.07,"tds":58.49},{"t":"2026-12-18T11:23:00+00:00","ph":9.06,"tds":58.49},{"t":"2026-12-18T11:23:34+00:00","ph":9.06,"tds":58.49},{"t":"2026-12-18T11:24:08+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:24:42+00:00","ph":9.03,"tds":58.49},{"t":"2026-12-18T11:25:17+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:25:50+00:00","ph":9.06,"tds":58.49},{"t":"2026-12-18T11:26:24+00:00","ph":9.03,"tds":58.49},{"t":"2026-12-18T11:26:57+00:00","ph":9.04,"tds":58.49},{"t":"2026-12-18T11:27:31+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:28:05+00:00","ph":9.04,"tds":58.49},{"t":"2026-12-18T11:28:38+00:00","ph":9.02,"tds":58.49},{"t":"2026-12-18T11:29:12+00:00","ph":9.04,"tds":58.49},{"t":"2026-12-18T11:29:45+00:00","ph":9.04,"tds":58.49},{"t":"2026-12-18T11:30:18+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:30:55+00:00","ph":9.06,"tds":58.49},{"t":"2026-12-18T11:31:28+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:32:03+00:00","ph":9.04,"tds":58.49},{"t":"2026-12-18T11:32:36+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:33:09+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:33:43+00:00","ph":9.07,"tds":58.49},{"t":"2026-12-18T11:34:16+00:00","ph":9.07,"tds":58.49},{"t":"2026-12-18T11:34:51+00:00","ph":9.06,"tds":58.49},{"t":"2026-12-18T11:35:25+00:00","ph":9.06,"tds":58.49},{"t":"2026-12-18T11:35:58+00:00","ph":9.05,"tds":58.49},{"t":"2026-12-18T11:36:32+00:00","ph":9.06,"tds":58.49},{"t":"2026-12-18T11:37:04+00:00","ph":9.09,"tds":58.49},{"t":"2026-12-18T11:37:37+00:00","ph":9.1,"tds":58.49},{"t":"2026-12-18T11:38:10+00:00","ph":9.11,"tds":58.49},{"t":"2026-12-18T11:38:43+00:00","ph":9.11,"tds":58.49},{"t":"2026-12-18T11:39:16+00:00","ph":9.1,"tds":58.49},{"t":"2026-12-18T11:39:50+00:00","ph":9.34,"tds":58.49},{"t":"2026-12-18T11:40:25+00:00","ph":9.28,"tds":58.49},{"t":"2026-12-18T11:40:58+00:00","ph":9.23,"tds":58.49},{"t":"2026-12-18T11:41:32+00:00","ph":9.2,"tds":58.49},{"t":"2026-12-18T11:42:04+00:00","ph":9.95,"tds":58.49},{"t":"2026-12-18T11:42:38+00:00","ph":9.79,"tds":58.49},{"t":"2026-12-18T11:43:12+00:00","ph":9.68,"tds":58.49},{"t":"2026-12-18T11:43:48+00:00","ph":9.56,"tds":58.49},{"t":"2026-12-18T11:44:21+00:00","ph":9.48,"tds":58.49},{"t":"2026-12-18T11:44:54+00:00","ph":9.41,"tds":58.49},{"t":"2026-12-18T11:45:27+00:00","ph":9.36,"tds":58.49},{"t":"2026-12-18T11:46:00+00:00","ph":9.35,"tds":58.49},{"t":"2026-12-18T11:46:33+00:00","ph":9.31,"tds":58.49},{"t":"2026-12-18T11:47:07+00:00","ph":9.27,"tds":58.49},{"t":"2026-12-18T11:47:40+00:00","ph":9.25,"tds":58.49},{"t":"2026-12-18T11:48:13+00:00","ph":9.25,"tds":58.49},{"t":"2026-12-18T11:48:47+00:00","ph":9.23,"tds":58.49},{"t":"2026-12-18T11:49:19+00:00","ph":9.22,"tds":58.49},{"t":"2026-12-18T11:49:52+00:00","ph":9.22,"tds":58.49},{"t":"2026-12-18T11:50:26+00:00","ph":9.21,"tds":58.49},{"t":"2026-12-18T11:51:00+00:00","ph":9.2,"tds":58.49},{"t":"2026-12-18T11:51:33+00:00","ph":9.19,"tds":58.49},{"t":"2026-12-18T11:52:08+00:00","ph":9.19,"tds":58.49},{"t":"2026-12-18T11:52:42+00:00","ph":9.19,"tds":58.49},{"t":"2026-12-18T11:53:15+00:00","ph":9.19,"tds":58.49},{"t":"2026-12-18T11:54:06+00:00","ph":5.93,"tds":58.49},{"t":"2026-12-18T11:54:39+00:00","ph":5.94,"tds":58.49},{"t":"2026-12-18T11:55:12+00:00","ph":5.95,"tds":58.49},{"t":"2026-12-18T11:55:45+00:00","ph":5.94,"tds":58.49},{"t":"2026-12-18T11:56:17+00:00","ph":5.95,"tds":58.49},{"t":"2026-12-18T11:56:50+00:00","ph":5.95,"tds":58.49},{"t":"2026-12-18T11:57:23+00:00","ph":5.95,"tds":58.49},{"t":"2026-12-18T11:57:56+00:00","ph":5.96,"tds":58.49},{"t":"2026-12-18T11:58:30+00:00","ph":5.96,"tds":58.49},{"t":"2026-12-18T11:59:03+00:00","ph":5.96,"tds":58.49},{"t":"2026-12-18T11:59:36+00:00","ph":5.96,"tds":58.49},{"t":"2026-12-18T12:00:09+00:00","ph":5.95,"tds":58.49},{"t":"2026-12-18T12:00:42+00:00","ph":5.93,"tds":58.49},{"t":"2026-12-18T12:01:15+00:00","ph":5.93,"tds":58.49},{"t":"2026-12-18T12:01:43+00:00","ph":5.95,"tds":58.49},{"t":"2026-12-18T12:01:51+00:00","ph":5.93,"tds":58.49},{"t":"2026-12-18T12:01:59+00:00","ph":5.93,"tds":58.49},{"t":"2026-12-18T12:02:07+00:00","ph":5.92,"tds":58.49},{"t":"2026-12-18T12:02:15+00:00","ph":5.92,"tds":58.49},{"t":"2026-12-18T12:02:24+00:00","ph":5.91,"tds":58.49},{"t":"2026-12-18T12:02:32+00:00","ph":5.92,"tds":58.49},{"t":"2026-12-18T12:02:41+00:00","ph":5.92,"tds":58.49},{"t":"2026-12-18T12:02:49+00:00","ph":5.93,"tds":58.49},{"t":"2026-12-18T12:02:57+00:00","ph":5.93,"tds":58.49}]}</script>
+<script>
+(function () {
+  const payload = JSON.parse(document.getElementById('data').textContent);
+  const readings = (payload.readings || []).filter(r => r.ph !== null && r.ph !== undefined);
+  const device = payload.device || {};
+
+  const fmtWib = (iso) => {
+    if (!iso) return '–';
+    const d = new Date(iso);
+    if (isNaN(d)) return '–';
+    return d.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' }) +
+      ' WIB';
+  };
+  const fmtWibDate = (iso) => {
+    if (!iso) return '–';
+    const d = new Date(iso);
+    if (isNaN(d)) return '–';
+    return d.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+  };
+
+  document.getElementById('devName').textContent = device.name || '–';
+  document.getElementById('lastSeen').textContent = device.last_seen ? fmtWib(device.last_seen) : '–';
+  document.getElementById('sampleCount').textContent = readings.length;
+  document.getElementById('genAt').textContent = 'Data diambil ' + fmtWibDate(payload.generated_at);
+
+  if (readings.length === 0) {
+    document.getElementById('chart').parentElement.innerHTML = '<h2>Tren pH</h2><div style="color:var(--muted);font-size:13px">Belum ada data pH.</div>';
+    return;
+  }
+
+  const phs = readings.map(r => r.ph);
+  const last = phs[phs.length - 1];
+  const min = Math.min(...phs);
+  const max = Math.max(...phs);
+  const avg = phs.reduce((a, b) => a + b, 0) / phs.length;
+
+  const phNow = document.getElementById('phNow');
+  phNow.innerHTML = last.toFixed(2) + '<small>pH</small>';
+
+  const chip = document.getElementById('phChip');
+  if (last >= 5.5 && last <= 6.5) {
+    chip.textContent = 'Dalam rentang ideal (5.5–6.5)';
+    chip.className = 'chip ok';
+  } else if (last > 6.5) {
+    chip.textContent = 'Terlalu basa (> 6.5)';
+    chip.className = 'chip warn';
+  } else {
+    chip.textContent = 'Terlalu asam (< 5.5)';
+    chip.className = 'chip bad';
+  }
+
+  document.getElementById('stMin').textContent = min.toFixed(2);
+  document.getElementById('stMax').textContent = max.toFixed(2);
+  document.getElementById('stAvg').textContent = avg.toFixed(2);
+  document.getElementById('stLast').textContent = last.toFixed(2);
+
+  const pill = document.getElementById('connPill');
+  const connText = document.getElementById('connText');
+  const online = (device.status || '').toLowerCase() === 'online';
+  connText.textContent = online ? 'ONLINE' : 'OFFLINE';
+  if (!online) {
+    pill.style.background = 'rgba(239,90,76,.12)';
+    pill.style.color = 'var(--red)';
+    pill.style.borderColor = 'rgba(239,90,76,.35)';
+    pill.querySelector('.dot').style.background = 'var(--red)';
+  }
+
+  // ---- Canvas line chart ----
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+
+  function draw() {
+    const rect = canvas.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 42, padR = 14, padT = 14, padB = 28;
+    const cw = W - padL - padR, ch = H - padT - padB;
+
+    const yMinRaw = Math.min(...phs);
+    const yMaxRaw = Math.max(...phs);
+    const ySpan = Math.max(yMaxRaw - yMinRaw, 0.2);
+    const yMin = Math.floor((yMinRaw - ySpan * 0.15) * 10) / 10;
+    const yMax = Math.ceil((yMaxRaw + ySpan * 0.15) * 10) / 10;
+    const xAt = (i) => padL + (i / Math.max(readings.length - 1, 1)) * cw;
+    const yAt = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * ch;
+
+    // Grid + labels
+    ctx.strokeStyle = 'rgba(255,255,255,.07)';
+    ctx.fillStyle = '#7fa996';
+    ctx.font = '10px system-ui, sans-serif';
+    ctx.lineWidth = 1;
+    const ticks = 5;
+    for (let i = 0; i <= ticks; i++) {
+      const v = yMin + ((yMax - yMin) * i) / ticks;
+      const y = yAt(v);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(W - padR, y);
+      ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(v.toFixed(1), padL - 7, y);
+    }
+
+    // Ideal band 5.5 - 6.5 if visible
+    const bandTop = yAt(Math.min(6.5, yMax));
+    const bandBot = yAt(Math.max(5.5, yMin));
+    if (yMax >= 5.5 && yMin <= 6.5) {
+      ctx.fillStyle = 'rgba(34,201,138,.08)';
+      ctx.fillRect(padL, bandTop, cw, Math.max(bandBot - bandTop, 0));
+    }
+
+    // Area gradient
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+    grad.addColorStop(0, 'rgba(56,189,248,.28)');
+    grad.addColorStop(1, 'rgba(56,189,248,0)');
+
+    ctx.beginPath();
+    readings.forEach((r, i) => {
+      const x = xAt(i), y = yAt(r.ph);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(xAt(readings.length - 1), padT + ch);
+    ctx.lineTo(xAt(0), padT + ch);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    readings.forEach((r, i) => {
+      const x = xAt(i), y = yAt(r.ph);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Last point
+    const lx = xAt(readings.length - 1), ly = yAt(last);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#22c98a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(lx, ly, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(34,201,138,.4)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // X labels (first, middle, last)
+    ctx.fillStyle = '#7fa996';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(fmtWib(readings[0].t), padL, H - padB + 8);
+    ctx.textAlign = 'right';
+    ctx.fillText(fmtWib(readings[readings.length - 1].t), W - padR, H - padB + 8);
+  }
+
+  draw();
+  window.addEventListener('resize', draw);
+})();
+</script>
+</body>
+</html>

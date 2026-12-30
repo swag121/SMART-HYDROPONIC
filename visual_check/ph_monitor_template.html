@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartHydro — Live Monitoring pH</title>
+<style>
+  :root {
+    --bg: #0b1a14;
+    --card: #11261d;
+    --border: #1d3b2e;
+    --text: #e6f2ec;
+    --muted: #7fa996;
+    --green: #22c98a;
+    --amber: #f5b942;
+    --red: #ef5a4c;
+    --cyan: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text); padding: 18px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 720px; }
+  .hdr { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 10px; }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: .4px; }
+  .brand span { color: var(--green); }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(34,201,138,.12); color: var(--green);
+    border: 1px solid rgba(34,201,138,.35);
+    padding: 5px 11px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .hero {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px 20px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .hero .lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .hero .val { font-size: 56px; font-weight: 800; line-height: 1; color: var(--cyan); }
+  .hero .val small { font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .stat { text-align: right; font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .stat strong { color: var(--text); font-size: 14px; }
+  .chip {
+    display: inline-block; padding: 3px 9px; border-radius: 8px;
+    font-size: 11px; font-weight: 700; margin-top: 6px;
+  }
+  .chip.warn { background: rgba(245,185,66,.14); color: var(--amber); border: 1px solid rgba(245,185,66,.35); }
+  .chip.ok { background: rgba(34,201,138,.14); color: var(--green); border: 1px solid rgba(34,201,138,.35); }
+  .chip.bad { background: rgba(239,90,76,.14); color: var(--red); border: 1px solid rgba(239,90,76,.35); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .5px;
+    text-transform: uppercase; margin-bottom: 12px; }
+  canvas { width: 100%; height: 260px; display: block; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .statbox { background: rgba(255,255,255,.03); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; }
+  .statbox .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .statbox .v { font-size: 19px; font-weight: 800; margin-top: 3px; }
+  .foot { font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px; line-height: 1.6; }
+  @media (max-width: 480px) { .stats { grid-template-columns: repeat(2, 1fr); } .hero .val { font-size: 44px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div>
+      <div class="brand">Smart<span>Hydro</span></div>
+      <div class="sub">Live Monitoring pH Air — ESP32 → Laravel</div>
+    </div>
+    <div class="pill" id="connPill"><span class="dot"></span><span id="connText">ONLINE</span></div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div class="lbl">pH Air Terbaru</div>
+      <div class="val" id="phNow">--<small>pH</small></div>
+      <div class="chip warn" id="phChip">memuat…</div>
+    </div>
+    <div class="stat">
+      <div>Perangkat: <strong id="devName">–</strong></div>
+      <div>Pembaruan terakhir: <strong id="lastSeen">–</strong></div>
+      <div>Total sampel: <strong id="sampleCount">–</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tren pH — 300 sampel terakhir</h2>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Ringkasan</h2>
+    <div class="stats">
+      <div class="statbox"><div class="k">Min</div><div class="v" id="stMin" style="color:var(--green)">–</div></div>
+      <div class="statbox"><div class="k">Maks</div><div class="v" id="stMax" style="color:var(--red)">–</div></div>
+      <div class="statbox"><div class="k">Rata-rata</div><div class="v" id="stAvg" style="color:var(--cyan)">–</div></div>
+      <div class="statbox"><div class="k">Terakhir</div><div class="v" id="stLast">–</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Rentang ideal hidroponik umum: pH 5.5–6.5 · Sensor pH (D34) ESP32 · Waktu tampil UTC+7<br>
+    <span id="genAt"></span>
+  </div>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  const payload = JSON.parse(document.getElementById('data').textContent);
+  const readings = (payload.readings || []).filter(r => r.ph !== null && r.ph !== undefined);
+  const device = payload.device || {};
+
+  const fmtWib = (iso) => {
+    if (!iso) return '–';
+    const d = new Date(iso);
+    if (isNaN(d)) return '–';
+    return d.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' }) +
+      ' WIB';
+  };
+  const fmtWibDate = (iso) => {
+    if (!iso) return '–';
+    const d = new Date(iso);
+    if (isNaN(d)) return '–';
+    return d.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+  };
+
+  document.getElementById('devName').textContent = device.name || '–';
+  document.getElementById('lastSeen').textContent = device.last_seen ? fmtWib(device.last_seen) : '–';
+  document.getElementById('sampleCount').textContent = readings.length;
+  document.getElementById('genAt').textContent = 'Data diambil ' + fmtWibDate(payload.generated_at);
+
+  if (readings.length === 0) {
+    document.getElementById('chart').parentElement.innerHTML = '<h2>Tren pH</h2><div style="color:var(--muted);font-size:13px">Belum ada data pH.</div>';
+    return;
+  }
+
+  const phs = readings.map(r => r.ph);
+  const last = phs[phs.length - 1];
+  const min = Math.min(...phs);
+  const max = Math.max(...phs);
+  const avg = phs.reduce((a, b) => a + b, 0) / phs.length;
+
+  const phNow = document.getElementById('phNow');
+  phNow.innerHTML = last.toFixed(2) + '<small>pH</small>';
+
+  const chip = document.getElementById('phChip');
+  if (last >= 5.5 && last <= 6.5) {
+    chip.textContent = 'Dalam rentang ideal (5.5–6.5)';
+    chip.className = 'chip ok';
+  } else if (last > 6.5) {
+    chip.textContent = 'Terlalu basa (> 6.5)';
+    chip.className = 'chip warn';
+  } else {
+    chip.textContent = 'Terlalu asam (< 5.5)';
+    chip.className = 'chip bad';
+  }
+
+  document.getElementById('stMin').textContent = min.toFixed(2);
+  document.getElementById('stMax').textContent = max.toFixed(2);
+  document.getElementById('stAvg').textContent = avg.toFixed(2);
+  document.getElementById('stLast').textContent = last.toFixed(2);
+
+  const pill = document.getElementById('connPill');
+  const connText = document.getElementById('connText');
+  const online = (device.status || '').toLowerCase() === 'online';
+  connText.textContent = online ? 'ONLINE' : 'OFFLINE';
+  if (!online) {
+    pill.style.background = 'rgba(239,90,76,.12)';
+    pill.style.color = 'var(--red)';
+    pill.style.borderColor = 'rgba(239,90,76,.35)';
+    pill.querySelector('.dot').style.background = 'var(--red)';
+  }
+
+  // ---- Canvas line chart ----
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+
+  function draw() {
+    const rect = canvas.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 42, padR = 14, padT = 14, padB = 28;
+    const cw = W - padL - padR, ch = H - padT - padB;
+
+    const yMinRaw = Math.min(...phs);
+    const yMaxRaw = Math.max(...phs);
+    const ySpan = Math.max(yMaxRaw - yMinRaw, 0.2);
+    const yMin = Math.floor((yMinRaw - ySpan * 0.15) * 10) / 10;
+    const yMax = Math.ceil((yMaxRaw + ySpan * 0.15) * 10) / 10;
+    const xAt = (i) => padL + (i / Math.max(readings.length - 1, 1)) * cw;
+    const yAt = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * ch;
+
+    // Grid + labels
+    ctx.strokeStyle = 'rgba(255,255,255,.07)';
+    ctx.fillStyle = '#7fa996';
+    ctx.font = '10px system-ui, sans-serif';
+    ctx.lineWidth = 1;
+    const ticks = 5;
+    for (let i = 0; i <= ticks; i++) {
+      const v = yMin + ((yMax - yMin) * i) / ticks;
+      const y = yAt(v);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(W - padR, y);
+      ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(v.toFixed(1), padL - 7, y);
+    }
+
+    // Ideal band 5.5 - 6.5 if visible
+    const bandTop = yAt(Math.min(6.5, yMax));
+    const bandBot = yAt(Math.max(5.5, yMin));
+    if (yMax >= 5.5 && yMin <= 6.5) {
+      ctx.fillStyle = 'rgba(34,201,138,.08)';
+      ctx.fillRect(padL, bandTop, cw, Math.max(bandBot - bandTop, 0));
+    }
+
+    // Area gradient
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+    grad.addColorStop(0, 'rgba(56,189,248,.28)');
+    grad.addColorStop(1, 'rgba(56,189,248,0)');
+
+    ctx.beginPath();
+    readings.forEach((r, i) => {
+      const x = xAt(i), y = yAt(r.ph);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(xAt(readings.length - 1), padT + ch);
+    ctx.lineTo(xAt(0), padT + ch);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    readings.forEach((r, i) => {
+      const x = xAt(i), y = yAt(r.ph);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Last point
+    const lx = xAt(readings.length - 1), ly = yAt(last);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#22c98a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(lx, ly, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(34,201,138,.4)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // X labels (first, middle, last)
+    ctx.fillStyle = '#7fa996';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(fmtWib(readings[0].t), padL, H - padB + 8);
+    ctx.textAlign = 'right';
+    ctx.fillText(fmtWib(readings[readings.length - 1].t), W - padR, H - padB + 8);
+  }
+
+  draw();
+  window.addEventListener('resize', draw);
+})();
+</script>
+</body>
+</html>
