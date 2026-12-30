@@ -41,7 +41,8 @@ class UpdateFirmwareScreen extends StatelessWidget {
         child: DesignCanvas(
           height: 921,
           children: [
-            DBack(x: 24, y: 52, onTap: () => Navigator.maybePop(context)),
+            DBack(x: 29.5, y: 57.5, onTap: () => Navigator.maybePop(context),
+                bgColor: const Color(0xFFE7F1EB), bgSize: 40),
             const DText('Update Firmware',
                 x: 76, y: 64, width: 312, size: 20, weight: FontWeight.w700),
             DBox(x: 24, y: 128, width: 364, height: 74, radius: 16),

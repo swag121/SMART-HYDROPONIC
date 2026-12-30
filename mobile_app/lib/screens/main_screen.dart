@@ -33,23 +33,28 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     // Nama pengguna untuk sapaan Beranda; datang dari sesi yang lolos gerbang.
     final args = ModalRoute.of(context)?.settings.arguments;
-    final userName = args is AuthSession ? args.name : null;
+    final session = args is AuthSession ? args : null;
+    final userName = session?.name;
 
     // Navigasi resmi 5 tab (Bottom navigation.png). Perangkat, Notifikasi dan
     // Pengaturan tetap dapat diakses lewat tab Profil.
     final screens = [
-      DashboardScreen(userName: userName),
+      DashboardScreen(
+        userName: userName,
+        onOpenKontrol: () => setState(() => _currentIndex = 1),
+      ),
       KontrolTabScreen(
         onOpenJadwal: () => setState(() => _currentIndex = 2),
       ),
-      JadwalTabScreen(
-        onOpenBeranda: () => setState(() => _currentIndex = 0),
-      ),
+      JadwalTabScreen(),
       StatistikTabScreen(
         key: ValueKey(_statsTick),
-        onOpenBeranda: () => setState(() => _currentIndex = 0),
       ),
-      ProfilHubScreen(onLogout: _logout),
+      ProfilHubScreen(
+        onLogout: _logout,
+        userName: session?.name,
+        userEmail: session?.email,
+      ),
     ];
 
     return Scaffold(

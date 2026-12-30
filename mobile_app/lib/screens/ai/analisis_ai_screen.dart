@@ -178,12 +178,18 @@ class _AnalisisAiScreenState extends State<AnalisisAiScreen> {
       body: DesignCanvas(
         height: 2180,
         children: [
-          DBack(x: 18, y: 44),
+          DBack(
+            x: 28.5,
+            y: 60.5,
+            bgColor: Colors.white,
+            bgRadius: 11,
+            bgSize: 38,
+          ),
           const DText('Analisis AI',
-              x: 74, y: 57, width: 200, size: 18, weight: FontWeight.w700,
-              color: DColor.ink),
+              x: 74, y: 57, width: 260, size: 24, weight: FontWeight.w700,
+              color: Color(0xFF2F7651)),
           const DText('Insight cerdas untuk kebunmu',
-              x: 75, y: 87, width: 240, size: 9.5, color: DColor.body),
+              x: 75, y: 87, width: 260, size: 13, color: DColor.body),
           if (_loading) ..._loadingState()
           else if (_error != null) ..._errorState()
           else if (_device == null) ..._emptyState()

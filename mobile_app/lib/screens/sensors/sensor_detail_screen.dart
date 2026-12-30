@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -86,13 +87,25 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
     _deviceId ??= widget.deviceId;
     _deviceName ??= widget.deviceName;
     _muat();
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _muat(hening: true));
   }
 
-  Future<void> _muat() async {
-    setState(() {
-      _memuat = true;
-      _galat = null;
-    });
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _muat({bool hening = false}) async {
+    if (!hening) {
+      setState(() {
+        _memuat = true;
+        _galat = null;
+      });
+    }
 
     try {
       final rows =
@@ -106,9 +119,11 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
         _riwayat = rows;
         _ambang = ambang;
         _memuat = false;
+        _galat = null;
       });
     } catch (e) {
       if (!mounted) return;
+      if (hening) return;
       setState(() {
         _memuat = false;
         _galat = e.toString().replaceFirst('ApiException: ', '');
@@ -207,41 +222,41 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
   }
 
   Widget _kepala() => Stack(children: [
-        const DBox(x: 20, y: 16, width: 40, height: 40, radius: 12,
-            color: Color(0xFFE8F4ED)),
+        const DBox(x: 20, y: 13, width: 35, height: 36, radius: 12,
+            color: Color(0xFFE7F1EB)),
         Positioned(
-          left: 28,
-          top: 24,
-          width: 24,
-          height: 24,
+          left: 27,
+          top: 20,
+          width: 22,
+          height: 22,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).maybePop(),
             child: const Icon(Icons.arrow_back_ios_new,
-                size: 15, color: DColor.ink),
+                size: 16, color: Color(0xFF167D5E)),
           ),
         ),
         const DText('Detail Sensor',
             x: 68, y: 19, size: 18, weight: FontWeight.w700, color: DColor.ink),
         const DText('Pantau kondisi kebunmu',
-            x: 68, y: 39, size: 10.5, color: DColor.inkSoft),
-        // PNG punya ikon di x340..372 y22..58; di sini diisi tombol
+            x: 68, y: 39, size: 11, color: DColor.inkSoft),
+        // PNG punya ikon di x355..390 y28..63; di sini diisi tombol
         // Pengaturan Sensor (satu-satunya jalan masuk layar itu dari desain).
         Positioned(
-          left: 340,
-          top: 16,
-          width: 40,
-          height: 40,
+          left: 355,
+          top: 28,
+          width: 36,
+          height: 36,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _bukaPengaturan,
             child: const DecoratedBox(
               decoration: BoxDecoration(
-                color: Color(0xFFE8F4ED),
+                color: Color(0xFFE7F1EB),
                 borderRadius: BorderRadius.all(Radius.circular(12)),
               ),
               child: Center(
-                child: Icon(Icons.tune, size: 18, color: DColor.greenText),
+                child: Icon(Icons.tune, size: 18, color: Color(0xFF167D5E)),
               ),
             ),
           ),

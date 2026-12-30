@@ -21,7 +21,7 @@ class RiwayatAktivitasScreen extends StatefulWidget {
 class _RiwayatAktivitasScreenState extends State<RiwayatAktivitasScreen> {
   late final ActivityService _service = widget.activityService ?? ActivityService();
 
-  static const _filters = ['Semua', 'Manual', 'Otomatis', 'Sistem'];
+  static const _filters = ['Semua', 'Otomatis', 'Manual', 'Sistem'];
   int _filter = 0;
   List<ActivityLog> _logs = const [];
   bool _loading = true;
@@ -55,8 +55,8 @@ class _RiwayatAktivitasScreenState extends State<RiwayatAktivitasScreen> {
   }
 
   List<ActivityLog> get _filtered => switch (_filter) {
-        1 => _logs.where((l) => l.initiatedBy == 'user').toList(),
-        2 => _logs.where((l) => l.initiatedBy == 'schedule').toList(),
+        1 => _logs.where((l) => l.initiatedBy == 'schedule').toList(),
+        2 => _logs.where((l) => l.initiatedBy == 'user').toList(),
         3 => _logs.where((l) => l.initiatedBy != 'user' && l.initiatedBy != 'schedule').toList(),
         _ => _logs,
       };
@@ -121,56 +121,79 @@ class _RiwayatAktivitasScreenState extends State<RiwayatAktivitasScreen> {
       child: DesignCanvas(
         height: height,
         children: [
-          DBack(x: 31, y: 40),
+          DBack(x: 26.5, y: 45.5, bgColor: const Color(0xFFE7F1EB)),
           const DText('Riwayat Aktivitas',
-              x: 71, y: 48, size: 18, weight: FontWeight.w700),
+              x: 71, y: 50, size: 12.5, weight: FontWeight.w700),
           const DText('Pantau semua aktivitas kebunmu',
-              x: 71, y: 66, size: 11, color: DColor.inkSoft),
+              x: 71, y: 66, size: 12.5, color: DColor.inkSoft),
 
-          // Kartu filter terukur x31..380 y114..252.
+          // Kartu filter terukur x31..381 y114..252.
           const DBox(x: 31, y: 114, width: 350, height: 138, radius: 16),
           const DText('Filter aktivitas',
-              x: 48, y: 131, size: 11.5, weight: FontWeight.w600,
+              x: 48, y: 132, size: 13, weight: FontWeight.w600,
               color: DColor.cardTitle),
-          const DBox(x: 48, y: 158, width: 128, height: 30, radius: 15,
-              color: Color(0xFFEDF2ED)),
-          const Positioned(
-            left: 58, top: 164,
-            child: Icon(Icons.calendar_today_outlined,
-                size: 14, color: DColor.greenText),
-          ),
-          DText(_rowsRangeLabel(), x: 78, y: 166, width: 96, size: 9.5,
-              color: DColor.body),
-          const DBox(x: 216, y: 158, width: 150, height: 30, radius: 15,
-              color: Color(0xFFEDF2ED)),
-          const Positioned(
-            left: 226, top: 166,
-            child: Icon(Icons.tune, size: 13, color: DColor.greenText),
-          ),
-          DText(_filter == 0 ? 'Semua jenis' : _filters[_filter],
-              x: 246, y: 166, width: 110, size: 9.5, color: DColor.body),
 
+          // Field tanggal (x44..196, y151..191) & jenis (x206..365).
+          const DBox(
+            x: 44, y: 151, width: 152, height: 40, radius: 12,
+            color: Color(0xFFF7FAF7),
+            borderColor: Color(0xFFEEF3EF),
+          ),
+          const Positioned(
+            left: 56, top: 162,
+            child: Icon(Icons.calendar_today_outlined,
+                size: 16, color: DColor.greenText),
+          ),
+          const DText('Tanggal',
+              x: 80, y: 159, size: 9, color: DColor.muted),
+          DText(_rowsRangeLabel(), x: 80, y: 172, width: 90, size: 12,
+              weight: FontWeight.w700, color: DColor.cardTitle),
+          const Positioned(
+            left: 181, top: 165,
+            child: Icon(Icons.keyboard_arrow_down,
+                size: 14, color: DColor.muted),
+          ),
+          const DBox(
+            x: 206, y: 151, width: 160, height: 40, radius: 12,
+            color: Color(0xFFF7FAF7),
+            borderColor: Color(0xFFEEF3EF),
+          ),
+          const DText('Jenis aktivitas',
+              x: 220, y: 159, size: 9, color: DColor.muted),
+          DText(_filter == 0 ? 'Semua jenis' : _filters[_filter],
+              x: 220, y: 172, width: 110, size: 12, weight: FontWeight.w700,
+              color: DColor.cardTitle),
+          const Positioned(
+            left: 347, top: 165,
+            child: Icon(Icons.keyboard_arrow_down,
+                size: 14, color: DColor.muted),
+          ),
+
+          // Track abu-hijau + 4 tab selebar 80 px (x45..365, y204..234).
+          const DBox(x: 45, y: 204, width: 320, height: 30, radius: 15,
+              color: Color(0xFFF0F5F1)),
           for (var i = 0; i < _filters.length; i++)
             Positioned(
-              left: 48 + i * 88,
-              top: 202,
-              width: 82,
+              left: 46 + i * 80,
+              top: 205,
+              width: 78,
               height: 28,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setState(() => _filter = i),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: _filter == i ? DColor.green : Colors.transparent,
+                    color: _filter == i ? const Color(0xFF16865F) : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Center(
                     child: Text(
                       _filters[i],
+                      maxLines: 1,
                       style: TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 12,
                         height: 1,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: _filter == i ? FontWeight.w600 : FontWeight.w500,
                         color: _filter == i ? Colors.white : DColor.body,
                       ),
                     ),
@@ -179,12 +202,25 @@ class _RiwayatAktivitasScreenState extends State<RiwayatAktivitasScreen> {
               ),
             ),
 
+          // Chip jumlah aktivitas (x303..380, y272..297).
+          const DBox(x: 303, y: 272, width: 77, height: 25, radius: 12.5,
+              color: Color(0xFFE5F3EB)),
+          const Positioned(
+            left: 311, top: 281.5,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Color(0xFF16865F),
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox(width: 6, height: 6),
+            ),
+          ),
           DText('${rows.length} aktivitas',
-              x: 300, y: 202, width: 82, align: TextAlign.right, size: 9.5,
-              color: DColor.body),
+              x: 322, y: 279, width: 56, size: 9.5, weight: FontWeight.w600,
+              color: const Color(0xFF16865F)),
 
           const DText('Aktivitas terbaru',
-              x: 33, y: 282, size: 12, weight: FontWeight.w600,
+              x: 33, y: 283, size: 12.5, weight: FontWeight.w600,
               color: DColor.cardTitle),
 
           if (_loading)

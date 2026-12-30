@@ -66,11 +66,11 @@ class _UbahPasswordScreenState extends State<UbahPasswordScreen> {
       child: DesignCanvas(
         height: 921,
         children: [
-          DBack(x: 27, y: 46),
+          DBack(x: 20, y: 54, bgColor: const Color(0xFFE7F1EB), bgSize: 39),
           const DText('Ubah Password',
-              x: 67, y: 54, size: 18, weight: FontWeight.w700),
+              x: 67, y: 54, size: 12.5, weight: FontWeight.w700),
           const DText('Buat password baru untuk akunmu',
-              x: 67, y: 74, size: 11, color: DColor.inkSoft),
+              x: 67, y: 74, size: 12.5, color: DColor.inkSoft),
 
           // Pita keamanan terukur y113..229 (x20..391, radius 16).
           const DBox(

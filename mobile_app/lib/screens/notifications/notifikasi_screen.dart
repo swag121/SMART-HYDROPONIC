@@ -109,7 +109,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
         height: 921,
         children: [
           const DText('Notifikasi',
-              x: 26, y: 86, size: 15, weight: FontWeight.w700),
+              x: 26, y: 86, size: 12.5, weight: FontWeight.w700),
           Positioned(
             left: 260,
             top: 82,
@@ -133,8 +133,11 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
             ),
           ),
           const DText('Pantau kondisi kebun hidroponikmu',
-              x: 26, y: 112, width: 340, size: 10, color: DColor.body),
+              x: 26, y: 112, width: 340, size: 12.5, color: DColor.body),
 
+          // Track hijau pucat di belakang tab filter (x22..390 y143..186).
+          const DBox(x: 22, y: 143, width: 368, height: 43, radius: 21,
+              color: Color(0xFFEAF1EA)),
           // Filter: hanya pilihan aktif yang berbentuk pill putih (sesuai PNG).
           if (_filter == 0) const DBox(x: 25, y: 148, width: 111, height: 33,
               radius: 16),

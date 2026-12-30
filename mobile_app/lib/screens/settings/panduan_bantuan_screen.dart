@@ -57,37 +57,47 @@ class _PanduanBantuanScreenState extends State<PanduanBantuanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var faqY = 512.0;
+    // Kartu FAQ putih x20..370; item terbuka 86 px, item tertutup 46 px.
+    const faqTop = 512.0;
     final faqItems = <Widget>[];
+    var faqY = faqTop;
     for (var i = 0; i < _faq.length; i++) {
       final terbuka = _faqTerbuka == i;
+      final tinggi = terbuka ? 86.0 : 46.0;
       faqItems.addAll([
-        DBox(x: 20, y: faqY, width: 349, height: terbuka ? 90 : 26, radius: 0,
-            color: const Color(0xFFF7F8F4)),
+        if (terbuka)
+          DBox(x: 20, y: faqY, width: 350, height: tinggi, radius: 16,
+              color: const Color(0xFFF1F8F3)),
+        if (!terbuka && i > 0)
+          DBox(x: 32, y: faqY, width: 326, height: 1, radius: 0,
+              color: const Color(0xFFEDF0EB)),
         DText(_faq[i].$1,
-            x: 37, y: faqY + 8, width: 290, size: 10.5,
-            weight: FontWeight.w600, color: DColor.inkDeep),
+            x: 37, y: faqY + 16, width: 280,
+            size: terbuka ? 12.5 : 11.5,
+            weight: FontWeight.w600,
+            color: terbuka ? const Color(0xFF14532D) : DColor.inkDeep),
         Positioned(
-          left: 340, top: faqY + 9,
+          left: 336, top: faqY + (terbuka ? 14 : 14),
           child: Icon(terbuka ? Icons.expand_less : Icons.expand_more,
-              size: 15, color: DColor.muted),
+              size: 16, color: terbuka ? const Color(0xFF16865F) : DColor.muted),
         ),
         if (terbuka)
           DText(_faq[i].$2,
-              x: 37, y: faqY + 28, width: 300, size: 9.5, maxLines: 3,
-              lineHeight: 1.45, color: DColor.body),
+              x: 37, y: faqY + 40, width: 310, size: 10, maxLines: 3,
+              lineHeight: 1.5, color: DColor.body),
         Positioned(
-          left: 20, top: faqY, width: 349,
-          height: terbuka ? 90 : 26,
+          left: 20, top: faqY, width: 350,
+          height: tinggi,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _faqTerbuka = i),
           ),
         ),
       ]);
-      faqY += terbuka ? 96 : 34;
+      faqY += tinggi;
     }
-    final footerY = faqY + 40 > 712 ? faqY + 12 : 712.0;
+    final faqTotal = faqY - faqTop;
+    final footerY = faqTop + faqTotal + 22 > 712 ? faqTop + faqTotal + 22 : 712.0;
 
     return Scaffold(
       // Desain 54 berlatar krem #F3F1EA, bukan putih.
@@ -98,9 +108,15 @@ class _PanduanBantuanScreenState extends State<PanduanBantuanScreen> {
         width: 390,
         height: math.max(844.0, footerY + 112),
         children: [
-          DBack(x: 24, y: 57),
+          DBack(
+            x: 26,
+            y: 58,
+            bgColor: Colors.white,
+            bgRadius: 11,
+            bgSize: 40,
+          ),
           const DText('Panduan & Bantuan',
-              x: 110, y: 63, width: 220, size: 17, weight: FontWeight.w700),
+              x: 110, y: 63, width: 220, size: 19, weight: FontWeight.w700),
 
           // Kolom cari terukur x20..369 y108..151.
           const DBox(x: 20, y: 108, width: 349, height: 44, radius: 14,
@@ -148,22 +164,41 @@ class _PanduanBantuanScreenState extends State<PanduanBantuanScreen> {
               ),
             ),
 
+          // Artikel unggulan x20..369 y212..330, gradasi hijau.
+          const Positioned(
+            left: 20, top: 212, width: 349, height: 118,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(16)),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF1E9C62), Color(0xFF16663A)],
+                ),
+              ),
+            ),
+          ),
+          const DBox(
+            x: 36, y: 226, width: 96, height: 20, radius: 10,
+            color: Color(0x33FFFFFF),
+          ),
           const DText('ARTIKEL PILIHAN',
-              x: 46, y: 235, size: 9, letterSpacing: 0.6,
-              weight: FontWeight.w600, color: DColor.label),
-
-          // Artikel unggulan x20..369 y248..332.
-          const DBox(x: 20, y: 248, width: 349, height: 84, radius: 16,
-              color: DColor.panelSoft),
+              x: 36, y: 231, width: 96, size: 8, align: TextAlign.center,
+              letterSpacing: 0.6, weight: FontWeight.w700,
+              color: Colors.white),
           const DText('Panduan Lengkap Hidroponik\nuntuk Pemula',
-              x: 37, y: 261, width: 220, size: 12, maxLines: 2,
-              lineHeight: 1.5, weight: FontWeight.w600,
-              color: DColor.inkDeep),
+              x: 36, y: 254, width: 240, size: 15, maxLines: 2,
+              lineHeight: 1.35, weight: FontWeight.w700,
+              color: Colors.white),
           const DText('5 menit baca',
-              x: 37, y: 308, size: 9, color: DColor.muted),
-          const DText('Baca',
-              x: 297, y: 297, width: 56, align: TextAlign.right, size: 10,
-              weight: FontWeight.w600, color: DColor.greenText),
+              x: 36, y: 303, size: 9.5, color: Color(0xFFCDEBDC)),
+          const DBox(
+            x: 282, y: 290, width: 78, height: 30, radius: 15,
+            color: Colors.white,
+          ),
+          const DText('Baca →',
+              x: 282, y: 300, width: 78, align: TextAlign.center, size: 10.5,
+              weight: FontWeight.w700, color: Color(0xFF166B3F)),
 
           const DText('TIPS BUDIDAYA',
               x: 24, y: 348, size: 9, letterSpacing: 0.6,
@@ -172,46 +207,116 @@ class _PanduanBantuanScreenState extends State<PanduanBantuanScreen> {
               x: 295, y: 349, width: 80, align: TextAlign.right, size: 9.5,
               color: DColor.greenLink),
 
-          // Dua kartu tips x20..192 dan x198..369, y376..470.
-          const DBox(x: 20, y: 376, width: 172, height: 94, radius: 16,
-              color: Color(0xFFF4F5F0)),
+          // Dua kartu tips x20..190 dan x200..370, y370..474.
+          const DBox(x: 20, y: 370, width: 170, height: 104, radius: 16,
+              color: Color(0xFFDCEFE3)),
+          const DBox(
+            x: 35, y: 384, width: 32, height: 32, radius: 10,
+            color: Colors.white,
+          ),
+          const Positioned(
+            left: 43, top: 391,
+            child: Icon(Icons.eco_outlined, size: 17, color: Color(0xFF1E9E64)),
+          ),
           const DText('Mengatur pH Nutrisi',
-              x: 35, y: 424, width: 145, size: 10.5, weight: FontWeight.w600,
-              color: DColor.inkDeep),
+              x: 35, y: 432, width: 150, size: 10.5, weight: FontWeight.w700,
+              color: Color(0xFF14532D)),
           const DText('3 menit baca',
-              x: 35, y: 445, size: 9, color: DColor.muted),
-          const DBox(x: 198, y: 376, width: 172, height: 94, radius: 16,
-              color: Color(0xFFF4F5F0)),
+              x: 35, y: 452, size: 9, color: Color(0xFF5C846D)),
+
+          const DBox(x: 200, y: 370, width: 170, height: 104, radius: 16,
+              color: Color(0xFFFFF3DF)),
+          const DBox(
+            x: 215, y: 384, width: 32, height: 32, radius: 10,
+            color: Colors.white,
+          ),
+          const Positioned(
+            left: 223, top: 391,
+            child: Icon(Icons.schedule, size: 17, color: Color(0xFFE39A1B)),
+          ),
           const DText('Jadwal Ganti Larutan',
-              x: 214, y: 424, width: 145, size: 10.5, weight: FontWeight.w600,
-              color: DColor.inkDeep),
+              x: 215, y: 432, width: 150, size: 10.5, weight: FontWeight.w700,
+              color: Color(0xFF5A3D0B)),
           const DText('4 menit baca',
-              x: 214, y: 445, size: 9, color: DColor.muted),
+              x: 215, y: 452, size: 9, color: Color(0xFFA6844B)),
 
           const DText('PERTANYAAN UMUM (FAQ)',
               x: 25, y: 490, size: 9, letterSpacing: 0.6,
               weight: FontWeight.w600, color: DColor.label),
 
+          // Kartu FAQ putih tempat semua item duduk.
+          DBox(x: 20, y: faqTop, width: 350,
+              height: faqY - faqTop, radius: 16),
+
           ...faqItems,
 
-          // Kartu bantuan x20..369 y712..813, didorong turun bila FAQ terbuka
-          // (kalau tidak, tombol kontak tertimpa jawaban FAQ).
+          // Kartu bantuan x20..369, didorong turun bila FAQ terbuka.
           DBox(x: 20, y: footerY, width: 349, height: 102, radius: 16,
-              color: DColor.panelSoft),
+              borderColor: const Color(0xFFE4E8E1)),
           DText('Masih butuh bantuan?',
-              x: 37, y: footerY + 13, size: 11.5, weight: FontWeight.w600,
+              x: 37, y: footerY + 13, size: 13.5, weight: FontWeight.w700,
               color: DColor.inkDeep),
-          DText('Tim kami siap membantu, 08.00 - 11.00',
-              x: 37, y: footerY + 35, width: 300, size: 9, color: DColor.muted),
-          DButton(
-            x: 37, y: footerY + 54, width: 152, height: 32, radius: 16,
-            label: 'WhatsApp', fontSize: 10.5, filled: false,
-            onPressed: () => _kontak('WhatsApp'),
+          DText('Tim kami siap membantu, 08.00 - 17.00 WIB.',
+              x: 37, y: footerY + 33, width: 300, size: 10, color: DColor.muted),
+          Positioned(
+            left: 37,
+            top: footerY + 54,
+            width: 152,
+            height: 32,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _kontak('WhatsApp'),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF25D366),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.chat_bubble_outline,
+                        size: 14, color: Colors.white),
+                    SizedBox(width: 6),
+                    Text('WhatsApp',
+                        style: TextStyle(
+                            fontSize: 11,
+                            height: 1,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white)),
+                  ],
+                ),
+              ),
+            ),
           ),
-          DButton(
-            x: 211, y: footerY + 54, width: 145, height: 32, radius: 16,
-            label: 'Email', fontSize: 10.5, filled: false,
-            onPressed: () => _kontak('Email'),
+          Positioned(
+            left: 211,
+            top: footerY + 54,
+            width: 145,
+            height: 32,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _kontak('Email'),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: DColor.green, width: 1.2),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.mail_outline, size: 14, color: DColor.green),
+                    SizedBox(width: 6),
+                    Text('Email',
+                        style: TextStyle(
+                            fontSize: 11,
+                            height: 1,
+                            fontWeight: FontWeight.w700,
+                            color: DColor.green)),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),

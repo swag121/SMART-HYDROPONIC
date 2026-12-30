@@ -146,6 +146,7 @@ class DButton extends StatelessWidget {
     this.radius = 25,
     this.fontSize = 15,
     this.color,
+    this.icon,
     this.onPressed,
   });
 
@@ -160,6 +161,9 @@ class DButton extends StatelessWidget {
 
   /// Warna isi tombol; null = hijau utama (tombol bahaya memakai DColor.danger).
   final Color? color;
+
+  /// Ikon opsional di kiri label (mis. unduh pada "Ekspor PDF").
+  final IconData? icon;
   final VoidCallback? onPressed;
 
   @override
@@ -186,16 +190,34 @@ class DButton extends StatelessWidget {
             border: filled ? null : Border.all(color: DColor.greenLink),
           ),
           child: Center(
-            child: Text(
-              label,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: fontSize,
-                height: 1,
-                fontWeight: FontWeight.w600,
-                color: fg,
-              ),
-            ),
+            child: icon == null
+                ? Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: fontSize,
+                      height: 1,
+                      fontWeight: FontWeight.w600,
+                      color: fg,
+                    ),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: fontSize + 3, color: fg),
+                      const SizedBox(width: 10),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: fontSize,
+                          height: 1,
+                          fontWeight: FontWeight.w600,
+                          color: fg,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ),
       ),
@@ -293,27 +315,75 @@ class DIconBox extends StatelessWidget {
 }
 
 /// Tombol kembali (chevron tipis sesuai PNG).
+///
+/// Desain resmi memakai lingkaran hijau muda 36 px di belakang chevron
+/// (Riwayat, Jadwal, Kontrol, dst.); sebagian layar memakai kotak putih
+/// membulat dan sebagian lagi chevron polos. [bgColor] null = tanpa latar.
 class DBack extends StatelessWidget {
-  const DBack({super.key, required this.x, required this.y, this.onTap});
+  const DBack({
+    super.key,
+    required this.x,
+    required this.y,
+    this.onTap,
+    this.bgColor,
+    this.bgRadius,
+    this.bgSize = 36,
+  });
 
   final double x;
   final double y;
   final VoidCallback? onTap;
 
+  /// Warna latar di belakang chevron. null = chevron polos (Pengaturan Sensor).
+  final Color? bgColor;
+
+  /// null = lingkaran; angka = kotak membulat beradius [bgRadius].
+  final double? bgRadius;
+
+  /// Diameter lingkaran / sisi kotak latar (px desain).
+  final double bgSize;
+
   @override
-  Widget build(BuildContext context) => Positioned(
+  Widget build(BuildContext context) {
+    final icon = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap ?? () => Navigator.of(context).maybePop(),
+      child: const Center(
+        child: Icon(Icons.arrow_back_ios_new, size: 17, color: DColor.ink),
+      ),
+    );
+    if (bgColor == null) {
+      return Positioned(
         left: x,
         top: y,
         width: 28,
         height: 28,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap ?? () => Navigator.of(context).maybePop(),
+        child: icon,
+      );
+    }
+    final pad = (bgSize - 28) / 2;
+    return Positioned(
+      left: x - pad,
+      top: y - pad,
+      width: bgSize,
+      height: bgSize,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap ?? () => Navigator.of(context).maybePop(),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: bgColor,
+            shape: bgRadius == null ? BoxShape.circle : BoxShape.rectangle,
+            borderRadius:
+                bgRadius == null ? null : BorderRadius.circular(bgRadius!),
+          ),
           child: const Center(
             child: Icon(Icons.arrow_back_ios_new, size: 17, color: DColor.ink),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// Kolom isian pada koordinat desain (kotak putih radius 12).
@@ -338,6 +408,7 @@ class DField extends StatelessWidget {
     this.onChanged,
     this.fillColor = Colors.white,
     this.borderColor,
+    this.inputPadding = const EdgeInsets.only(left: 13, top: 13, bottom: 13),
   });
 
   final double x;
@@ -360,6 +431,7 @@ class DField extends StatelessWidget {
   /// memakai isi #F6F8F5 dengan tepi tipis.
   final Color fillColor;
   final Color? borderColor;
+  final EdgeInsets inputPadding;
 
   @override
   Widget build(BuildContext context) => Positioned(
@@ -397,8 +469,7 @@ class DField extends StatelessWidget {
                     hintText: hint,
                     hintStyle: const TextStyle(
                         fontSize: 12, color: DColor.hintFaint),
-                    contentPadding: const EdgeInsets.only(
-                        left: 13, top: 13, bottom: 13),
+                    contentPadding: inputPadding,
                   ),
                 ),
               ),

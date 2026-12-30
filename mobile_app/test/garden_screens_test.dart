@@ -122,7 +122,7 @@ void main() {
       expect(find.text('2 tanaman'), findsOneWidget);
       expect(find.text('Selada Keriting'), findsOneWidget);
       expect(find.text('Pakcoy Hijau'), findsOneWidget);
-      expect(find.text('30 hari lagi'), findsOneWidget); // 35 - 5
+      expect(find.text('14%'), findsOneWidget); // 5/35 umur terhadap estimasi
       expect(tester.takeException(), isNull);
     });
 

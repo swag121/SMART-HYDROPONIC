@@ -14,10 +14,9 @@ import '../../widgets/design_kit.dart';
 /// ditimbang tetap kosong (tidak diisi contoh); total kg hanya dijumlah dari
 /// catatan yang benar-benar punya berat.
 class StatistikTabScreen extends StatefulWidget {
-  const StatistikTabScreen({super.key, this.plantService, this.onOpenBeranda});
+  const StatistikTabScreen({super.key, this.plantService});
 
   final PlantService? plantService;
-  final VoidCallback? onOpenBeranda;
 
   @override
   State<StatistikTabScreen> createState() => _StatistikTabScreenState();
@@ -145,6 +144,19 @@ class _StatistikTabScreenState extends State<StatistikTabScreen> {
     return out;
   }
 
+  /// Indeks batang dengan berat tertinggi (disorot seperti desain).
+  int _maxBucketIndex(List<_Bucket> buckets) {
+    var idx = -1;
+    var best = 0.0;
+    for (var i = 0; i < buckets.length; i++) {
+      if (buckets[i].kg > best) {
+        best = buckets[i].kg;
+        idx = i;
+      }
+    }
+    return idx;
+  }
+
   @override
   Widget build(BuildContext context) {
     final total = _totalKg;
@@ -155,32 +167,16 @@ class _StatistikTabScreenState extends State<StatistikTabScreen> {
       child: DesignCanvas(
         height: 866,
         children: [
-          const DBox(x: 28, y: 57, width: 40, height: 40, radius: 20),
-          const Positioned(
-            left: 40,
-            top: 69,
-            child: Icon(Icons.arrow_back_ios_new, size: 16, color: DColor.ink),
-          ),
-          Positioned(
-            left: 28,
-            top: 57,
-            width: 40,
-            height: 40,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onOpenBeranda,
-            ),
-          ),
           const DText('Laporan Panen',
-              x: 101, y: 69, size: 18, weight: FontWeight.w700),
+              x: 33, y: 69, size: 18, weight: FontWeight.w700),
 
           const DBox(x: 29, y: 118, width: 348, height: 44, radius: 22),
           for (var i = 0; i < _periods.length; i++)
             Positioned(
-              left: 40 + i * 84,
-              top: 128,
-              width: 82,
-              height: 24,
+              left: 34 + i * 84,
+              top: 122,
+              width: 80,
+              height: 36,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
@@ -193,32 +189,52 @@ class _StatistikTabScreenState extends State<StatistikTabScreen> {
                 },
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: _period == i ? DColor.greenSoft : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
+                    color: _period == i
+                        ? const Color(0xFF1E9E64)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: Center(
                     child: Text(
                       _periods[i],
                       maxLines: 1,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         height: 1,
                         fontWeight:
-                            _period == i ? FontWeight.w600 : FontWeight.w500,
-                        color: _period == i ? DColor.greenText : DColor.body,
+                            _period == i ? FontWeight.w700 : FontWeight.w500,
+                        color: _period == i ? Colors.white : DColor.body,
                       ),
                     ),
                   ),
                 ),
               ),
             ),
+
+          // Kotak tanggal hijau muda (x32..381 y185..225).
+          const DBox(
+            x: 32, y: 185, width: 349, height: 40, radius: 14,
+            color: Color(0xFFDCEFE3),
+          ),
+          const Positioned(
+            left: 45, top: 197,
+            child: Icon(Icons.calendar_today_outlined,
+                size: 15, color: Color(0xFF2F7B53)),
+          ),
           DText(
-            '- ${TanggalId.panjang(_from)} s.d. ${TanggalId.panjang(_to)}',
-            x: 37,
-            y: 196,
-            width: 338,
-            size: 9,
-            color: DColor.body,
+            '${TanggalId.panjang(_from)} - ${TanggalId.panjang(_to)}',
+            x: 32,
+            y: 201,
+            width: 349,
+            size: 11,
+            weight: FontWeight.w700,
+            align: TextAlign.center,
+            color: const Color(0xFF166B3F),
+          ),
+          const Positioned(
+            left: 345, top: 199,
+            child: Icon(Icons.keyboard_arrow_down,
+                size: 15, color: Color(0xFF2F7B53)),
           ),
 
           const DText('RINGKASAN',
@@ -234,62 +250,131 @@ class _StatistikTabScreenState extends State<StatistikTabScreen> {
             radius: 18,
           ),
           const DBox(
-            x: 48,
-            y: 297,
+            x: 49,
+            y: 291,
             width: 42,
-            height: 42,
+            height: 44,
             radius: 12,
-            color: Color(0x33FFFFFF),
+            color: Color(0xFF4BB183),
           ),
           const Positioned(
-            left: 57,
-            top: 306,
-            child: Icon(Icons.agriculture_outlined,
-                size: 24, color: Colors.white),
+            left: 58,
+            top: 300,
+            child: Icon(Icons.spa_outlined, size: 24, color: Colors.white),
           ),
           const DText('Total Panen',
-              x: 106, y: 296, size: 11, color: Color(0xFFCDEBDC)),
+              x: 107, y: 298, size: 11.5, color: Color(0xFFCDEBDC)),
           DText(
               _loading
                   ? '…'
                   : total == null
                       ? '--'
                       : '${_angka(total)} kg',
-              x: 106,
-              y: 312,
+              x: 107,
+              y: 313,
               size: 22,
               weight: FontWeight.w700,
+              letterSpacing: (total == null && !_loading) ? -1.8 : null,
               color: Colors.white),
-          DText('${_rows.length} catatan panen',
-              x: 220, y: 322, width: 150, align: TextAlign.right, size: 10,
-              color: const Color(0xFFCDEBDC)),
+          Positioned(
+            left: 230,
+            top: 295,
+            width: 138,
+            height: 26,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF59B88D),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Text(
+                  '${_rows.length} catatan panen',
+                  maxLines: 1,
+                  style: const TextStyle(
+                      fontSize: 9.5,
+                      height: 1,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white),
+                ),
+              ),
+            ),
+          ),
 
+          // Kartu Jumlah Tanaman (x32..201 y373..457).
           const DBox(x: 32, y: 373, width: 169, height: 84),
+          const DBox(
+            x: 46,
+            y: 387,
+            width: 36,
+            height: 36,
+            radius: 11,
+            color: Color(0xFFDCEFE3),
+          ),
+          const Positioned(
+            left: 54,
+            top: 395,
+            child:
+                Icon(Icons.spa_outlined, size: 20, color: Color(0xFF1E9E64)),
+          ),
           const DText('Jumlah Tanaman',
-              x: 47, y: 391, size: 10.5, color: DColor.body),
-          DText(_loading ? '…' : '$_plantCount',
-              x: 47, y: 414, size: 20, weight: FontWeight.w700),
-          const DText('tanaman', x: 88, y: 428, size: 9, color: DColor.body),
+              x: 93, y: 394, width: 104, size: 12, color: Color(0xFF6B7280)),
+          Positioned(
+            left: 47,
+            top: 424,
+            child: _NilaiSatuan(
+              nilai: _loading ? '…' : '$_plantCount',
+              satuan: _loading ? '' : 'tanaman',
+            ),
+          ),
 
+          // Kartu Rata-rata Durasi (x213..382 y373..457).
           const DBox(x: 213, y: 373, width: 169, height: 84),
+          const DBox(
+            x: 226,
+            y: 387,
+            width: 36,
+            height: 36,
+            radius: 11,
+            color: Color(0xFFFFF3DF),
+          ),
+          const Positioned(
+            left: 234,
+            top: 395,
+            child: Icon(Icons.schedule, size: 20, color: Color(0xFFE39A1B)),
+          ),
           const DText('Rata-rata Durasi',
-              x: 228, y: 391, size: 10.5, color: DColor.body),
-          DText(
-              _loading
+              x: 273, y: 394, width: 104, size: 12, color: Color(0xFF6B7280)),
+          Positioned(
+            left: 228,
+            top: 424,
+            child: _NilaiSatuan(
+              nilai: _loading
                   ? '…'
-                  : _avgDuration == null
-                      ? '--'
-                      : '$_avgDuration',
-              x: 228, y: 414, size: 20, weight: FontWeight.w700),
-          const DText('hari', x: 278, y: 428, size: 9, color: DColor.body),
+                  : (_avgDuration == null ? '--' : '$_avgDuration'),
+              satuan: _loading ? '' : 'hari',
+            ),
+          ),
 
           const DBox(x: 32, y: 489, width: 350, height: 238),
           const DText('Grafik Hasil Panen',
-              x: 49, y: 504, width: 240, size: 12, weight: FontWeight.w600),
+              x: 49, y: 504, width: 240, size: 13, weight: FontWeight.w700,
+              color: Color(0xFF14532D)),
           const DText('Berat panen per hari (kg)',
-              x: 49, y: 526, width: 240, size: 9.5, color: DColor.body),
-          const DText('Harian', x: 300, y: 508, width: 76,
-              align: TextAlign.right, size: 9.5, color: DColor.greenLink),
+              x: 49, y: 526, width: 240, size: 10.5, color: Color(0xFF7E8490)),
+          const DBox(
+            x: 308, y: 503, width: 58, height: 26, radius: 13,
+            color: Color(0xFFF3F1EA),
+          ),
+          const DText('Harian', x: 310, y: 511, width: 44,
+              align: TextAlign.center, size: 10,
+              weight: FontWeight.w700, color: Color(0xFF166B3F)),
+          const Positioned(
+            left: 353, top: 512,
+            child: Icon(Icons.arrow_drop_down, size: 12,
+                color: Color(0xFF166B3F)),
+          ),
 
           if (_error != null) ...[
             DText(_error!,
@@ -303,36 +388,56 @@ class _StatistikTabScreenState extends State<StatistikTabScreen> {
             const DText(
               'Belum ada catatan panen pada periode ini.\nGrafik tampil setelah kamu menandai panen.',
               x: 49,
-              y: 590,
-              width: 300,
+              y: 606,
+              width: 316,
+              align: TextAlign.center,
               size: 11,
               maxLines: 3,
-              lineHeight: 1.4,
+              lineHeight: 1.5,
               color: DColor.body,
             )
           else if (!_loading) ...[
             Positioned(
-              left: 49,
-              top: 556,
-              width: 316,
-              height: 150,
-              child: CustomPaint(painter: _HarvestBarPainter(buckets)),
+              left: 42,
+              top: 560,
+              width: 16,
+              height: 122,
+              child: _YAxisLabels(_maxBucketKg(buckets)),
             ),
+            Positioned(
+              left: 62,
+              top: 560,
+              width: 304,
+              height: 122,
+              child: CustomPaint(
+                painter: _HarvestBarPainter(
+                  buckets,
+                  highlight: _maxBucketIndex(buckets),
+                  maxKg: _YAxisLabels._niceMax(_maxBucketKg(buckets)),
+                ),
+              ),
+            ),
+            if (maxBucketIndex != null) _valueBubble(buckets, maxBucketIndex!),
             if (total == null)
               const DText('Berat belum ditimbang pada catatan ini.',
                   x: 49, y: 552, width: 300, size: 9, color: DColor.inkSoft),
           ],
 
-          if (!_loading && _error == null)
+          if (!_loading && _error == null && buckets.isNotEmpty)
             for (var i = 0; i < buckets.length && i < 14; i++)
               DText(
                   _label(buckets[i].date, buckets.length <= 7),
-                  x: 49 + i * (316 / buckets.length),
-                  y: 716,
-                  width: 316 / buckets.length,
+                  x: 66 + i * (296 / buckets.length),
+                  y: 694,
+                  width: 296 / buckets.length,
                   align: TextAlign.center,
-                  size: 8,
-                  color: DColor.body),
+                  size: 9,
+                  weight: i == maxBucketIndex
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                  color: i == maxBucketIndex
+                      ? const Color(0xFF14532D)
+                      : const Color(0xFF7E8490)),
 
           const DText('Data diperbarui otomatis dari catatan panen.',
               x: 32,
@@ -343,15 +448,58 @@ class _StatistikTabScreenState extends State<StatistikTabScreen> {
               color: DColor.inkSoft),
 
           DButton(
-            x: 38,
+            x: 32,
             y: 814,
-            width: 348,
+            width: 349,
             height: 52,
+            radius: 26,
+            fontSize: 15,
+            color: const Color(0xFF1E9E64),
+            icon: Icons.download_outlined,
             label: _mengekspor ? 'Menyiapkan PDF…' : 'Ekspor PDF',
             filled: true,
             onPressed: _mengekspor || _loading ? null : _ekspor,
           ),
         ],
+      ),
+    );
+  }
+
+  int? get maxBucketIndex {
+    final list = _buckets;
+    final i = _maxBucketIndex(list);
+    return i < 0 ? null : i;
+  }
+
+  double _maxBucketKg(List<_Bucket> buckets) =>
+      buckets.fold<double>(0, (m, b) => b.kg > m ? b.kg : m);
+
+  /// Bubble nilai di atas batang tertinggi (desain: y545..568 di atas batang).
+  Widget _valueBubble(List<_Bucket> buckets, int index) {
+    final slot = 296 / buckets.length;
+    final center = 66 + index * slot + slot / 2;
+    const w = 64.0;
+    return Positioned(
+      left: center - w / 2,
+      top: 544,
+      width: w,
+      height: 24,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFF14532D),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(
+          child: Text(
+            '${_angka(buckets[index].kg)} kg',
+            maxLines: 1,
+            style: const TextStyle(
+                fontSize: 10,
+                height: 1,
+                fontWeight: FontWeight.w700,
+                color: Colors.white),
+          ),
+        ),
       ),
     );
   }
@@ -366,7 +514,11 @@ class _StatistikTabScreenState extends State<StatistikTabScreen> {
 
   static String _angka(double value) {
     if (value == value.roundToDouble()) return value.toStringAsFixed(0);
-    return value.toStringAsFixed(2).replaceAll('.', ',');
+    var teks = value.toStringAsFixed(2).replaceAll('.', ',');
+    while (teks.endsWith('0')) {
+      teks = teks.substring(0, teks.length - 1);
+    }
+    return teks;
   }
 }
 
@@ -377,43 +529,139 @@ class _Bucket {
   final double kg;
 }
 
+/// Angka besar + satuan kecil dalam satu baris (baseline sama). Ukuran angka
+/// 16 px dan strip "--" dirapatkan agar tidak terlihat kebesaran di kartu.
+class _NilaiSatuan extends StatelessWidget {
+  const _NilaiSatuan({required this.nilai, required this.satuan});
+
+  final String nilai;
+  final String satuan;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(
+            nilai,
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 16,
+              height: 1,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF14532D),
+              letterSpacing: nilai == '--' ? -1.5 : null,
+            ),
+          ),
+          if (satuan.isNotEmpty) ...[
+            const SizedBox(width: 4),
+            Text(
+              satuan,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 10.5,
+                height: 1,
+                color: DColor.body,
+              ),
+            ),
+          ],
+        ],
+      );
+}
+
+/// Label sumbu Y: nilai maksimum di atas sampai 0 di bawah, 4 garis.
+class _YAxisLabels extends StatelessWidget {
+  const _YAxisLabels(this.maxKg);
+
+  final double maxKg;
+
+  @override
+  Widget build(BuildContext context) {
+    // Nilai atas dibulatkan ke angka rapi (mis. 1,2 -> 1,5; 5,7 -> 6).
+    final top = _niceMax(maxKg);
+    final values = [top, top * 2 / 3, top / 3, 0.0];
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (final v in values)
+          Padding(
+            padding: const EdgeInsets.only(right: 2),
+            child: Text(
+              v == v.roundToDouble()
+                  ? v.toStringAsFixed(0)
+                  : v.toStringAsFixed(1).replaceAll('.', ','),
+              maxLines: 1,
+              style: const TextStyle(
+                  fontSize: 8,
+                  height: 1,
+                  color: Color(0xFF9095A0)),
+            ),
+          ),
+      ],
+    );
+  }
+
+  static double _niceMax(double v) {
+    if (v <= 0) return 0;
+    if (v <= 1) return 1;
+    if (v <= 2) return 2;
+    if (v <= 3) return 3;
+    if (v <= 4) return 4;
+    if (v <= 6) return 6;
+    if (v <= 8) return 8;
+    if (v <= 10) return 10;
+    return (v / 2).ceil() * 2.0;
+  }
+}
+
 /// Batang berat panen nyata; bukan grafik contoh.
 class _HarvestBarPainter extends CustomPainter {
-  _HarvestBarPainter(this.buckets);
+  _HarvestBarPainter(this.buckets, {this.highlight = -1, this.maxKg});
 
   final List<_Bucket> buckets;
+  final int highlight;
+
+  /// Batas atas sumbu Y (nilai rapi); null = puncak data.
+  final double? maxKg;
 
   @override
   void paint(Canvas canvas, Size size) {
     final grid = Paint()
-      ..color = const Color(0xFFE6EBE4)
+      ..color = const Color(0xFFF0F2F0)
       ..strokeWidth = 1;
-    for (var i = 0; i <= 4; i++) {
-      final y = size.height * i / 4;
+    // 4 garis = 3 interval, sama dengan label sumbu (top, 2/3, 1/3, 0).
+    for (var i = 0; i <= 3; i++) {
+      final y = size.height * i / 3;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
 
-    final maxKg = buckets.fold<double>(0, (m, b) => b.kg > m ? b.kg : m);
-    if (maxKg <= 0) return;
+    final dataMax = buckets.fold<double>(0, (m, b) => b.kg > m ? b.kg : m);
+    if (dataMax <= 0) return;
+    final scale = (maxKg != null && maxKg! > 0) ? maxKg! : dataMax;
 
     final slot = size.width / buckets.length;
-    final barW = slot * 0.55;
-    final paint = Paint()..color = const Color(0xFF1E9E64);
+    final barW = (slot * 0.62).clamp(10.0, 30.0);
+    final normal = Paint()..color = const Color(0xFFC9E6D4);
+    final accent = Paint()..color = const Color(0xFF1E9E64);
     for (var i = 0; i < buckets.length; i++) {
-      final h = buckets[i].kg / maxKg * size.height * 0.92;
+      final h = buckets[i].kg / scale * size.height;
       if (h <= 0) continue;
       final x = i * slot + (slot - barW) / 2;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(x, size.height - h, barW, h),
-          const Radius.circular(4),
+          Radius.circular(barW / 4),
         ),
-        paint,
+        i == highlight ? accent : normal,
       );
     }
   }
 
   @override
   bool shouldRepaint(covariant _HarvestBarPainter oldDelegate) =>
-      oldDelegate.buckets != buckets;
+      oldDelegate.buckets != buckets ||
+      oldDelegate.highlight != highlight ||
+      oldDelegate.maxKg != maxKg;
 }

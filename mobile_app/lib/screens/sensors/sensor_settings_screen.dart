@@ -243,14 +243,14 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
       body: ColoredBox(
         color: DColor.bg,
         child: DesignCanvas(height: 800, children: [
-          DBack(x: 27, y: 63),
+          DBack(x: 23, y: 61.5, bgColor: null),
           const DText('Pengaturan Sensor',
-              x: 58, y: 65, size: 18, weight: FontWeight.w700, color: DColor.ink),
+              x: 58, y: 72, size: 12.5, weight: FontWeight.w700, color: DColor.ink),
           const DText('Atur Ambang Batas',
-              x: 32, y: 110, size: 14, weight: FontWeight.w600,
+              x: 32, y: 110, size: 12.5, weight: FontWeight.w600,
               color: DColor.inkDeep),
           const DText('Tentukan rentang aman dan notifikasi tiap sensor.',
-              x: 33, y: 131, size: 11, color: DColor.inkSoft, width: 350),
+              x: 33, y: 131, size: 12.5, color: DColor.inkSoft, width: 350),
           for (var i = 0; i < _specs.length; i++)
             ..._kartu(_specs[i], 160 + i * 154),
           _barisReset(),
@@ -287,19 +287,47 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
   }
 
   List<Widget> _kartu(_Spec spec, double y) {
+    final minText = _fields['${spec.key}.min']!.text.trim();
+    final maxText = _fields['${spec.key}.max']!.text.trim();
+    final min = double.tryParse(minText);
+    final max = double.tryParse(maxText);
+    final aktif = min != null && max != null && min < max;
+
     return [
-      DBox(x: 32, y: y, width: 300, height: 142, radius: 16),
+      DBox(x: 32, y: y, width: 350, height: 142, radius: 16),
       DText(spec.title,
           x: 49, y: y + 16, size: 13, weight: FontWeight.w600,
           color: DColor.cardTitle),
+      // Badge AKTIF hanya muncul bila ambang benar-benar terisi (jujur).
+      if (aktif) ...[
+        DBox(x: 308, y: y + 10, width: 56, height: 24, radius: 12,
+            color: const Color(0xFFEAF2EA)),
+        DText('AKTIF',
+            x: 308, y: y + 17, width: 56, align: TextAlign.center,
+            size: 8.5, weight: FontWeight.w700, letterSpacing: 0.4,
+            color: const Color(0xFF2F7651)),
+      ],
       DText('NILAI MINIMUM',
-          x: 49, y: y + 41, size: 8.5, weight: FontWeight.w600,
+          x: 49, y: y + 40, size: 8.5, weight: FontWeight.w600,
           letterSpacing: 0.4, color: DColor.muted),
       DText('NILAI MAKSIMUM',
-          x: 207, y: y + 41, size: 8.5, weight: FontWeight.w600,
+          x: 207, y: y + 40, size: 8.5, weight: FontWeight.w600,
           letterSpacing: 0.4, color: DColor.muted),
-      _isian('${spec.key}.min', 47, y + 66, 147, spec),
-      _isian('${spec.key}.max', 205, y + 66, 160, spec),
+      _isian('${spec.key}.min', 47, y + 56, 147, spec),
+      _isian('${spec.key}.max', 205, y + 56, 160, spec),
+      if (aktif)
+        Positioned(
+          left: 52,
+          top: y + 108,
+          width: 310,
+          height: 14,
+          child: CustomPaint(
+            painter: _RangeBarPainter(
+              left: ((min - spec.low) / (spec.high - spec.low)).clamp(0.0, 1.0),
+              right: ((max - spec.low) / (spec.high - spec.low)).clamp(0.0, 1.0),
+            ),
+          ),
+        ),
     ];
   }
 
@@ -308,7 +336,7 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
       x: x,
       y: y,
       width: width,
-      height: 53,
+      height: 36,
       controller: _fields[field]!,
       hint: 'Belum diatur',
       readOnly: !_aktif,
@@ -317,6 +345,8 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
       suffix: spec.unit,
       fillColor: const Color(0xFFF6F8F5),
       borderColor: const Color(0xFFE6ECE6),
+      inputPadding: const EdgeInsets.only(left: 13, top: 9, bottom: 9),
+      onChanged: (_) => setState(() {}),
     );
   }
 
@@ -357,4 +387,40 @@ class _SensorSettingsScreenState extends State<SensorSettingsScreen> {
       ),
     );
   }
+}
+
+/// Batang rentang min–maks pada kartu `pengaturan sensor.png`: trek abu-hijau
+/// tipis dengan ruas hijau di antara dua titik bulat.
+class _RangeBarPainter extends CustomPainter {
+  _RangeBarPainter({required this.left, required this.right});
+
+  final double left;
+  final double right;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height / 2;
+    final radius = size.height / 2 - 1;
+    final track = Paint()
+      ..color = const Color(0xFFDCE7DC)
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(radius, y), Offset(size.width - radius, y), track);
+
+    final x0 = radius + (size.width - radius * 2) * left;
+    final x1 = radius + (size.width - radius * 2) * right;
+    final active = Paint()
+      ..color = const Color(0xFF2F7651)
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(x0, y), Offset(x1, y), active);
+
+    final dot = Paint()..color = const Color(0xFF2F7651);
+    canvas.drawCircle(Offset(x0, y), radius, dot);
+    canvas.drawCircle(Offset(x1, y), radius, dot);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RangeBarPainter old) =>
+      old.left != left || old.right != right;
 }

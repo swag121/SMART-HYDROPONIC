@@ -369,9 +369,9 @@ class _DetailTanamanScreenState extends State<DetailTanamanScreen> {
         width: 390,
         height: 844,
         children: [
-          DBack(x: 18, y: 44),
+          DBack(x: 21.5, y: 44.5, bgColor: const Color(0xFFE7F1EB), bgSize: 32),
           const DText('Detail Tanaman',
-              x: 47, y: 50, width: 220, size: 15, weight: FontWeight.w600),
+              x: 47, y: 50, width: 220, size: 17.5, weight: FontWeight.w700),
 
           // Hero tanaman (gradien hijau terukur dari PNG).
           Positioned(

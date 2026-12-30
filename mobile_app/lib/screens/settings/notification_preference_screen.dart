@@ -111,15 +111,43 @@ class _NotificationPreferenceScreenState
       child: DesignCanvas(
         height: 921,
         children: [
-          DBack(x: 18, y: 88, onTap: () => Navigator.maybePop(context)),
+          DBack(
+            x: 35.5,
+            y: 92.5,
+            onTap: () => Navigator.maybePop(context),
+            bgColor: Colors.white,
+            bgRadius: 10,
+            bgSize: 40,
+          ),
           const DText('Pengaturan Notifikasi',
-              x: 56, y: 99, size: 16, weight: FontWeight.w700),
+              x: 111, y: 99, size: 19, weight: FontWeight.w700),
+          // Banner hijau terukur x30..380 y143..219.
+          const DBox(
+            x: 30, y: 143, width: 350, height: 76, radius: 16,
+            color: Color(0xFFDCEFE3),
+          ),
+          const DBox(
+            x: 46, y: 160, width: 40, height: 40, radius: 20,
+            color: Color(0xFF1E9E64),
+          ),
+          const Positioned(
+            left: 55, top: 169,
+            child: Icon(Icons.notifications_active_outlined,
+                size: 22, color: Colors.white),
+          ),
           const DText('Tetap terhubung dengan kebunmu',
-              x: 30, y: 164, width: 352, size: 13,
-              align: TextAlign.center, color: DColor.inkDeep),
-          const DText('Atur notifikasi yang ingin kamu terima dari SmartHydro.',
-              x: 30, y: 186, width: 352, size: 10.5,
-              align: TextAlign.center, color: DColor.muted, maxLines: 2),
+              x: 101, y: 163, size: 14.5, weight: FontWeight.w700,
+              color: Color(0xFF14532D)),
+          const DText(
+            'Atur notifikasi yang ingin kamu terima\ndari SmartHydro.',
+            x: 101,
+            y: 184,
+            width: 250,
+            size: 11.5,
+            maxLines: 2,
+            lineHeight: 1.35,
+            color: Color(0xFF14532D),
+          ),
           ..._isi(),
         ],
       ),
@@ -153,54 +181,86 @@ class _NotificationPreferenceScreenState
     return [
       const DText('JENIS NOTIFIKASI',
           x: 31, y: 237, size: 9, color: DColor.muted, letterSpacing: 0.6),
-      DBox(x: 31, y: 250, width: 349, height: 335, radius: 18),
+      // Kartu putih x31..380 y253..591.
+      DBox(x: 31, y: 253, width: 349, height: 338, radius: 18),
       _baris(
-        y: 271,
+        y: 268,
+        ikon: Icons.warning_amber_rounded,
+        warna: const Color(0xFFDC4C4C),
+        latar: const Color(0xFFFDECEC),
         judul: 'Peringatan Sensor',
-        isi: 'PH, EC, suhu & level air di luar batas',
+        isi: 'pH, EC, suhu & level air di luar batas',
         nilai: p.sensorAlert,
         onChanged: (v) => _ubah((x) => x.copyWith(sensorAlert: v)),
       ),
+      DBox(x: 47, y: 325, width: 318, height: 1, radius: 0,
+          color: const Color(0xFFF1F2F2)),
       _baris(
-        y: 347,
+        y: 344,
+        ikon: Icons.wifi_off_rounded,
+        warna: const Color(0xFFE39A1B),
+        latar: const Color(0xFFFFF3DF),
         judul: 'Perangkat Offline',
         isi: 'Saat perangkat kebun terputus',
         nilai: p.deviceOffline,
         onChanged: (v) => _ubah((x) => x.copyWith(deviceOffline: v)),
       ),
+      DBox(x: 47, y: 401, width: 318, height: 1, radius: 0,
+          color: const Color(0xFFF1F2F2)),
       _baris(
-        y: 423,
+        y: 420,
+        ikon: Icons.calendar_month_outlined,
+        warna: const Color(0xFF3B82C4),
+        latar: const Color(0xFFE3F1FB),
         judul: 'Jadwal',
         isi: 'Pengingat penyiraman & nutrisi',
         nilai: p.scheduleReminder,
         onChanged: (v) => _ubah((x) => x.copyWith(scheduleReminder: v)),
       ),
+      DBox(x: 47, y: 477, width: 318, height: 1, radius: 0,
+          color: const Color(0xFFF1F2F2)),
       _baris(
-        y: 499,
+        y: 496,
+        ikon: Icons.lightbulb_outline,
+        warna: const Color(0xFF1E9E64),
+        latar: const Color(0xFFDCEFE3),
         judul: 'Tips & Edukasi',
         isi: 'Tips merawat tanaman hidroponik',
         nilai: p.tips,
         onChanged: (v) => _ubah((x) => x.copyWith(tips: v)),
       ),
       const DText('Peringatan sensor sangat disarankan tetap aktif.',
-          x: 48, y: 560, width: 300, size: 9.5, color: DColor.muted),
+          x: 48, y: 562, width: 300, size: 9.5, color: DColor.muted),
 
       const DText('JAM TENANG',
           x: 31, y: 623, size: 9, color: DColor.muted, letterSpacing: 0.6),
-      DBox(x: 31, y: 651, width: 349, height: 137, radius: 18),
+      // Kartu jam tenang x31..380 y647..793.
+      DBox(x: 31, y: 647, width: 349, height: 146, radius: 18),
+      DBox(x: 47, y: 661, width: 44, height: 44, radius: 13,
+          color: const Color(0xFFE9E4F7)),
+      const Positioned(
+        left: 60, top: 674,
+        child: Icon(Icons.nightlight_round, size: 19, color: Color(0xFF6D54B8)),
+      ),
       const DText('Jam Tenang',
-          x: 47, y: 667, size: 12.5, weight: FontWeight.w600,
+          x: 104, y: 670, size: 12.5, weight: FontWeight.w600,
           color: DColor.inkDeep),
       const DText('Jangan ganggu (Do Not Disturb)',
-          x: 47, y: 688, width: 250, size: 9.5, color: DColor.muted),
+          x: 104, y: 691, width: 220, size: 9.5, color: DColor.muted),
       DSwitch(
         x: 329,
-        y: 669,
+        y: 672,
         value: p.quietHours,
         onChanged: (v) => _ubah((x) => x.copyWith(quietHours: v)),
       ),
-      _jamBox(label: 'Mulai', nilai: p.quietStart, x: 47, onTap: () => _pilihJam(mulai: true)),
-      _jamBox(label: 'Selesai', nilai: p.quietEnd, x: 214, onTap: () => _pilihJam(mulai: false)),
+      _jamBox(label: 'Mulai', nilai: p.quietStart, x: 46,
+          onTap: () => _pilihJam(mulai: true)),
+      _jamBox(label: 'Selesai', nilai: p.quietEnd, x: 214,
+          onTap: () => _pilihJam(mulai: false)),
+      const Positioned(
+        left: 199, top: 742,
+        child: Icon(Icons.arrow_forward, size: 16, color: Color(0xFFA9AEB9)),
+      ),
       const DText('Peringatan kritis tetap dikirim saat jam tenang.',
           x: 47, y: 809, width: 300, size: 9.5, color: DColor.muted),
 
@@ -235,6 +295,9 @@ class _NotificationPreferenceScreenState
 
   Widget _baris({
     required double y,
+    required IconData ikon,
+    required Color warna,
+    required Color latar,
     required String judul,
     required String isi,
     required bool nilai,
@@ -242,11 +305,16 @@ class _NotificationPreferenceScreenState
   }) =>
       Stack(
         children: [
-          DText(judul, x: 47, y: y, size: 12.5, weight: FontWeight.w600,
+          DBox(x: 47, y: y, width: 44, height: 40, radius: 12, color: latar),
+          Positioned(
+            left: 60, top: y + 10,
+            child: Icon(ikon, size: 18, color: warna),
+          ),
+          DText(judul, x: 104, y: y + 4, size: 12.5, weight: FontWeight.w600,
               color: DColor.inkDeep),
-          DText(isi, x: 47, y: y + 21, width: 260, size: 9.5,
+          DText(isi, x: 104, y: y + 25, width: 220, size: 9.5,
               color: DColor.muted),
-          DSwitch(x: 329, y: y + 6, value: nilai, onChanged: onChanged),
+          DSwitch(x: 329, y: y + 9, value: nilai, onChanged: onChanged),
         ],
       );
 
@@ -258,24 +326,36 @@ class _NotificationPreferenceScreenState
   }) =>
       Stack(
         children: [
-          DText(label, x: x, y: 731, size: 9, color: DColor.muted),
           Positioned(
-            left: x - 8,
-            top: 744,
-            width: 152,
-            height: 30,
+            left: x,
+            top: 721,
+            width: 150,
+            height: 56,
             child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
+              color: const Color(0xFFF3F1EA),
+              borderRadius: BorderRadius.circular(12),
               child: InkWell(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 onTap: onTap,
-                child: Center(
-                  child: Text(nilai,
-                      style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: DColor.inkDeep)),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 15, top: 11),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label,
+                          style: const TextStyle(
+                              fontSize: 9,
+                              height: 1,
+                              color: DColor.muted)),
+                      const SizedBox(height: 8),
+                      Text(nilai,
+                          style: const TextStyle(
+                              fontSize: 14,
+                              height: 1,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF14532D))),
+                    ],
+                  ),
                 ),
               ),
             ),

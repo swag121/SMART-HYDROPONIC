@@ -34,18 +34,20 @@ class KontrolTabScreen extends StatefulWidget {
 }
 
 class _Actuator {
-  const _Actuator(this.name, this.asset, this.behavior, this.command);
+  const _Actuator(this.name, this.asset, this.behavior, this.command,
+      {this.offCommand});
   final String name;
   final String asset;
   final String behavior;
   final String? command; // null: belum ada perintah di API
+  final String? offCommand;
 }
 
 const _actuators = [
   _Actuator('Pompa Air', 'assets/images/kontrol/act_pompa.png',
-      'Menyiram tanaman', 'pompa'),
+      'Menyiram tanaman', 'pompa_on', offCommand: 'pompa_off'),
   _Actuator('Pompa Nutrisi', 'assets/images/kontrol/act_nutrisi.png',
-      'Menyalurkan nutrisi', null),
+      'Menyalurkan nutrisi', 'nutrisi_on', offCommand: 'nutrisi_off'),
   _Actuator('Grow Light', 'assets/images/kontrol/act_lampu.png',
       'Pencahayaan tanaman', null),
   _Actuator('Kipas', 'assets/images/kontrol/act_kipas.png', 'Sirkulasi udara',
@@ -92,28 +94,30 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
 
   /// Mematikan pompa wajib lewat konfirmasi (desain
   /// `peringatan mati pompa iar.png`); menyalakan langsung dikirim.
-  Future<void> _ubahPompa(bool on) async {
+  Future<void> _ubahPompa(_Actuator actuator, bool on) async {
     if (!on && !await showPumpOffDialog(context)) return;
     if (!mounted) return;
-    await _sendPompa(on);
+    await _sendPompa(actuator, on);
   }
 
-  Future<void> _sendPompa(bool on) async {
+  Future<void> _sendPompa(_Actuator actuator, bool on) async {
     final device = _list.isEmpty ? null : _list.first;
     if (device == null) return;
-    setState(() => _busy = 'Pompa Air');
+    final command = on ? actuator.command : actuator.offCommand;
+    if (command == null) return;
+    setState(() => _busy = actuator.name);
     try {
       await _api.post(
         '/devices/${device.id}/control',
-        body: {'command': on ? 'pompa_on' : 'pompa_off'},
+        body: {'command': command},
         token: await _store.read(),
       );
       if (!mounted) return;
-      setState(() => _lastCommand['Pompa Air'] = on ? 'pompa_on' : 'pompa_off');
+      setState(() => _lastCommand[actuator.name] = command);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Perintah ${on ? 'pompa_on' : 'pompa_off'} dikirim. '
+            'Perintah $command dikirim. '
             'Menunggu konfirmasi perangkat — relay belum tentu berubah.',
           ),
         ),
@@ -166,11 +170,10 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
       child: DesignCanvas(
         height: 837,
         children: [
-          DBack(x: 37, y: 60),
           const DText('Kontrol Perangkat',
-              x: 74, y: 62, size: 18, weight: FontWeight.w700),
-          DText('Kelola perangkat kebunmu',
-              x: 74, y: 84, size: 11, color: DColor.inkSoft),
+              x: 33, y: 62, size: 18, weight: FontWeight.w700),
+          const DText('Kelola perangkat kebunmu',
+              x: 33, y: 84, size: 11, color: DColor.inkSoft),
 
           // Banner status
           const DBox(
@@ -210,14 +213,25 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
           const DText('Mode Pengoperasian',
               x: 33, y: 176, size: 12, weight: FontWeight.w600,
               color: Color(0xFF203D31)),
-          const DBox(x: 38, y: 202, width: 168, height: 40, radius: 20),
+          const DBox(x: 33, y: 198, width: 348, height: 48, radius: 14,
+              color: Color(0xFFE9EDE8)),
+          const DBox(x: 37, y: 202, width: 169, height: 40, radius: 12),
+          const Positioned(
+            left: 70, top: 213,
+            child: Icon(Icons.schedule, size: 18, color: DColor.greenText),
+          ),
           DText('Otomatis',
-              x: 102, y: 215, size: 12, color: DColor.body),
-          DText('Manual', x: 258, y: 215, size: 12, color: DColor.body),
+              x: 101, y: 218, size: 12, weight: FontWeight.w600,
+              color: DColor.greenText),
+          const Positioned(
+            left: 239, top: 214,
+            child: Icon(Icons.tune, size: 17, color: Color(0xFF7E8C83)),
+          ),
+          DText('Manual', x: 288, y: 218, size: 12, color: Color(0xFF7E8C83)),
           Positioned(
-            left: 38,
+            left: 37,
             top: 202,
-            width: 168,
+            width: 169,
             height: 40,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -225,9 +239,9 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
             ),
           ),
           Positioned(
-            left: 250,
+            left: 230,
             top: 202,
-            width: 110,
+            width: 120,
             height: 40,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -306,8 +320,8 @@ class _KontrolTabScreenState extends State<KontrolTabScreen> {
       DSwitch(
         x: 323,
         y: y + 26,
-        value: sent == 'pompa_on',
-        onChanged: supported && _busy == null ? (v) => _ubahPompa(v) : null,
+        value: sent == a.command,
+        onChanged: supported && _busy == null ? (v) => _ubahPompa(a, v) : null,
       ),
       DText('Atur Jadwal',
           x: 64, y: y + 73, size: 11.5, color: DColor.greenLink,

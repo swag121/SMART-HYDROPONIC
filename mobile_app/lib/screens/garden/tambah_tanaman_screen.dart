@@ -297,14 +297,14 @@ class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
           width: 390,
           height: 844,
           children: [
-            DBack(x: 18, y: 43),
+            DBack(x: 19.5, y: 46.5, bgColor: const Color(0xFFE7F1EB), bgSize: 34),
             const DText('Tambah Tanaman',
-                x: 71, y: 45, width: 220, size: 16, weight: FontWeight.w700),
+                x: 71, y: 45, width: 220, size: 17.5, weight: FontWeight.w700),
             const DText('Lengkapi informasi tanaman barumu',
                 x: 67,
                 y: 66,
                 width: 260,
-                size: 10,
+                size: 10.5,
                 color: DColor.paleText),
 
             // Banner "Data tanaman baru".
@@ -537,9 +537,6 @@ class _TambahTanamanScreenState extends State<TambahTanamanScreen> {
                 size: 9.5,
                 color: DColor.inkSoft),
 
-            // Pita putih bawah pada PNG (y829..843).
-            const DBox(
-                x: 0, y: 829, width: 390, height: 15, radius: 0),
           ],
         ),
       ),

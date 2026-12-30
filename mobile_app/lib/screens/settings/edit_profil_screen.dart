@@ -103,22 +103,22 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
       child: DesignCanvas(
         height: 921,
         children: [
-          DBack(x: 36, y: 64),
+          DBack(x: 30, y: 71.5, bgColor: const Color(0xFFE7F1EB), bgSize: 38),
           const DText('Edit Profil',
-              x: 76, y: 72, size: 18, weight: FontWeight.w700),
+              x: 76, y: 72, size: 12.5, weight: FontWeight.w700),
           const DText('Perbarui informasi akun SmartHydro',
-              x: 76, y: 91, size: 11, color: DColor.inkSoft),
+              x: 76, y: 91, size: 12.5, color: DColor.inkSoft),
 
-          // Kartu foto terukur x31..391 y128..321.
-          const DBox(x: 31, y: 128, width: 361, height: 194, radius: 18),
+          // Kartu foto terukur x31..392 y128..321.
+          const DBox(x: 31, y: 128, width: 361, height: 193, radius: 18),
           Positioned(
-            left: 151,
-            top: 152,
+            left: 180.5,
+            top: 148,
             child: Container(
-              width: 84,
-              height: 84,
+              width: 62,
+              height: 62,
               decoration: const BoxDecoration(
-                color: DColor.greenSoft,
+                color: Color(0xFFE4F2E9),
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -130,7 +130,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                       )
                     : Text(inisial,
                         style: const TextStyle(
-                            fontSize: 30,
+                            fontSize: 22,
                             fontWeight: FontWeight.w700,
                             color: DColor.greenText)),
               ),
@@ -138,91 +138,106 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
           ),
           const DText('Foto Profil',
               x: 31, y: 243, width: 361, align: TextAlign.center,
-              size: 12.5, weight: FontWeight.w600, color: DColor.cardTitle),
-          const DText('JPG atau PNG Maks. 2 MB',
+              size: 11.5, weight: FontWeight.w600, color: DColor.cardTitle),
+          const DText('JPG atau PNG · Maks. 2 MB',
               x: 31, y: 261, width: 361, align: TextAlign.center,
               size: 10, color: DColor.muted),
+          const DBox(
+            x: 151, y: 282, width: 121, height: 29, radius: 10,
+            color: Color(0xFFE8F4ED),
+          ),
           Positioned(
-            left: 31,
-            top: 288,
-            width: 361,
-            height: 28,
+            left: 151,
+            top: 282,
+            width: 121,
+            height: 29,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _gantiFoto,
               child: const Center(
                 child: Text('Ganti Foto',
                     style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: DColor.greenLink)),
+                        color: Color(0xFF16865F))),
               ),
             ),
           ),
 
-          // Kartu informasi pribadi x31..391 y338..664.
-          const DBox(x: 31, y: 338, width: 361, height: 327, radius: 18),
+          // Kartu informasi pribadi x31..392 y339..718.
+          const DBox(x: 31, y: 339, width: 361, height: 379, radius: 18),
           const DText('Informasi Pribadi',
               x: 50, y: 357, size: 12.5, weight: FontWeight.w600,
               color: DColor.cardTitle),
           const DText('Nama Lengkap',
               x: 50, y: 387, size: 10, color: DColor.muted),
           DField(
-            x: 50,
-            y: 406,
-            width: 323,
+            x: 49,
+            y: 408,
+            width: 325,
             height: 42,
             controller: _nama,
             hint: 'Nama lengkap',
+            fillColor: const Color(0xFFFAFCFA),
+            borderColor: const Color(0xFFE6ECE8),
           ),
-          const DBox(x: 50, y: 450, width: 323, height: 1,
-              radius: 0, color: Color(0xFFEDF0EC)),
           const DText('Email',
               x: 50, y: 471, size: 10, color: DColor.muted),
+          const DBox(
+            x: 49, y: 491, width: 325, height: 43, radius: 10,
+            color: Color(0xFFFAFCFA),
+            borderColor: Color(0xFFE6ECE8),
+          ),
           DText(_loading ? 'Memuat…' : (_email.isEmpty ? '--' : _email),
-              x: 50, y: 492, width: 323, size: 12.5,
+              x: 63, y: 505, width: 300, size: 12.5,
               color: DColor.ink),
-          const DBox(x: 50, y: 534, width: 323, height: 1,
-              radius: 0, color: Color(0xFFEDF0EC)),
           const DText('Nomor HP',
               x: 50, y: 554, size: 10, color: DColor.muted),
           const DText('Belum ada di backend — tidak dapat diubah dari aplikasi.',
               x: 50, y: 576, width: 323, size: 11, color: DColor.hintFaint),
           const DText('Pastikan data yang dimasukkan sudah benar.',
-              x: 50, y: 638, width: 323, size: 9, color: DColor.hintFaint),
+              x: 50, y: 634, width: 323, size: 9, color: DColor.hintFaint),
 
           if (_error != null)
             DText(_error!,
-                x: 50, y: 630, width: 323, size: 9,
+                x: 50, y: 626, width: 323, size: 9,
                 color: DColor.danger),
 
           DButton(
             x: 49,
-            y: 665,
+            y: 664,
             width: 325,
-            height: 40,
+            height: 41,
+            radius: 12,
             label: _busy ? 'Menyimpan…' : 'Simpan Perubahan',
             fontSize: 13,
             onPressed: _loading || _busy ? null : _simpan,
           ),
 
-          // Kartu keamanan akun x31..391 y735..817.
-          const DBox(x: 31, y: 735, width: 361, height: 83, radius: 18),
+          // Kartu keamanan akun x31..392 y736..818.
+          const DBox(x: 31, y: 736, width: 361, height: 82, radius: 18),
+          const DBox(
+            x: 46, y: 752, width: 36, height: 36, radius: 18,
+            color: Color(0xFFE6F3EC),
+          ),
+          const Positioned(
+            left: 55, top: 761,
+            child: Icon(Icons.lock_outline, size: 18, color: Color(0xFF309471)),
+          ),
           const DText('Keamanan Akun',
-              x: 50, y: 757, size: 12.5, weight: FontWeight.w600,
+              x: 96, y: 757, size: 12.5, weight: FontWeight.w600,
               color: DColor.cardTitle),
           const DText('Ubah password untuk menjaga akunmu',
-              x: 50, y: 776, width: 260, size: 10.5, color: DColor.muted),
+              x: 96, y: 776, width: 250, size: 10.5, color: DColor.muted),
           const Positioned(
-            left: 352,
-            top: 770,
+            left: 355, top: 772,
             child: Icon(Icons.chevron_right, size: 18, color: DColor.greenLink),
           ),
           Positioned(
             left: 31,
-            top: 735,
+            top: 736,
             width: 361,
-            height: 83,
+            height: 82,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => Navigator.of(context).push(

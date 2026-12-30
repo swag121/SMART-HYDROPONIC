@@ -1,245 +1,237 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
-import '../../services/profile_service.dart';
-import '../../utils/password_validation.dart';
 
+import '../../services/api_client.dart';
+import '../../services/profile_service.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/format_tanggal.dart';
+import '../../widgets/design_canvas.dart';
+import '../../widgets/design_kit.dart';
+import 'edit_profil_screen.dart';
+import 'ubah_password_screen.dart';
+
+/// Layar Profil Saya: kartu identitas (nama, email, tanggal bergabung) dari
+/// `GET /api/profile`, lalu pintasan Edit Profil dan Ubah Password.
+///
+/// Semua data berasal dari server; saat gagal dimuat, layar menyatakan galat
+/// dengan jujur dan memberi tombol coba lagi.
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.profileService});
+
+  final ProfileService? profileService;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final ProfileService _profileService = ProfileService();
-  Map<String, dynamic>? _user;
-  bool _isLoading = false;
-  final _nameController = TextEditingController();
-  final _currentPasswordController = TextEditingController();
-  final _newPasswordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-  String _errorMessage = '';
+  late final ProfileService _profile = widget.profileService ?? ProfileService();
+
+  bool _loading = true;
+  String? _error;
+  String _nama = '';
+  String _email = '';
+  DateTime? _createdAt;
 
   @override
   void initState() {
     super.initState();
-    _loadProfile();
+    _muat();
   }
 
-  Future<void> _loadProfile() async {
-    setState(() => _isLoading = true);
+  Future<void> _muat() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
-      final user = await _profileService.getProfile();
+      final p = await _profile.getProfile();
       if (!mounted) return;
       setState(() {
-        _user = user;
-        _nameController.text = user['name'] as String? ?? '';
-        _isLoading = false;
+        _nama = (p['name'] ?? '').toString().trim();
+        _email = (p['email'] ?? '').toString().trim();
+        _createdAt = DateTime.tryParse((p['created_at'] ?? '').toString());
+        _loading = false;
       });
-    } catch (e) {
+    } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
-        _isLoading = false;
-        _errorMessage = 'Gagal memuat profil';
+        _error = e.statusCode == 401
+            ? 'Sesi berakhir. Masuk ulang untuk melihat profilmu.'
+            : 'Tidak dapat memuat profil. ${e.message}';
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Tidak dapat memuat profil.';
+        _loading = false;
       });
     }
   }
 
-  Future<void> _showEditProfileDialog() async {
-    final name = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Ubah Nama'),
-        content: TextField(
-          controller: TextEditingController(text: _nameController.text),
-          decoration: const InputDecoration(labelText: 'Nama'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () {
-              final newName = _nameController.text;
-              Navigator.pop(dialogContext, newName);
-            },
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
+  Future<void> _buka(Widget layar) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => layar),
     );
-    if (name != null && name != _nameController.text) {
-      try {
-        await _profileService.updateProfile(name);
-        await _loadProfile();
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profil berhasil diperbarui')),
-        );
-      } catch (e) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal: $e'), backgroundColor: AppColors.error),
-        );
-      }
-    }
+    if (mounted) _muat();
   }
 
-  Future<void> _showChangePasswordDialog() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Ubah Kata Sandi'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _currentPasswordController,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Kata Sandi Lama'),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _newPasswordController,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Kata Sandi Baru'),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _confirmPasswordController,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Konfirmasi Kata Sandi Baru'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true ||
-        _currentPasswordController.text.isEmpty ||
-        _newPasswordController.text.isEmpty ||
-        _confirmPasswordController.text.isEmpty) {
-      return;
+  String get _inisial {
+    final n = _nama.trim();
+    if (n.isEmpty) return '?';
+    final bagian = n.split(RegExp(r'\s+'));
+    if (bagian.length > 1 && bagian.last.isNotEmpty) {
+      return '${bagian.first[0]}${bagian.last[0]}'.toUpperCase();
     }
-
-    final passwordError = validateNewPassword(_newPasswordController.text) ??
-        validatePasswordConfirmation(_newPasswordController.text, _confirmPasswordController.text);
-    if (passwordError != null) {
-      _showError(passwordError);
-      return;
-    }
-
-    try {
-      await _profileService.updatePassword(
-        _currentPasswordController.text,
-        _newPasswordController.text,
-        _confirmPasswordController.text,
-      );
-      if (!mounted) return;
-      _currentPasswordController.clear();
-      _newPasswordController.clear();
-      _confirmPasswordController.clear();
-      Navigator.pushNamed(context, '/password-success');
-    } catch (e) {
-      if (!mounted) return;
-      _showError('Gagal mengubah kata sandi: $e');
-      _errorMessage = e.toString();
-    }
-  }
-
-  void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: AppColors.error),
-    );
+    return n[0].toUpperCase();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profil Pengguna')),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _user == null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.error_outline, size: 64, color: AppColors.error),
-                      const SizedBox(height: 16),
-                      Text(_errorMessage.isEmpty ? 'Gagal memuat profil' : _errorMessage),
-                      const SizedBox(height: 16),
-                      Text('Email: ${_user?['email'] ?? ''}'),
-                    ],
+    final children = <Widget>[
+      DBack(x: 20, y: 40, bgColor: const Color(0xFFE7F1EB), bgSize: 38),
+      const DText('Profil Saya',
+          x: 68, y: 40, size: 18, weight: FontWeight.w700),
+      const DText('Informasi akun SmartHydro',
+          x: 68, y: 62, size: 11, color: DColor.inkSoft),
+    ];
+
+    if (_loading) {
+      children.add(const Positioned(
+        left: 0,
+        right: 0,
+        top: 200,
+        child: Center(
+          child: SizedBox(
+            width: 26,
+            height: 26,
+            child: CircularProgressIndicator(strokeWidth: 2.4),
+          ),
+        ),
+      ));
+      return _scaffold(children, 420);
+    }
+
+    if (_error != null) {
+      children.add(const DBox(x: 24, y: 112, width: 364, height: 196, radius: 18));
+      children.add(const Positioned(
+        left: 0,
+        right: 0,
+        top: 146,
+        child: Icon(Icons.cloud_off_rounded, size: 44, color: DColor.danger),
+      ));
+      children.add(DText(_error!,
+          x: 44, y: 204, width: 324, size: 12, color: AppColors.inkStrong,
+          align: TextAlign.center, maxLines: 3, lineHeight: 1.4));
+      children.add(DButton(
+        x: 92,
+        y: 258,
+        width: 228,
+        height: 40,
+        radius: 14,
+        fontSize: 12.5,
+        label: 'Coba lagi',
+        onPressed: _muat,
+      ));
+      return _scaffold(children, 360);
+    }
+
+    // Kartu identitas.
+    children.add(const DBox(x: 24, y: 104, width: 364, height: 186, radius: 20));
+    children.add(Positioned(
+      left: 178,
+      top: 124,
+      child: Container(
+        width: 56,
+        height: 56,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: Color(0xFFE4F2E9),
+          shape: BoxShape.circle,
+        ),
+        child: Text(_inisial,
+            style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: DColor.greenText)),
+      ),
+    ));
+    children.add(DText(_nama.isEmpty ? '—' : _nama,
+        x: 24, y: 196, width: 364, size: 16, weight: FontWeight.w700,
+        align: TextAlign.center));
+    children.add(DText(_email.isEmpty ? '—' : _email,
+        x: 24, y: 220, width: 364, size: 12, color: DColor.muted,
+        align: TextAlign.center));
+    if (_createdAt != null) {
+      children.add(DText('Terdaftar sejak ${TanggalId.panjang(_createdAt!)}',
+          x: 24, y: 244, width: 364, size: 10.5, color: DColor.paleText,
+          align: TextAlign.center));
+    }
+
+    // Baris aksi.
+    final rows = <(String, IconData, VoidCallback)>[
+      (
+        'Edit Profil',
+        Icons.edit_outlined,
+        () => _buka(EditProfilScreen(profileService: _profile))
+      ),
+      (
+        'Ubah Password',
+        Icons.lock_outline,
+        () => _buka(UbahPasswordScreen(profileService: _profile))
+      ),
+    ];
+    var y = 312.0;
+    for (final r in rows) {
+      children.add(DBox(x: 24, y: y, width: 364, height: 56, radius: 16));
+      children.add(Positioned(
+        left: 24,
+        top: y,
+        width: 364,
+        height: 56,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: r.$3,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF3ED),
+                    borderRadius: BorderRadius.circular(11),
                   ),
-                )
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Card(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Informasi Akun', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                              const SizedBox(height: 16),
-                              Text('Nama: ${_user!['name']}', style: const TextStyle(fontSize: 16)),
-                              const SizedBox(height: 8),
-                              Text('Email: ${_user!['email']}', style: const TextStyle(fontSize: 16)),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Card(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        child: ListTile(
-                          leading: const Icon(Icons.edit, color: AppColors.primary),
-                          title: const Text('Ubah Nama', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-                          onTap: _showEditProfileDialog,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Card(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        child: ListTile(
-                          leading: const Icon(Icons.lock, color: AppColors.primary),
-                          title: const Text('Ubah Kata Sandi', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-                          onTap: _showChangePasswordDialog,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'Keluar dari akun akan mencabut token sesi dan Anda akan kembali ke halaman masuk.',
-                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
+                  child: Icon(r.$2, size: 18, color: DColor.greenText),
                 ),
-    );
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(r.$1,
+                      style: const TextStyle(
+                          fontSize: 13,
+                          height: 1,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.inkStrong)),
+                ),
+                const Icon(Icons.chevron_right,
+                    size: 20, color: Color(0xFF9AA9A2)),
+              ],
+            ),
+          ),
+        ),
+      ));
+      y += 56 + 12;
+    }
+
+    return _scaffold(children, y + 24);
   }
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _currentPasswordController.dispose();
-    _newPasswordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
-  }
+  Widget _scaffold(List<Widget> children, double height) => Scaffold(
+        backgroundColor: AppColors.background,
+        body: ColoredBox(
+          color: AppColors.background,
+          child: DesignCanvas(height: height, children: children),
+        ),
+      );
 }

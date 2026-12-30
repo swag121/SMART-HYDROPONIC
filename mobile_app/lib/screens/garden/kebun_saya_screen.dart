@@ -119,10 +119,11 @@ class _KebunSayaScreenState extends State<KebunSayaScreen> {
         width: 390,
         height: 898,
         children: [
+          DBack(x: 21, y: 46, bgColor: const Color(0xFFE7F1EB), bgSize: 34),
           const DText('Kebun Saya',
-              x: 21, y: 46, width: 220, size: 21, weight: FontWeight.w700),
+              x: 62, y: 46, width: 220, size: 21, weight: FontWeight.w700),
           const DText('Pantau pertumbuhan tanamanmu',
-              x: 21, y: 75, width: 260, size: 11.5, color: DColor.paleText),
+              x: 62, y: 75, width: 260, size: 10.5, color: DColor.paleText),
 
           // Kolom cari.
           DBox(
@@ -276,8 +277,6 @@ class _KebunSayaScreenState extends State<KebunSayaScreen> {
               onPressed: _tambah,
             ),
 
-          // Pita putih dasar PNG.
-          const DBox(x: 0, y: 829, width: 390, height: 69, radius: 0),
         ],
       ),
     );
@@ -350,7 +349,16 @@ class _PlantCard extends StatelessWidget {
         : stems.contains('kangkung')
             ? _thumbs[2]
             : _thumbs[0];
-    final sisa = plant.daysToHarvest;
+    final persen = plant.progressPercent > 0
+        ? plant.progressPercent
+        : (plant.harvestDays != null && plant.harvestDays! > 0
+            ? (plant.ageInDays / plant.harvestDays! * 100).round().clamp(0, 100)
+            : 0);
+    final tahapPanen = plant.stage.toLowerCase() == 'panen';
+    final badgeBg =
+        tahapPanen ? const Color(0xFFFFF3DF) : const Color(0xFFE5F4E9);
+    final badgeInk =
+        tahapPanen ? const Color(0xFF5A3D0B) : const Color(0xFF167B5B);
 
     return SizedBox(
       width: 350,
@@ -368,11 +376,14 @@ class _PlantCard extends StatelessWidget {
             child: Stack(
               children: [
                 Positioned(
-                  left: 0,
-                  top: 0,
-                  width: 117,
-                  height: 141,
-                  child: Image.asset(thumb, fit: BoxFit.cover),
+                  left: 12,
+                  top: 12,
+                  width: 104,
+                  height: 117,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(thumb, fit: BoxFit.cover),
+                  ),
                 ),
                 Positioned(
                   left: 130,
@@ -391,17 +402,26 @@ class _PlantCard extends StatelessWidget {
                 ),
                 Positioned(
                   left: 130,
-                  top: 42,
-                  width: 204,
-                  child: Text(plant.stage,
-                      style: const TextStyle(
-                          fontSize: 9.5,
-                          height: 1.1,
-                          color: DColor.greenLink)),
+                  top: 39,
+                  child: Container(
+                    height: 20,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(plant.stage,
+                        style: TextStyle(
+                            fontSize: 9.5,
+                            height: 1.1,
+                            fontWeight: FontWeight.w600,
+                            color: badgeInk)),
+                  ),
                 ),
                 const Positioned(
-                  left: 131,
-                  top: 69,
+                  left: 130,
+                  top: 71,
                   width: 200,
                   child: Text('Umur tanaman',
                       style: TextStyle(
@@ -409,18 +429,18 @@ class _PlantCard extends StatelessWidget {
                 ),
                 Positioned(
                   left: 130,
-                  top: 84,
+                  top: 86,
                   width: 200,
                   child: Text('${plant.ageInDays} hari',
                       style: const TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 12,
                           height: 1.1,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: DColor.inkDeep)),
                 ),
                 const Positioned(
-                  left: 131,
-                  top: 105,
+                  left: 130,
+                  top: 108,
                   width: 200,
                   child: Text('Progres panen',
                       style: TextStyle(
@@ -428,12 +448,37 @@ class _PlantCard extends StatelessWidget {
                 ),
                 Positioned(
                   left: 130,
-                  top: 120,
-                  width: 200,
-                  child: Text(
-                      sisa == null ? 'Estimasi belum tersedia' : '$sisa hari lagi',
+                  top: 108,
+                  width: 195,
+                  child: Text('$persen%',
+                      textAlign: TextAlign.right,
                       style: const TextStyle(
-                          fontSize: 9, height: 1.1, color: DColor.muted)),
+                          fontSize: 10.5,
+                          height: 1.1,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF167B5B))),
+                ),
+                Positioned(
+                  left: 130,
+                  top: 122,
+                  width: 195,
+                  height: 5,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE9EFE9),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: persen / 100,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF15966F),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

@@ -18,12 +18,10 @@ class JadwalTabScreen extends StatefulWidget {
     super.key,
     this.scheduleService,
     this.deviceService,
-    this.onOpenBeranda,
   });
 
   final ScheduleService? scheduleService;
   final DeviceService? deviceService;
-  final VoidCallback? onOpenBeranda;
 
   @override
   State<JadwalTabScreen> createState() => JadwalTabScreenState();
@@ -165,11 +163,10 @@ class JadwalTabScreenState extends State<JadwalTabScreen> {
       child: DesignCanvas(
         height: height,
         children: [
-          DBack(x: 26, y: 44, onTap: widget.onOpenBeranda),
           const DText('Jadwal Perangkat',
-              x: 64, y: 46, size: 18, weight: FontWeight.w700),
+              x: 33, y: 48, size: 18, weight: FontWeight.w700),
           const DText('Atur otomatisasi kebunmu',
-              x: 64, y: 69, size: 11, color: DColor.inkSoft),
+              x: 33, y: 68, size: 11, color: DColor.inkSoft),
 
           // Pita info terukur: #E7F3EA y98..165, di dalamnya lingkaran putih 30 px
           const DBox(
@@ -310,6 +307,15 @@ class JadwalTabScreenState extends State<JadwalTabScreen> {
               ),
             ),
           ),
+          // Catatan kaki: di tengah layar dan naik dari tepi bawah agar tidak
+          // menempel bilah navigasi.
+          const DText('Jadwal berjalan sesuai waktu perangkat',
+              x: 0,
+              y: 792,
+              width: 412,
+              align: TextAlign.center,
+              size: 9.5,
+              color: DColor.inkSoft),
         ],
       ),
     );

@@ -191,7 +191,7 @@ class _TambahJadwalScreenState extends State<TambahJadwalScreen> {
       body: DesignCanvas(
         height: 921,
         children: [
-          DBack(x: 34, y: 47),
+          DBack(x: 30.5, y: 52.5, bgColor: const Color(0xFFE7F1EB), bgSize: 34),
           DText(widget.initial == null ? 'Tambah Jadwal' : 'Ubah Jadwal',
               x: 72, y: 51, size: 18, weight: FontWeight.w700),
           const DText('Buat otomatisasi perangkat baru',

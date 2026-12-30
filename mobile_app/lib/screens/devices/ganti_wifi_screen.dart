@@ -22,9 +22,10 @@ class GantiWifiScreen extends StatelessWidget {
       child: DesignCanvas(
         height: 921,
         children: [
-          DBack(x: 18, y: 52, onTap: () => Navigator.maybePop(context)),
+          DBack(x: 29.5, y: 57.5, onTap: () => Navigator.maybePop(context),
+              bgColor: const Color(0xFFE7F1EB), bgSize: 40),
           const DText('Ganti Wi-Fi',
-              x: 76, y: 64, size: 16, weight: FontWeight.w700),
+              x: 76, y: 64, size: 20, weight: FontWeight.w700),
           // Kartu perangkat (PNG y128-201).
           DBox(x: 24, y: 128, width: 363, height: 73, radius: 16),
           Positioned(left: 44, top: 145, child: Icon(Icons.wifi, size: 22, color: DColor.green)),
