@@ -4,12 +4,12 @@
 # Jalankan:  powershell -ExecutionPolicy Bypass -File scripts\start_emulator.ps1
 
 $emulatorId  = "emulator-5554"
-$adbPath     = "C:\Users\ASUS\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+$adbPath     = "C:\development\android-sdk\platform-tools\adb.exe"
 $flutterPath = "C:\development\flutter\bin\flutter.bat"
-$projectRoot = "D:\SMART-HYDROPONIC"
-$laravelPath = "D:\SMART-HYDROPONIC\backend"
-$mysqlExe    = "D:\Laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe"
-$phpExe      = "D:\Laragon\bin\php\php-8.2.36\php.exe"   # punya ekstensi intl; php di PATH (XAMPP 8.2.12) tidak
+$projectRoot = Split-Path -Parent $PSScriptRoot
+$laravelPath = Join-Path $projectRoot "backend"
+$mysqlExe    = "C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysql.exe"   # satu-satunya yang punya mysqld.exe; datadir berisi smart_hydroponic
+$phpExe      = "C:\laragon\bin\php\php-8.4.24-nts-Win32-vs17-x64\php.exe"  # punya ekstensi intl; php di PATH bisa tanpa intl
 $apiBaseUrl  = "http://10.0.2.2:8000/api"
 
 function Test-Port($port) {
@@ -113,7 +113,7 @@ Write-Host "[OK] MySQL jalan. Database '$($db.Database)' tersedia." -ForegroundC
 Write-Host "     datadir aktif: $($db.Datadir)" -ForegroundColor DarkGray
 
 # 1b. Bandingkan datadir aktif dengan my.ini (read-only, tidak mengubah apa pun)
-$myIni = "D:\Laragon\bin\mysql\mysql-8.4.3-winx64\my.ini"
+$myIni = "C:\laragon\bin\mysql\mysql-8.0.30-winx64\my.ini"
 if (Test-Path $myIni) {
     $iniLine = Get-Content $myIni | Where-Object { $_ -match "^\s*datadir\s*=" } | Select-Object -First 1
     if ($iniLine) {
@@ -183,7 +183,7 @@ if (-not (Test-Path $adbPath)) {
 $online = (& $adbPath devices) | Where-Object { $_ -match "^\S+\s+device$" }
 if (-not ($online | Where-Object { $_ -like "*$emulatorId*" })) {
     Write-Host "[INFO] $emulatorId belum online. Mencoba start AVD..." -ForegroundColor Yellow
-    $emulatorExe = "C:\Users\ASUS\AppData\Local\Android\Sdk\emulator\emulator.exe"
+    $emulatorExe = "C:\development\android-sdk\emulator\emulator.exe"
     $avdName = $null
     if (Test-Path $emulatorExe) {
         $avds = & $emulatorExe -list-avds 2>$null
@@ -229,6 +229,10 @@ if (-not (Test-Path $flutterPath)) {
     exit 1
 }
 Write-Host "[FLUTTER] API_BASE_URL=$apiBaseUrl" -ForegroundColor Cyan
+$env:ANDROID_HOME = "C:\development\android-sdk"
+$env:ANDROID_SDK_ROOT = "C:\development\android-sdk"
+$env:JAVA_HOME = "C:\development\jdk-17"
+$env:Path = "C:\development\flutter\bin;C:\development\android-sdk\platform-tools;C:\development\jdk-17\bin;$env:Path"
 $appDir  = Join-Path $projectRoot "mobile_app"
 $apkPath = Join-Path $appDir "build\app\outputs\flutter-apk\app-debug.apk"
 $appId   = "com.example.mobile_app"

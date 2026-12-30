@@ -3,10 +3,11 @@ setlocal enabledelayedexpansion
 rem SMART HYDROPONIC - jalankan paket backend (MySQL + Laravel API).
 rem Tidak menyimpan kredensial: semua kredensial dibaca Laravel dari backend\.env
 
-set "MYD=D:\Laragon\bin\mysql\mysql-8.4.3-winx64"
-set "BACKEND=D:\SMART-HYDROPONIC\backend"
-rem PHP dipatok: php di PATH bisa XAMPP 8.2.12 tanpa ekstensi intl -> API 500/503
-set "PHP=D:\Laragon\bin\php\php-8.2.36\php.exe"
+set "MYD=C:\laragon\bin\mysql\mysql-8.0.30-winx64"
+set "MYSQLDATA=C:\laragon\data\mysql-8"
+set "BACKEND=C:\Users\MUHAMMAD AYATULLAH\SMART-HYDROPONIC\backend"
+rem PHP dipatok: php 8.4.24 Laragon punya ekstensi intl (dibutuhkan Laravel)
+set "PHP=C:\laragon\bin\php\php-8.4.24-nts-Win32-vs17-x64\php.exe"
 rem pastikan find/timeout memakai versi Windows walau PATH tercemar Git/MSYS
 set "PATH=%SystemRoot%\System32;%SystemRoot%;%PATH%"
 
@@ -24,17 +25,17 @@ if not errorlevel 1 (
 
 netstat -ano | findstr ":3306" | findstr "LISTENING" >nul
 if errorlevel 1 (
-  echo [1/3] Port 3306 kosong - menyalakan MySQL ^(datadir D:\Laragon\data\mysql-8^)...
-  start "" /B "%MYD%\bin\mysqld.exe" --defaults-file=%MYD%\my.ini --log-error=D:\Laragon\data\mysql-8\mysqld.log 2>nul
+  echo [1/3] Port 3306 kosong - menyalakan MySQL ^(datadir %MYSQLDATA%^)...
+  start "" /B "%MYD%\bin\mysqld.exe" --defaults-file=%MYD%\my.ini --log-error=%MYSQLDATA%\mysqld.log 2>nul
   set /a tries=0
   :waitmysql
-  timeout /t 2 /nobreak >nul
+  ping -n 3 127.0.0.1 >nul
   set /a tries+=1
   netstat -ano | findstr ":3306" | findstr "LISTENING" >nul
   if errorlevel 1 if !tries! LSS 10 goto waitmysql
   netstat -ano | findstr ":3306" | findstr "LISTENING" >nul
   if errorlevel 1 (
-    echo [GAGAL] MySQL tidak mau hidup. Lihat log D:\Laragon\data\mysql-8\*.err
+    echo [GAGAL] MySQL tidak mau hidup. Lihat log %MYSQLDATA%\mysqld.log
     goto :fail
   )
 ) else (
@@ -49,7 +50,7 @@ if errorlevel 1 (
   type "%TEMP%\sh_migrate_err.txt"
   echo.
   echo         Kemungkinan MySQL jalan dengan datadir yang salah.
-  echo         Yang benar D:\Laragon\data\mysql-8 ^(cek baris datadir di
+  echo         Yang benar %MYSQLDATA% ^(cek baris datadir di
   echo         %MYD%\my.ini^). Tidak ada data yang diubah script ini.
   popd
   goto :fail
@@ -60,7 +61,7 @@ netstat -ano | findstr ":8000" | findstr "LISTENING" >nul
 if errorlevel 1 (
   echo [3/3] Menyalakan Laravel API di http://0.0.0.0:8000 ...
   start "SMART HYDROPONIC API" /MIN cmd /c "cd /d "%BACKEND%" && "%PHP%" artisan serve --host=0.0.0.0 --port=8000"
-  timeout /t 5 /nobreak >nul
+  ping -n 6 127.0.0.1 >nul
 ) else (
   echo [3/3] Laravel API sudah berjalan di port 8000 ^(tidak dijalankan ulang^).
 )
