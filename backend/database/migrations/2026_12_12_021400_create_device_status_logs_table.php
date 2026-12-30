@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('device_status_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('device_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->enum('status', ['online', 'offline', 'error']);
+            $table->string('status');
             $table->text('message')->nullable();
             $table->timestamp('logged_at')->useCurrent();
             $table->timestamps();

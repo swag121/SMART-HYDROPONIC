@@ -102,7 +102,7 @@ class DeviceController extends Controller
         }
 
         $validated = $request->validate([
-            'command' => 'required|string|in:mati,pompa_on,pompa_off,peringatan,status_refresh',
+            'command' => 'required|string|in:mati,pompa_on,pompa_off,nutrisi_on,nutrisi_off,peringatan,status_refresh',
             'parameters' => 'sometimes|array',
         ]);
 

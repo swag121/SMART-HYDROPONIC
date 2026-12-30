@@ -77,4 +77,19 @@ class DeviceControlTest extends TestCase
 
         $this->assertSame(0, DeviceStatusLog::count());
     }
+
+    public function test_nutrisi_commands_are_queued(): void
+    {
+        $this->actingAs($this->owner, 'sanctum')
+            ->postJson('/api/devices/'.$this->device->id.'/control', ['command' => 'nutrisi_on'])
+            ->assertStatus(202)
+            ->assertJsonPath('command', 'nutrisi_on');
+
+        $this->actingAs($this->owner, 'sanctum')
+            ->postJson('/api/devices/'.$this->device->id.'/control', ['command' => 'nutrisi_off'])
+            ->assertStatus(202)
+            ->assertJsonPath('command', 'nutrisi_off');
+
+        $this->assertSame(2, DeviceStatusLog::count());
+    }
 }

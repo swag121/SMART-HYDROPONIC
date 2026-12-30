@@ -17,6 +17,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return; // PostgreSQL/Supabase: status disimpan sebagai varchar
+        }
+
         $current = DB::selectOne("SHOW COLUMNS FROM device_status_logs WHERE Field = 'status'");
         $type = $current->Type ?? '';
 
@@ -32,6 +36,10 @@ return new class extends Migration
     public function down(): void
     {
         DB::table('device_status_logs')->where('status', 'command_sent')->update(['status' => 'online']);
+
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
 
         Schema::table('device_status_logs', function (Blueprint $table) {
             $table->enum('status', ['online', 'offline', 'error'])->change();

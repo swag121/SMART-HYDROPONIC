@@ -70,7 +70,7 @@ class SensorReadingController extends Controller
             'sensor_type_id' => 'nullable|exists:sensor_types,id',
             'value' => 'nullable|numeric',
             'ph_value' => 'nullable|numeric|between:0,14',
-            'tds_value' => 'nullable|numeric|between:0,5000',
+            'tds_value' => 'nullable|numeric|between:0,10000',
             'temperature' => 'nullable|numeric|between:-10,60',
             'humidity' => 'nullable|numeric|between:0,100',
             'recorded_at' => 'nullable|date',
@@ -173,7 +173,7 @@ class SensorReadingController extends Controller
         $validated = $request->validate([
             'value' => 'nullable|numeric',
             'ph_value' => 'nullable|numeric|between:0,14',
-            'tds_value' => 'nullable|numeric|between:0,5000',
+            'tds_value' => 'nullable|numeric|between:0,10000',
             'temperature' => 'nullable|numeric|between:-10,60',
             'humidity' => 'nullable|numeric|between:0,100',
         ]);
