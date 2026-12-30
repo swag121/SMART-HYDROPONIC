@@ -149,7 +149,7 @@ Write-Host "[CEK] Laravel port 8000..."
 if (-not (Test-Port 8000)) {
     if (Test-Path (Join-Path $laravelPath "artisan")) {
         Write-Host "[INFO] Laravel belum aktif, start di background..." -ForegroundColor Yellow
-        Start-Process -FilePath $phpExe -ArgumentList "artisan","serve","--port=8000","--host=127.0.0.1" `
+        Start-Process -FilePath $phpExe -ArgumentList "artisan","serve","--port=8000","--host=0.0.0.0" `
             -WorkingDirectory $laravelPath -WindowStyle Hidden
         for ($i = 0; $i -lt 10; $i++) {
             Start-Sleep -Seconds 1
